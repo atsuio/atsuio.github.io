@@ -1292,7 +1292,7 @@
   }
   function sysLabel(k) { return k === 'runes' ? 'Runes' : k === 'crystals' ? 'Crystals' : 'Lenormand'; }
   function sysJournalHTML(saved) {
-    if (window.ARCHIVE) return appOnlyJournal();
+    if (window.ARCHIVE) return '';
     if (saved) return '<p class="center small muted">Saved to your journal.</p>';
     return '<h2>Journal it</h2><div class="panel journal-it deco"><label for="jnote2" class="small accent">What does this bring to mind?</label><textarea id="jnote2" rows="3" placeholder="A line or two is plenty"></textarea><button class="btn block" data-act="sysSave">Save to journal</button></div>';
   }
@@ -1740,12 +1740,9 @@
     return q;
   }
   function keepNote() { var n = $('#jnote'); if (n && R.j) R.j.note = n.value; }
-  // the reading journal and sharing are app-only: the website shows what the app adds instead
-  function appOnlyJournal() {
-    return '<div class="panel app-only deco"><div class="shop-kick">In the Alteria app</div><h3>Keep your readings</h3><p class="small muted">Save each reading with your own notes, have it come back to you in a week or a month, and share it as a picture. Coming to Android soon.</p></div>';
-  }
+  // the reading journal and sharing are app-only: the website simply leaves them out
   function journalPanel() {
-    if (window.ARCHIVE) return appOnlyJournal();
+    if (window.ARCHIVE) return '';
     var J = R.j || (R.j = { tags: [], note: '', back: 0 });
     var h = '<h2>Journal it</h2><div class="panel journal-it deco">';
     h += '<div class="small muted">What’s it about? (tap any)</div><div class="chips tags">' + JOURNAL_TAGS.map(function (t) {
@@ -2507,8 +2504,8 @@
     }
 
     h += heatbarHTML();
-    h += '<h2>Journal</h2>';
-    if (window.ARCHIVE) h += appOnlyJournal();
+    if (!window.ARCHIVE) h += '<h2>Journal</h2>'; // no reading journal on the website
+    if (window.ARCHIVE) { }
     else if (!S.journal.length) h += '<p class="small muted">Saved readings show up here.</p>';
     else h += '<div class="panel reading-list">' + S.journal.map(function (j, i) {
       if (j.sys) return sysJournalRow(j, i);
