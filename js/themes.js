@@ -577,7 +577,7 @@
   (function () {
     var root = document.documentElement, tx = 0, ty = 0, raf = 0;
     function apply() { raf = 0; root.style.setProperty('--tilt-x', tx.toFixed(2) + 'px'); root.style.setProperty('--tilt-y', ty.toFixed(2) + 'px'); }
-    function set(x, y) { if (window.ARCHIVE) return; /* the website keeps paintings still */ tx = Math.max(-6, Math.min(6, x)); ty = Math.max(-6, Math.min(6, y)); if (!raf) raf = requestAnimationFrame(apply); }
+    function set(x, y) { return; /* turned off everywhere: paintings stay still (kept here in case it comes back) */ tx = Math.max(-6, Math.min(6, x)); ty = Math.max(-6, Math.min(6, y)); if (!raf) raf = requestAnimationFrame(apply); }
     // measured from how the phone is being held right now (a slowly following rest angle), so a painting sits
     // centred while the phone is still and only drifts while it moves, however the phone is tipped
     var g0 = null, b0 = null;
