@@ -646,7 +646,7 @@
     var sp = spreadById(R.spreadId), tp = topicById(R.topic), A0 = R.ask && R.ask.spread === sp.id ? R.ask : null, slides = [];
     var intro = (A0 ? '<p>You came in ' + esc(A0.moodText) + ', thinking about ' + esc(A0.areaText) + '.</p>' : '') +
       '<p class="muted">' + R.draw.length + ' card' + (R.draw.length > 1 ? 's' : '') + '. Take them one at a time.</p>';
-    slides.push({ kicker: sp.name, title: R.question ? '“' + R.question + '”' : (tp ? tp.name : 'Your reading'), body: intro, art: miniLayout(sp, 90), artCls: 'st-layout' });
+    slides.push({ kicker: sp.name, title: R.question ? '“' + R.question + '”' : (tp ? tp.name : R.topic === 'own' && R.topicOwn ? R.topicOwn : 'Your reading'), body: intro, art: miniLayout(sp, 90), artCls: 'st-layout' });
     if (sp.yesNo) slides.push({ kicker: 'The answer', title: R.draw[0].reversed ? 'Leans no' : 'Leans yes', body: '<p class="muted">' + esc(R.draw[0].card.name) + (R.draw[0].reversed ? ' landed reversed.' : ' landed upright.') + '</p>' });
     R.draw.forEach(function (d, i) {
       var c = d.card, AC = window.AtlasCards && AtlasCards[c.id];
@@ -764,9 +764,11 @@
   function topicById(id) { return TOPICS.filter(function (t) { return t.id === id; })[0]; }
   function topicIcon(id, size) { return '<svg viewBox="0 0 24 24" width="' + (size || 22) + '" height="' + (size || 22) + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (TOPIC_ICON[id] || '') + '</svg>'; }
   function topicSelHTML() {
-    var cur = topicById(R.topic), on = cur && cur.spread === R.spreadId ? cur.id : '';
+    var cur = topicById(R.topic), on = R.topic === 'own' && R.topicOwn ? 'own' : cur && cur.spread === R.spreadId ? cur.id : '';
     return '<div class="topic-row"><label for="topicSel">About</label><select id="topicSel"><option value="">Anything</option>' +
-      TOPICS.map(function (t) { return '<option value="' + t.id + '"' + (on === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></div>';
+      TOPICS.map(function (t) { return '<option value="' + t.id + '"' + (on === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') +
+      (R.topicOwn ? '<option value="own"' + (on === 'own' ? ' selected' : '') + '>' + esc(R.topicOwn) + '</option>' : '') +
+      '<option value="edit">' + (R.topicOwn ? 'Type something else…' : 'Type your own…') + '</option></select></div>';
   }
   function askEntryHTML() { return '<button class="ask-entry" data-act="askStart">Not sure what to ask? Let Alteria guide you ›</button>'; }
   function topicTiles() { return topicSelHTML() + askEntryHTML(); }
@@ -1285,7 +1287,7 @@
     if (j.sys === 'crystals' && window.Crystals) { thumb = j.stones.length ? crysImg(j.stones[0].id, 'mini') : ''; names = j.stones.map(function (x) { return crysName(x.id); }).join(' · '); }
     if (j.sys === 'lenormand' && window.Lenormand) { thumb = '<span class="len-thumb">' + Lenormand.card(lenCard(j.len[0]), lenStyle()) + '</span>'; names = j.len.length > 9 ? 'All 36 cards' : j.len.map(function (n) { return lenCard(n).name; }).join(' · '); }
     return '<div class="item" data-act="openJournal" data-i="' + i + '"><div class="mini sys-mini">' + thumb + '</div><div class="grow"><div>' + esc(j.spreadName) + ' <span class="small muted">· ' + sysLabel(j.sys) + '</span></div>' +
-      '<div class="small muted">' + new Date(j.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + (j.q && !privOn() ? ' · “' + esc(j.q) + '”' : '') + '</div><div class="small accent">' + esc(names) + '</div>' + (j.note ? '<div class="small muted">✎</div>' : '') + '</div></div>';
+      '<div class="small muted">' + new Date(j.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + (j.about && !privOn() ? ' · ' + esc(j.about) : '') + (j.q && !privOn() ? ' · “' + esc(j.q) + '”' : '') + '</div><div class="small accent">' + esc(names) + '</div>' + (j.note ? '<div class="small muted">✎</div>' : '') + '</div></div>';
   }
   function sysLabel(k) { return k === 'runes' ? 'Runes' : k === 'crystals' ? 'Crystals' : 'Lenormand'; }
   function sysJournalHTML(saved) {
@@ -1354,6 +1356,7 @@
     return tarotDealt(sp, n, h);
   };
   function tarotDealt(sp, n, h) {
+    if (R.topic === 'own' && R.topicOwn) h += '<p class="center small muted">About: ' + esc(R.topicOwn) + '</p>';
     if (R.question) h += '<p class="center"><i>“' + esc(R.question) + '”</i></p>';
     if (R.isReal) h += '<p class="center small accent">✋︎ From your own deck</p>';
     h += no3dNote();
@@ -1759,7 +1762,7 @@
     var x = dueCapsule(); if (!x) return '';
     var j = x.j, days = Math.max(1, Math.round((Date.now() - j.t) / DAY));
     return '<div class="panel capsule deco gilt" data-act="openJournal" data-i="' + x.i + '" role="button"><div class="small accent">Time capsule · ' + days + ' days ago</div>' +
-      '<div>' + (j.q && !privOn() ? '“' + esc(j.q) + '”' : esc(j.spreadName)) + '</div><div class="small muted">' + j.cards.map(function (c) { return esc(window.TarotData.byId(c.id).name); }).join(' · ') + '</div>' +
+      '<div>' + (j.q && !privOn() ? '“' + esc(j.q) + '”' : j.about && !privOn() ? esc(j.about) : esc(j.spreadName)) + '</div><div class="small muted">' + j.cards.map(function (c) { return esc(window.TarotData.byId(c.id).name); }).join(' · ') + '</div>' +
       '<div class="small">How did it turn out? Tap to look back.</div></div>';
   }
   function remindNative(j) {
@@ -3312,6 +3315,18 @@
     readOpts: function () { openSheet(readerSheetHTML()); },
     stageBack: function (el) { if (!popStage()) actions.openBook(el); },
     stageClose: function () { if (!popStage()) closeStage(); },
+    topicOwn: function () {
+      render(); // puts the picker back on what was chosen before, in case they cancel
+      openSheet('<h1 class="center">What’s it about?</h1><p class="small muted center">In your own words. It goes with this reading and its journal entry.</p>' +
+        '<input id="topicOwnIn" maxlength="60" placeholder="My move, my sister, the new job…" value="' + esc(R.topicOwn || '') + '" autocomplete="off" enterkeyhint="done">' +
+        '<div class="btns"><button class="btn ghost" data-act="closeSheet">Cancel</button><button class="btn" data-act="topicOwnSave">Use this</button></div>');
+      setTimeout(function () { var i = $('#topicOwnIn'); if (i) i.focus(); }, 320);
+    },
+    topicOwnSave: function () {
+      var i = $('#topicOwnIn'), v = i ? i.value.replace(/\s+/g, ' ').trim() : '';
+      if (!v) { if (i) i.focus(); return; }
+      R.topicOwn = v; R.topic = 'own'; closeSheet(); haptic('pick'); render();
+    },
     selPick: function (el) {
       var sel = SEL_OPEN, i = +el.getAttribute('data-i'); SEL_OPEN = null; closeSheet(true); if (!sel) return;
       if (sel.selectedIndex !== i) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -3551,7 +3566,7 @@
     saveReading: function () {
       var sp = window.Spreads.filter(function (s) { return s.id === R.spreadId; })[0];
       var J = R.j || { tags: [], back: 0 }, note = $('#jnote') ? $('#jnote').value.trim() : '', t = Date.now();
-      var e = { t: t, spread: sp.id, spreadName: sp.name, q: R.question, cards: R.draw.map(function (d) { return d.deck ? { id: d.card.id, rev: d.reversed, deck: d.deck } : { id: d.card.id, rev: d.reversed }; }) };
+      var e = { t: t, spread: sp.id, spreadName: sp.name, q: R.question, about: R.topic === 'own' && R.topicOwn ? R.topicOwn : undefined, cards: R.draw.map(function (d) { return d.deck ? { id: d.card.id, rev: d.reversed, deck: d.deck } : { id: d.card.id, rev: d.reversed }; }) };
       if (R.isReal) e.real = true; if (J.tags.length) e.tags = J.tags.slice(); if (note) { e.note = note; e.prompt = cardPrompt(R.draw); }
       if (J.back) { e.backAt = lookBackTime(t, J.back); e.backDays = J.back; remindNative(e); }
       S.journal.unshift(e); S.journal = S.journal.slice(0, 500); R.saved = true; R.jBack = J.back; R.j = null; save(); haptic('pick'); render();
@@ -3726,6 +3741,7 @@
     var bar = st.querySelector('.rd-progress i'); if (!bar) return;
     var max = st.scrollHeight - st.clientHeight; bar.style.width = (max > 0 ? Math.min(100, st.scrollTop / max * 100) : 0) + '%';
   }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'topicOwnIn') { e.preventDefault(); actions.topicOwnSave(); } });
   document.addEventListener('input', function (e) {
     if (e.target.id === 'atmVol' || e.target.id === 'atmMVol') { var v = +e.target.value; (e.target.id === 'atmVol' ? Atmosphere.setVol : Atmosphere.setMusicVol)(v / 100); e.target.style.setProperty('--pc', v + '%'); var n = document.getElementById(e.target.id + 'N'); if (n) n.textContent = v + '%'; return; }
     if (e.target.id === 'atmQ') { ATMV.q = e.target.value; ATMV.open = null; var L = document.getElementById('atmLib'); if (L) L.innerHTML = atmLibHTML(); return; }
@@ -3733,6 +3749,8 @@
   });
   document.addEventListener('change', function (e) {
     if (e.target.id === 'sysSel') { S.sys = e.target.value; save(); render(); window.scrollTo(0, 0); return; }
+    if (e.target.id === 'topicSel' && e.target.value === 'edit') { actions.topicOwn(); return; }
+    if (e.target.id === 'topicSel' && e.target.value === 'own') { R.topic = 'own'; render(); return; }
     if (e.target.id === 'topicSel') { var tp = topicById(e.target.value); if (tp) { var fake = document.createElement('i'); fake.setAttribute('data-id', tp.id); actions.topicPick(fake); } else { R.topic = null; render(); } return; }
     if (e.target.id === 'runeSpreadSel') { S.runeSpread = e.target.value; save(); render(); return; }
     if (e.target.id === 'crysSpreadSel') { S.crysSpread = e.target.value; save(); render(); return; }
