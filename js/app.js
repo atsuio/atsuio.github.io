@@ -2921,24 +2921,52 @@
     placeDrawer(prevDr);
     // off the 3D table: free its graphics memory and the big card pictures drawn for it
     if (window.Table3D && Table3D.release && !$('#t3d-host')) { Table3D.release(); faceCache = {}; backCache = {}; }
-    // Me (the private sanctuary) lives in the top corner of every section rather than in the tab bar
+    // one menu in the top corner of every section: Me, Find us and Settings
     var tb = $('#app .topbar');
-    if (tb && sec !== 'me' && sec !== 'settings') {
-      var b = document.createElement('button'); b.className = 'me-btn hide-clean'; b.setAttribute('data-act', 'tab'); b.setAttribute('data-tab', 'me'); b.setAttribute('aria-label', 'Me: profile and journal');
-      b.innerHTML = Icon(S.pin && !unlocked ? 'lock' : 'me'); tb.appendChild(b);
+    if (tb && !TOP_MENU_HIDE[sec]) {
+      var b = document.createElement('button'); b.className = 'me-btn hide-clean top-menu-btn'; b.setAttribute('data-act', 'topMenu'); b.setAttribute('aria-label', 'Menu'); b.setAttribute('aria-haspopup', 'true');
+      b.innerHTML = Icon('menu'); tb.appendChild(b);
     }
-    if (tb && sec !== 'settings') {
-      // Settings: the gear, furthest right on every screen
-      var g = document.createElement('button'); g.className = 'me-btn hide-clean'; g.setAttribute('data-act', 'tab'); g.setAttribute('data-tab', 'settings'); g.setAttribute('aria-label', 'Settings');
-      g.innerHTML = Icon('gear'); tb.appendChild(g);
-    }
+    closeTopMenu();
     $('#tabs').innerHTML = TABS.filter(tabShown).map(function (t) { return '<button class="' + (sec === t[0] ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '"><span class="ic">' + Icon(t[1]) + '</span>' + t[2] + '</button>'; }).join('');
   }
+  var TOP_MENU_SKIP = { me: 1, settings: 1, findus: 1 }, TOP_MENU_HIDE = { settings: 1, findus: 1 };
+  function closeTopMenu() { var m = document.getElementById('top-menu'); if (m) m.remove(); }
+  function openTopMenu(btn) {
+    if (document.getElementById('top-menu')) { closeTopMenu(); return; }
+    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal'], ['findus', 'link', 'Find us', 'Socials and the website'], ['settings', 'gear', 'Settings', '']];
+    var m = document.createElement('div'); m.id = 'top-menu'; m.setAttribute('role', 'menu');
+    m.innerHTML = '<div class="tm-bg" data-act="topMenuClose"></div><div class="tm-panel">' + items.map(function (x) {
+      return '<button role="menuitem" data-act="tab" data-tab="' + x[0] + '"><span class="tm-ic">' + Icon(x[1]) + '</span><span class="tm-t">' + x[2] + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span></button>';
+    }).join('') + '</div>';
+    document.body.appendChild(m);
+    var r = btn.getBoundingClientRect(), panel = m.querySelector('.tm-panel');
+    panel.style.top = (r.bottom + 8) + 'px'; panel.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+    var first = panel.querySelector('button'); if (first) first.focus();
+  }
+  /* Find us: socials, the website and email. Add or change a line here and it shows everywhere. */
+  var FIND_US = [
+    ['TikTok', '@alteriaarchive', 'https://www.tiktok.com/@alteriaarchive'],
+    ['Instagram', '@alteriaarchive', 'https://www.instagram.com/alteriaarchive'],
+    ['Threads', '@alteriaarchive', 'https://www.threads.net/@alteriaarchive'],
+    ['Pinterest', 'alteriaarchive', 'https://www.pinterest.com/alteriaarchive']
+  ];
+  screens.findus = function () {
+    var onSite = !!window.ARCHIVE, h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Find us</h1></div></div>';
+    h += '<p class="muted">New decks, readings and behind-the-scenes, wherever you like to scroll.</p><div class="panel findus">';
+    var row = function (name, sub, url, ic) { return '<a class="fu-row" href="' + url + '" target="_blank" rel="noopener"><span class="tm-ic">' + Icon(ic || 'link') + '</span><span class="grow"><b>' + esc(name) + '</b><span class="small muted">' + esc(sub) + '</span></span><span class="muted">›</span></a>'; };
+    h += FIND_US.map(function (x) { return row(x[0], x[1], x[2]); }).join('');
+    if (!onSite) h += row('Website', 'alteriaarchive.com', 'https://alteriaarchive.com/about.html');
+    h += row('Email', 'hello@alteriaarchive.com', 'mailto:hello@alteriaarchive.com', 'mail');
+    return h + '</div>';
+  };
   var TABH = [], TAB_BACK = false;
-  function go(tab) { if (!TAB_BACK && tab !== S.tab && S.tab) { TABH.push(S.tab); if (TABH.length > 30) TABH.shift(); } if (!SUB[S.tab] && S.tab !== 'me' && S.tab !== 'settings' && (tab === 'me' || tab === 'settings')) S.lastSec = S.tab; if (tab === 'settings' && S.tab !== 'settings' && SUB[S.tab] !== 'settings') S.setFrom = S.tab; S.tab = tab; save(); render(); window.scrollTo(0, 0); }
+  function go(tab) { if (!TAB_BACK && tab !== S.tab && S.tab) { TABH.push(S.tab); if (TABH.length > 30) TABH.shift(); } if (!SUB[S.tab] && !TOP_MENU_SKIP[S.tab] && TOP_MENU_SKIP[tab]) S.lastSec = S.tab; if (tab === 'settings' && S.tab !== 'settings' && SUB[S.tab] !== 'settings') S.setFrom = S.tab; S.tab = tab; save(); render(); window.scrollTo(0, 0); }
 
   var actions = {
-    tab: function (el) { go(el.getAttribute('data-tab')); },
+    tab: function (el) { closeTopMenu(); go(el.getAttribute('data-tab')); },
+    topMenu: function (el) { openTopMenu(el); },
+    topMenuClose: function () { closeTopMenu(); },
     rerender: function () { render(); },
     // a tap on the 3D table opens a menu as the finger lifts; the phone's follow-up click must not land on the backdrop and shut it
     closeSheet: function (el) { if (el && el.classList && el.classList.contains('sheet-bg') && Date.now() - sheetAt < 450) return; closeSheet(); },

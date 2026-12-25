@@ -1416,3 +1416,20 @@ body.rec .fan-head, body.rec .t3d-hint { visibility: hidden !important; }
 .crys-pick button img { width: 48px; min-height: 52px; }
 .crys-pick button span, .crys-bag-grid button span { text-align: center; line-height: 1.2; }
 @media (prefers-reduced-motion: reduce) { .crys-bag, .crys-at, .crys-tip { animation: none !important; } .crys-tip { transform: rotate(-150deg); } }
+
+/* ---------- the top-corner menu (Me, Find us, Settings) and Find us ---------- */
+#top-menu { position: fixed; inset: 0; z-index: 60; }
+#top-menu .tm-bg { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+#top-menu .tm-panel { position: absolute; min-width: 232px; padding: 6px; border-radius: 16px; background: linear-gradient(var(--surface), var(--surface)), var(--bg2, var(--bg)); border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(0,0,0,.55); display: flex; flex-direction: column; animation: tmIn .16s ease-out both; }
+#top-menu .tm-panel button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 11px; background: none; color: var(--text); font: inherit; font-size: 16px; text-align: left; }
+#top-menu .tm-panel button:active, #top-menu .tm-panel button:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: none; }
+.tm-t { display: flex; flex-direction: column; }
+.tm-t small { font-size: 12px; color: var(--muted); }
+.tm-ic { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--accent); }
+.tm-ic .icon { width: 18px; height: 18px; }
+@keyframes tmIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+.findus { padding: 4px 6px !important; }
+.fu-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 8px; color: var(--text); text-decoration: none; border-bottom: 1px solid var(--line); }
+.fu-row:last-child { border-bottom: 0; }
+.fu-row .grow { display: flex; flex-direction: column; }
+@media (prefers-reduced-motion: reduce) { #top-menu .tm-panel { animation: none; } }
