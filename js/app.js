@@ -261,7 +261,7 @@
       TH.cardHTML(CV.card, { faceUp: true, theme: t || undefined }) + '</div></div>' +
       '</div>' +
       '<div class="cv-meaning" id="cv-meaning">' + fromDeck + meaningHTML(CV.card, CV.rev, CV.pos, L, S.inspectTab) +
-      '<div class="btns"><button class="btn ghost" data-act="shareCard">Share</button><button class="btn" data-act="stageClose">Close</button></div></div></div>';
+      '<div class="btns">' + (window.ARCHIVE ? '' : '<button class="btn ghost" data-act="shareCard">Share</button>') + '<button class="btn" data-act="stageClose">Close</button></div></div></div>';
   }
 
   /* ---------- screens ---------- */
@@ -1292,6 +1292,7 @@
   }
   function sysLabel(k) { return k === 'runes' ? 'Runes' : k === 'crystals' ? 'Crystals' : 'Lenormand'; }
   function sysJournalHTML(saved) {
+    if (window.ARCHIVE) return appOnlyJournal();
     if (saved) return '<p class="center small muted">Saved to your journal.</p>';
     return '<h2>Journal it</h2><div class="panel journal-it deco"><label for="jnote2" class="small accent">What does this bring to mind?</label><textarea id="jnote2" rows="3" placeholder="A line or two is plenty"></textarea><button class="btn block" data-act="sysSave">Save to journal</button></div>';
   }
@@ -1390,7 +1391,7 @@
     h += '<div class="btns"><button class="btn ghost" data-act="clarifyAsk">Draw a clarifier</button></div>';
     if (n > 1) h += readingTogether(sp);
     if (!R.saved) h += journalPanel(); else h += '<p class="center small muted">Saved to your journal' + (R.jBack ? ' · we’ll bring it back ' + (R.jBack === 7 ? 'in a week' : 'in a month') : '') + '</p>';
-    h += '<div class="btns"><button class="btn ghost" data-act="shareReading">Share</button></div>' +
+    h += (window.ARCHIVE ? '' : '<div class="btns"><button class="btn ghost" data-act="shareReading">Share</button></div>') +
       '<div class="btns" style="margin-top:8px"><button class="btn block" data-act="newReading">New reading</button></div>';
     return done(h);
   };
@@ -1739,7 +1740,12 @@
     return q;
   }
   function keepNote() { var n = $('#jnote'); if (n && R.j) R.j.note = n.value; }
+  // the reading journal and sharing are app-only: the website shows what the app adds instead
+  function appOnlyJournal() {
+    return '<div class="panel app-only deco"><div class="shop-kick">In the Alteria app</div><h3>Keep your readings</h3><p class="small muted">Save each reading with your own notes, have it come back to you in a week or a month, and share it as a picture. Coming to Android soon.</p></div>';
+  }
   function journalPanel() {
+    if (window.ARCHIVE) return appOnlyJournal();
     var J = R.j || (R.j = { tags: [], note: '', back: 0 });
     var h = '<h2>Journal it</h2><div class="panel journal-it deco">';
     h += '<div class="small muted">What’s it about? (tap any)</div><div class="chips tags">' + JOURNAL_TAGS.map(function (t) {
@@ -2274,7 +2280,7 @@
       h += '<div class="panel deco horo fade-in"><h3>' + AstroIcon(hz.sign.glyph) + ' ' + hz.sign.name + ' <span class="small muted">' + hz.sign.dates + '</span></h3>' +
         '<p class="small muted">' + hz.sign.element + ' · ' + hz.sign.modality + ' · ruled by ' + hz.sign.ruler + '</p>' +
         '<div class="small muted" style="margin:8px 0 2px">Today · ' + esc(hz.todayTopic) + '</div>' + horoRows(hz, true) +
-        '<p class="small muted" style="margin-top:10px">' + esc(hz.sign.about) + '</p><div class="btns"><button class="btn ghost small" data-act="shareHoro" data-i="' + sel + '">Share</button></div></div>';
+        '<p class="small muted" style="margin-top:10px">' + esc(hz.sign.about) + '</p>' + (window.ARCHIVE ? '' : '<div class="btns"><button class="btn ghost small" data-act="shareHoro" data-i="' + sel + '">Share</button></div>') + '</div>';
       h += '<p class="fine">Built from today’s real planet positions using solar houses.</p>';
     } else if (S.starsTab === 'sky') {
       var sky = A.positions(now), ph = A.moonPhase(now);
@@ -2502,7 +2508,8 @@
 
     h += heatbarHTML();
     h += '<h2>Journal</h2>';
-    if (!S.journal.length) h += '<p class="small muted">Saved readings show up here.</p>';
+    if (window.ARCHIVE) h += appOnlyJournal();
+    else if (!S.journal.length) h += '<p class="small muted">Saved readings show up here.</p>';
     else h += '<div class="panel reading-list">' + S.journal.map(function (j, i) {
       if (j.sys) return sysJournalRow(j, i);
       var first = window.TarotData.byId(j.cards[0].id);

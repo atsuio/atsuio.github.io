@@ -1569,3 +1569,6 @@ body.rec .fan-head, body.rec .t3d-hint { visibility: hidden !important; }
 .shop-price { color: var(--accent); font-size: 18px; margin: 0 0 6px; }
 .shop-about p { margin: 0 0 10px; }
 .shop-about p:last-child { margin: 0; }
+
+/* the lifted deck box on a deck page clears the back button */
+.deck-hero { margin-top: 20px; }
