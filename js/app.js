@@ -158,6 +158,37 @@
     sheetOpen = false;
   }
 
+  // Swipe a sheet down to close it (from its top, or anywhere once it's scrolled to the top). The page behind never moves.
+  (function () {
+    var sh = null, y0 = 0, x0 = 0, t0 = 0, dy = 0, drag = false, live = false;
+    document.addEventListener('touchstart', function (e) {
+      sh = e.target.closest && e.target.closest('.sheet.show'); drag = false; live = false; dy = 0;
+      if (!sh || e.touches.length > 1) { sh = null; return; }
+      if (e.target.closest('input[type=range], input, textarea, select')) { sh = null; return; }
+      var onGrab = !!e.target.closest('.grab') || (e.touches[0].clientY - sh.getBoundingClientRect().top) < 36;
+      if (!onGrab && sh.scrollTop > 0) { sh = null; return; }
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; t0 = Date.now(); live = true;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (e.target.closest && e.target.closest('.sheet-bg')) { e.preventDefault(); return; }
+      if (!sh || !live) return;
+      var d = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+      if (!drag) { if (d > 8 && d > dx && sh.scrollTop <= 0) { drag = true; sh.style.transition = 'none'; } else if (d < -4 || dx > 12) { live = false; return; } else return; }
+      e.preventDefault(); dy = Math.max(0, d); sh.style.transform = 'translateY(' + dy + 'px)';
+      var bg = $('.sheet-bg'); if (bg) bg.style.opacity = String(Math.max(0.2, 1 - dy / 500));
+    }, { passive: false });
+    function end() {
+      if (!sh) return; var s2 = sh; sh = null;
+      if (!drag) return; drag = false;
+      var fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.6;
+      s2.style.transition = ''; var bg = $('.sheet-bg'); if (bg) bg.style.opacity = '';
+      if (dy > 110 || fast) { s2.style.transform = ''; closeSheet(); }
+      else s2.style.transform = '';
+    }
+    document.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('touchcancel', end, { passive: true });
+  })();
+
   // The Atlas opens each upright entry by describing the Rider-Waite-Smith picture. Other decks show their own
   // picture (themes/<id>/scenes.js) or just the meaning, so the words match the card on screen.
   var SCENE_N = { 'major-01': 2, 'major-07': 3, 'major-16': 2, 'wands-05': 2, 'swords-02': 2, 'swords-08': 2, 'swords-10': 2 };
@@ -2945,7 +2976,7 @@
     var first = panel.querySelector('button'); if (first) first.focus();
   }
   /* Atmosphere sheet: free soundscapes everywhere; your own music in the Android app */
-  var ATMV = { by: 'songs', open: null, q: '' }; // how Your music is shown: songs, artists or albums
+  var ATMV = { by: 'songs', open: null, q: '', full: false }; // how Your music is shown: songs, artists or albums
   function atmVol(id, label, v) { var pc = Math.round(v * 100); return '<label class="atm-vol small muted"><span class="atm-vol-h">' + label + '<b id="' + id + 'N">' + pc + '%</b></span><input type="range" id="' + id + '" min="0" max="100" step="1" value="' + pc + '" style="--pc:' + pc + '%"></label>'; }
   function atmSongRow(x, now) { return '<div class="atm-track' + (x.name === now ? ' on' : '') + '"><button class="atm-name" data-act="atmPlay" data-id="' + esc(x.name) + '"><b>' + esc(x.title) + '</b><span>' + esc(x.artist + (x.album ? ' · ' + x.album : '')) + '</span></button><button class="atm-x" data-act="atmRemove" data-id="' + esc(x.name) + '" aria-label="Remove ' + esc(x.title) + '">×</button></div>'; }
   function atmLibHTML() {
@@ -2971,30 +3002,46 @@
       return '<div class="atm-track"><button class="atm-name" data-act="atmGroup" data-id="' + esc(k) + '"><b>' + esc(k) + '</b><span>' + esc(sub) + '</span></button><span class="atm-chev">›</span></div>';
     }).join('') + '</div>';
   }
+  function atmPlayerHTML() {
+    var A = window.Atmosphere, st = A.state(), t = A.tracks(), nowName = A.nowPlaying(), playing = A.musicPlaying(), now = nowName ? A.info(t.filter(function (x) { return x.name === nowName; })[0] || { name: nowName }) : null;
+    var h = '<div class="atm-player">' + (now ? '<div class="atm-np"><b>' + esc(now.title) + '</b><span>' + esc(now.artist) + '</span></div>' : '<div class="atm-np"><b>' + t.length + (t.length === 1 ? ' song' : ' songs') + '</b><span>Ready when you are</span></div>');
+    h += '<div class="atm-ctrl"><button class="btn sm" data-act="' + (playing ? 'atmPause' : 'atmPlay') + '">' + (playing ? 'Pause' : 'Play') + '</button><button class="btn ghost sm" data-act="atmNext">Next</button><button class="btn ghost sm' + (st.shuffle ? ' on' : '') + '" data-act="atmShuffle" aria-pressed="' + st.shuffle + '">Shuffle ' + (st.shuffle ? 'on' : 'off') + '</button></div>';
+    return h + atmVol('atmMVol', 'Music volume', st.mvol) + '</div>';
+  }
+  var ATM_SHORT = 5; // songs shown on the Atmosphere sheet before "See all"
+  function atmFullHTML() {
+    var A = window.Atmosphere, t = A.tracks();
+    var h = '<div class="atm-fullhead"><button class="btn ghost sm" data-act="atmFull" data-id="0">‹ Atmosphere</button></div><h2 class="center">Your music</h2>';
+    if (!t.length) return h + '<p class="small muted center">No songs yet.</p><button class="btn ghost block" data-act="atmAdd">Add music from your phone</button>';
+    h += atmPlayerHTML();
+    h += '<div class="seg atm-seg">' + [['songs', 'Songs'], ['artists', 'Artists'], ['albums', 'Albums']].map(function (x) { return '<button class="' + (ATMV.by === x[0] && !ATMV.open ? 'on' : '') + '" data-act="atmBy" data-id="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    h += '<input class="atm-q" id="atmQ" type="search" placeholder="Search your music" value="' + esc(ATMV.q) + '" autocomplete="off">';
+    h += '<div id="atmLib">' + atmLibHTML() + '</div>';
+    return h + '<button class="btn ghost block" data-act="atmAdd">Add more music</button><div class="btns"><button class="btn" data-act="atmFull" data-id="0">Back to Atmosphere</button></div>';
+  }
   function atmHTML() {
+    if (ATMV.full) return atmFullHTML();
     var A = window.Atmosphere, st = A.state(), h = '<h2 class="center">Atmosphere</h2><p class="small muted center">Sound to read by. It keeps playing as you move around.</p>';
     h += '<h3>Soundscapes</h3><div class="atm-grid">' + A.SOUNDS.map(function (x) { return '<button class="' + (st.sound === x.id ? 'on' : '') + '" data-act="atmSound" data-id="' + x.id + '" aria-pressed="' + (st.sound === x.id) + '"><b>' + x.name + '</b><span>' + x.note + '</span></button>'; }).join('') + '</div>';
     h += atmVol('atmVol', 'Soundscape volume', st.vol);
     h += '<h3>Your music</h3>';
     if (!A.hasMusic) h += '<p class="small muted">Coming to the Alteria app: bring in your own songs from your phone and read to whatever you like.</p>';
     else {
-      var t = A.tracks(), nowName = A.nowPlaying(), playing = A.musicPlaying(), now = nowName ? A.info(t.filter(function (x) { return x.name === nowName; })[0] || { name: nowName }) : null;
-      if (!t.length) h += '<p class="small muted">Pick songs from your phone. They stay on this phone and are never uploaded anywhere.</p>';
+      var lib = A.library(), now = A.nowPlaying();
+      if (!lib.length) h += '<p class="small muted">Pick songs from your phone. They stay on this phone and are never uploaded anywhere.</p>';
       else {
-        h += '<div class="atm-player">' + (now ? '<div class="atm-np"><b>' + esc(now.title) + '</b><span>' + esc(now.artist) + '</span></div>' : '<div class="atm-np"><b>' + t.length + (t.length === 1 ? ' song' : ' songs') + '</b><span>Ready when you are</span></div>');
-        h += '<div class="atm-ctrl"><button class="btn sm" data-act="' + (playing ? 'atmPause' : 'atmPlay') + '">' + (playing ? 'Pause' : 'Play') + '</button><button class="btn ghost sm" data-act="atmNext">Next</button><button class="btn ghost sm' + (st.shuffle ? ' on' : '') + '" data-act="atmShuffle" aria-pressed="' + st.shuffle + '">Shuffle ' + (st.shuffle ? 'on' : 'off') + '</button></div>';
-        h += atmVol('atmMVol', 'Music volume', st.mvol) + '</div>';
-        h += '<div class="seg atm-seg">' + [['songs', 'Songs'], ['artists', 'Artists'], ['albums', 'Albums']].map(function (x) { return '<button class="' + (ATMV.by === x[0] && !ATMV.open ? 'on' : '') + '" data-act="atmBy" data-id="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
-        if (t.length > 8) h += '<input class="atm-q" id="atmQ" type="search" placeholder="Search your music" value="' + esc(ATMV.q) + '" autocomplete="off">';
-        h += '<div id="atmLib">' + atmLibHTML() + '</div>';
+        h += atmPlayerHTML();
+        lib.sort(function (a, b) { return a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true }); });
+        h += '<div class="atm-list">' + lib.slice(0, ATM_SHORT).map(function (x) { return atmSongRow(x, now); }).join('') + '</div>';
+        if (lib.length > ATM_SHORT) h += '<button class="btn block atm-all" data-act="atmFull" data-id="1"><span>See all ' + lib.length + ' songs ›</span><small>Sort by artist or album, and search</small></button>';
       }
-      h += '<button class="btn ghost block" data-act="atmAdd">' + (t.length ? 'Add more music' : 'Add music from your phone') + '</button>';
+      h += '<button class="btn ghost block" data-act="atmAdd">' + (lib.length ? 'Add more music' : 'Add music from your phone') + '</button>';
     }
     if (A.playing()) h += '<button class="btn ghost block" data-act="atmStop">Stop all sound</button>';
     h += '<details class="atm-credits small muted"><summary>Sound credits</summary><p>Soundscapes are real recordings, gathered by the Blanket project. CC BY recordings are shared under Creative Commons Attribution.</p><ul>' + (A.CREDITS || []).map(function (c) { return '<li><b>' + esc(c[0]) + '</b>: ' + esc(c[1]) + ' (' + esc(c[2]) + ')</li>'; }).join('') + '</ul></details>';
     return h + '<div class="btns"><button class="btn" data-act="closeSheet">Done</button></div>';
   }
-  function atmRefresh() { var inner = document.querySelector('.sheet .inner'); if (inner && inner.querySelector('.atm-grid')) { var sc = inner.scrollTop, sh = inner.closest('.sheet'), ss = sh ? sh.scrollTop : 0; inner.innerHTML = atmHTML(); inner.scrollTop = sc; if (sh) sh.scrollTop = ss; } var b = document.querySelector('.top-menu-btn'); if (b) b.classList.toggle('playing', Atmosphere.playing()); }
+  function atmRefresh() { var inner = document.querySelector('.sheet .inner'); if (inner && (inner.querySelector('.atm-grid') || inner.querySelector('.atm-fullhead'))) { var sc = inner.scrollTop, sh = inner.closest('.sheet'), ss = sh ? sh.scrollTop : 0; inner.innerHTML = atmHTML(); if (sh) sh.classList.toggle('atm-full', !!ATMV.full); inner.scrollTop = sc; if (sh) sh.scrollTop = ss; } var b = document.querySelector('.top-menu-btn'); if (b) b.classList.toggle('playing', Atmosphere.playing()); }
   if (window.Atmosphere) Atmosphere.onChange(atmRefresh);
   /* Shop: on the website, readings and merch; in the app, prints and merch only (Google Play's rules).
      The app never goes online itself: "Open the shop" hands the link to the phone's browser. */
@@ -3029,7 +3076,8 @@
   var actions = {
     tab: function (el) { closeTopMenu(); go(el.getAttribute('data-tab')); },
     topMenu: function (el) { openTopMenu(el); },
-    atmOpen: function () { closeTopMenu(); openSheet(atmHTML()); },
+    atmOpen: function () { closeTopMenu(); ATMV.full = false; ATMV.open = null; openSheet(atmHTML()); },
+    atmFull: function (el) { ATMV.full = el.getAttribute('data-id') === '1'; ATMV.open = null; atmRefresh(); var sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = 0; },
     atmSound: function (el) { Atmosphere.sound(el.getAttribute('data-id')); },
     atmPlay: function (el) { var id = el.getAttribute('data-id') || ''; if (id && ATMV.open) { var o = ATMV.open; Atmosphere.playList(Atmosphere.library().filter(function (x) { return o.by === 'artists' ? x.artist === o.key : (x.album || 'Singles') === o.key; }).sort(function (a, b) { return a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true }); }).map(function (x) { return x.name; }), id); return; } Atmosphere.playMusic(id); },
     atmPause: function () { Atmosphere.pauseMusic(); },

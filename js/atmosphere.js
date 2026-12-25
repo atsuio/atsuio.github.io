@@ -1,5 +1,5 @@
 /* Atmosphere: background sound while you read.
- * Free: nine soundscapes from real recordings, stored in the app so they work offline (credits in CREDITS).
+ * Free: ten soundscapes from real recordings, stored in the app so they work offline (credits in CREDITS).
  * App: your own music, brought in from the phone through the ArcanaMusic bridge and played from the app's storage.
  * Settings are remembered in localStorage under 'alteria.atm'. */
 (function (global) {
@@ -19,7 +19,8 @@
     { id: 'wind', name: 'Wind', note: 'Wind around the house' },
     { id: 'stream', name: 'Stream', note: 'Water over stones' },
     { id: 'birds', name: 'Birds', note: 'A morning garden' },
-    { id: 'cafe', name: 'Café', note: 'Quiet chatter and cups' }
+    { id: 'cafe', name: 'Café', note: 'Quiet chatter and cups' },
+    { id: 'city', name: 'City', note: 'Streets humming outside' }
   ];
   var CREDITS = [
     ['Rain', 'alex36917 (freesound.org), edited by Porrumentzio', 'CC BY'],
@@ -30,7 +31,8 @@
     ['Wind', 'felix.blume (freesound.org), edited by Porrumentzio', 'CC0'],
     ['Stream', 'gluckose (freesound.org)', 'CC0'],
     ['Birds', 'kvgarlic (freesound.org), edited by Porrumentzio', 'CC0'],
-    ['Café', 'stephan (soundbible.com)', 'Public domain']
+    ['Café', 'stephan (soundbible.com)', 'Public domain'],
+    ['City', 'gezortenplotz (freesound.org), edited by Porrumentzio', 'CC BY']
   ];
   // sliders feel even when the sound follows a curve: half way sounds like half as loud
   function curve(v) { v = Math.max(0, Math.min(1, +v || 0)); return v * v; }
