@@ -2934,7 +2934,7 @@
   function closeTopMenu() { var m = document.getElementById('top-menu'); if (m) m.remove(); }
   function openTopMenu(btn) {
     if (document.getElementById('top-menu')) { closeTopMenu(); return; }
-    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal']].concat(shown('shop') ? [['shop', 'bag', 'Shop', window.ARCHIVE ? 'Readings, prints and merch' : 'Prints and merch']] : [], [['atmos', 'wave', 'Atmosphere', window.Atmosphere && Atmosphere.playing() ? 'Playing now' : 'Background sound and music'], ['findus', 'link', 'Find us', 'Socials and the website'], ['settings', 'gear', 'Settings', '']]);
+    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal']].concat(shown('shop') ? [['shop', 'bag', 'Shop', window.ARCHIVE ? 'Readings, prints and merch' : 'Prints and merch']] : [], window.ARCHIVE ? [] : [['atmos', 'wave', 'Atmosphere', window.Atmosphere && Atmosphere.playing() ? 'Playing now' : 'Background sound and music']], [['findus', 'link', 'Find us', 'Socials and the website'], ['settings', 'gear', 'Settings', '']]);
     var m = document.createElement('div'); m.id = 'top-menu'; m.setAttribute('role', 'menu');
     m.innerHTML = '<div class="tm-bg" data-act="topMenuClose"></div><div class="tm-panel">' + items.map(function (x) {
       return '<button role="menuitem" data-act="' + (x[0] === 'atmos' ? 'atmOpen' : 'tab') + '" data-tab="' + x[0] + '"><span class="tm-ic">' + Icon(x[1]) + '</span><span class="tm-t">' + x[2] + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span></button>';
