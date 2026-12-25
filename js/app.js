@@ -5,8 +5,10 @@
 
   /* ---------- state ---------- */
   var KEY = 'arcana.v1';
+  // the deck new people start on (anyone who already picked a deck keeps theirs). Switch to Nebulon once its deck is finished.
+  var DEFAULT_DECK = 'silly-face'; // Arcana of Mild Dismay
   var S = { tab: 'today', profile: { name: '', birthDate: '', birthTime: '', city: '', lat: '', lon: '', utcOffset: '' },
-    theme: (window.THEME_MANIFEST || [])[0], reversals: true, useRising: false, horoSign: null, dailyFlip: '', journal: [], starsTab: 'horo', system: 'western', vedicTab: 'rashifal', rashiSel: null, numSystem: 'pythagorean', seenGuides: {} };
+    theme: (window.THEME_MANIFEST || []).indexOf(DEFAULT_DECK) >= 0 ? DEFAULT_DECK : (window.THEME_MANIFEST || [])[0], reversals: true, useRising: false, horoSign: null, dailyFlip: '', journal: [], starsTab: 'horo', system: 'western', vedicTab: 'rashifal', rashiSel: null, numSystem: 'pythagorean', seenGuides: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) { Object.keys(saved).forEach(function (k) { S[k] = saved[k]; }); } } catch (e) { }
   // card collecting was removed: clear anything an older version saved for it
   ['col', 'collect', 'packs', 'shards', 'streak', 'lastDailyPack', 'packsInit', 'pity', 'packsOpened', 'packDeck'].forEach(function (k) { delete S[k]; });

@@ -76,7 +76,7 @@
     }
   };
 
-  document.addEventListener('DOMContentLoaded', function () { ageGate(); appNote(); });
+  document.addEventListener('DOMContentLoaded', function () { if (C.ageGate) ageGate(); appNote(); });
   offline();
   counter();
 })();

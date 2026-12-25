@@ -17,6 +17,10 @@ window.ARCHIVE = {
   analyticsScript: '',
   analyticsAttrs: {},
 
+  // The 18+ check when the site opens. Off: the free Archive is fine for everyone,
+  // and the 18+ rule applies to booking a live reading (see Terms).
+  ageGate: false,
+
   // Reading sections to leave off the website while they're still being finished (the app keeps them).
   // Remove a name from the list to put that section on the site.
   hideSections: ['crystals'],
