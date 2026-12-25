@@ -16,6 +16,7 @@
   if (['dreamglow', 'sunrise-halo', 'morning-glass'].indexOf(S.theme) >= 0) S.theme = 'blue-hour';
   if (['dreamglow', 'sunrise-halo', 'morning-glass'].indexOf(S.back) >= 0) S.back = '';
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  var TAGLINE = 'A voice, a deck, and the whole night sky.'; // Lazy's bio line, used on Find us, Settings › About and the website
   var R = { spreadId: 'ppf', mode: null, stepShown: null, draw: null, revealed: [], question: '', saved: false }; // current tarot reading (not persisted)
   if (S.lastSpread && window.Spreads && window.Spreads.some(function (x) { return x.id === S.lastSpread; })) R.spreadId = S.lastSpread;
 
@@ -2626,8 +2627,8 @@
       '<div class="toggle"><div>Vibration<div class="small muted">Majors land heavier, reversed cards drag</div></div><div class="switch' + (S.buzz !== false ? ' on' : '') + '" data-act="toggleBuzz"></div></div>' + '</div>';
     h += '<h2>Recording mode</h2><div class="panel">' + '<div class="toggle" data-act="recStart" role="button"><div>Recording mode<div class="small muted">Hides buttons and hints so the screen looks clean on video. Press back to leave it.</div></div><div class="small accent">Start ›</div></div>' + '</div>';
 
-    h += '<h2>About</h2>' + disclaimerHTML() + (window.ARCHIVE_WEB ? ARCHIVE_WEB.linksHTML() : '') + '<p class="fine">Planet positions are calculated on your device.</p>';
-    if (locked()) return foldSettings(h.replace('<h2>About</h2>', '<h2>Privacy, clearing &amp; backups</h2>' + lockHTML().replace('Birth details, journal and backups', 'Unlock to change privacy, clear things or make a backup') + '<h2>About</h2>'));
+    h += '<h2>About</h2><p class="tagline">' + TAGLINE + '</p>' + disclaimerHTML() + (window.ARCHIVE_WEB ? ARCHIVE_WEB.linksHTML() : '') + '<p class="fine">Planet positions are calculated on your device.</p>';
+    if (locked()) return foldSettings(h.replace(/<h2>About<\/h2>(<p class="tagline">[^<]*<\/p>)?/, '<h2>Privacy, clearing &amp; backups</h2>' + lockHTML().replace('Birth details, journal and backups', 'Unlock to change privacy, clear things or make a backup') + '<h2>About</h2>'));
     h = h.slice(0, h.lastIndexOf('<h2>About</h2>'));
     h += '<h2>Privacy</h2><div class="panel">' +
       '<div class="toggle"><div>Privacy mode<div class="small muted">Hides birth details, journal notes and questions everywhere. Turns on by itself while Rec is on.</div></div><div class="switch' + (S.privacy ? ' on' : '') + '" data-act="togglePrivacy"></div></div>' +
@@ -2640,7 +2641,7 @@
     h += '<h2>Keep it safe</h2><div class="panel deco"><div class="small muted">Your journal and pulls live only on this phone. Take a copy, or lock a backup with a passphrase.</div>' +
       '<div class="btns"><button class="btn ghost sm" data-act="exportMd">Markdown</button><button class="btn ghost sm" data-act="exportPdf">PDF</button></div>' +
       (window.ArcanaExport ? '<div class="btns" style="margin-top:0"><button class="btn ghost sm" data-act="backupStart">Locked backup</button><button class="btn ghost sm" data-act="restoreStart">Restore</button></div>' : '') + '</div>';
-    h += '<h2>About</h2>' + disclaimerHTML() + (window.ARCHIVE_WEB ? ARCHIVE_WEB.linksHTML() : '') + '<p class="fine">Planet positions are calculated on your device.</p>';
+    h += '<h2>About</h2><p class="tagline">' + TAGLINE + '</p>' + disclaimerHTML() + (window.ARCHIVE_WEB ? ARCHIVE_WEB.linksHTML() : '') + '<p class="fine">Planet positions are calculated on your device.</p>';
     return foldSettings(h);
   };
 
@@ -3066,7 +3067,7 @@
   ];
   screens.findus = function () {
     var onSite = !!window.ARCHIVE, h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Find us</h1></div></div>';
-    h += '<p class="muted">New decks, readings and behind-the-scenes, wherever you like to scroll.</p><div class="panel findus">';
+    h += '<p class="tagline">' + TAGLINE + '</p><p class="muted">New decks, readings and behind-the-scenes, wherever you like to scroll.</p><div class="panel findus">';
     var row = function (name, sub, url, ic) { return '<a class="fu-row" href="' + url + '" target="_blank" rel="noopener"><span class="tm-ic">' + Icon(ic || 'link') + '</span><span class="grow"><b>' + esc(name) + '</b><span class="small muted">' + esc(sub) + '</span></span><span class="muted">›</span></a>'; };
     h += FIND_US.map(function (x) { return row(x[0], x[1], x[2]); }).join('');
     if (!onSite) h += row('Website', 'alteriaarchive.com', 'https://alteriaarchive.com/about.html');

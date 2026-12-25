@@ -1493,3 +1493,6 @@ body.rec .fan-head, body.rec .t3d-hint { visibility: hidden !important; }
 .atm-fullhead { margin: 0 0 4px; }
 .atm-all { display: flex !important; flex-direction: column !important; align-items: center; gap: 2px; margin: 10px 0 8px; height: auto !important; padding-top: 10px !important; padding-bottom: 10px !important; }
 .atm-all small { font-size: 12px; opacity: .75; font-weight: 400; }
+
+/* the bio line */
+.tagline { font-family: var(--font-display); font-style: italic; color: var(--accent); text-align: center; font-size: 17px; line-height: 1.35; margin: 4px auto 12px; max-width: 30ch; text-wrap: balance; }

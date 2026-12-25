@@ -28,3 +28,5 @@ form.letters button[disabled] { opacity: .5; cursor: default; }
 .hp { position: absolute; left: -9999px; }
 footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid rgba(205, 181, 127, .25); font-size: 14px; opacity: .8; display: flex; flex-wrap: wrap; gap: 14px; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.tagline { font-family: Georgia, serif; font-style: italic; color: #cdb57f; font-size: 1.15em; margin: -4px 0 18px; }
