@@ -1433,3 +1433,6 @@ body.rec .fan-head, body.rec .t3d-hint { visibility: hidden !important; }
 .fu-row:last-child { border-bottom: 0; }
 .fu-row .grow { display: flex; flex-direction: column; }
 @media (prefers-reduced-motion: reduce) { #top-menu .tm-panel { animation: none; } }
+.shop-card h2 { margin: 0 0 6px; }
+.shop-card p { margin: 6px 0; }
+.shop-card a:not(.btn) { color: var(--accent); }

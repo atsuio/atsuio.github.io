@@ -2575,7 +2575,7 @@
     if (ic) h += '<h2>Look</h2><div class="panel row" data-act="iconPicker" role="button"><div class="icon-tile">' + iconTile(ic.current) + '</div>' +
       '<div class="grow"><div>App icon: ' + esc(iconName(ic.current)) + '</div><div class="small muted">Eye, crescent, or a plain one that keeps the app low-key</div></div><button class="iconbtn" data-act="iconPicker">Change</button></div>';
 
-    var OFFS = [['tarot', 'Tarot', 'Card readings and the card of the day'], ['runes', 'Runes', 'Rune stones'], ['crystals', 'Crystals', 'Stones drawn from a bag or cast on a circle'], ['lenormand', 'Lenormand', '36-card readings'], ['dreams', 'Dreams', 'Dream journal and symbols'], ['stars', 'Stars', 'Horoscopes, charts and the sky'], ['numbers', 'Numbers', 'Numerology']];
+    var OFFS = [['tarot', 'Tarot', 'Card readings and the card of the day'], ['runes', 'Runes', 'Rune stones'], ['crystals', 'Crystals', 'Stones drawn from a bag or cast on a circle'], ['lenormand', 'Lenormand', '36-card readings'], ['dreams', 'Dreams', 'Dream journal and symbols'], ['stars', 'Stars', 'Horoscopes, charts and the sky'], ['numbers', 'Numbers', 'Numerology'], ['shop', 'Shop', 'The shop in the top menu']];
     OFFS = OFFS.filter(function (o) { return o[0] !== 'crystals' || CRYS_ON; });
     h += '<h2>Show in the app</h2><div class="panel"><p class="small muted" style="margin-top:0">Turn off anything you don’t use, for a calmer app. Nothing is deleted, and you can turn it back on any time.</p>' + OFFS.map(function (o) {
       return '<div class="toggle"><div>' + o[1] + '<div class="small muted">' + o[2] + '</div></div><div class="switch' + (shown(o[0]) ? ' on' : '') + '" data-act="toggleShow" data-id="' + o[0] + '" role="switch" aria-checked="' + shown(o[0]) + '"></div></div>'; }).join('') + '</div>';
@@ -2930,11 +2930,11 @@
     closeTopMenu();
     $('#tabs').innerHTML = TABS.filter(tabShown).map(function (t) { return '<button class="' + (sec === t[0] ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '"><span class="ic">' + Icon(t[1]) + '</span>' + t[2] + '</button>'; }).join('');
   }
-  var TOP_MENU_SKIP = { me: 1, settings: 1, findus: 1 }, TOP_MENU_HIDE = { settings: 1, findus: 1 };
+  var TOP_MENU_SKIP = { me: 1, settings: 1, findus: 1, shop: 1 }, TOP_MENU_HIDE = { settings: 1, findus: 1, shop: 1 };
   function closeTopMenu() { var m = document.getElementById('top-menu'); if (m) m.remove(); }
   function openTopMenu(btn) {
     if (document.getElementById('top-menu')) { closeTopMenu(); return; }
-    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal'], ['findus', 'link', 'Find us', 'Socials and the website'], ['settings', 'gear', 'Settings', '']];
+    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal']].concat(shown('shop') ? [['shop', 'bag', 'Shop', window.ARCHIVE ? 'Readings, prints and merch' : 'Prints and merch']] : [], [['findus', 'link', 'Find us', 'Socials and the website'], ['settings', 'gear', 'Settings', '']]);
     var m = document.createElement('div'); m.id = 'top-menu'; m.setAttribute('role', 'menu');
     m.innerHTML = '<div class="tm-bg" data-act="topMenuClose"></div><div class="tm-panel">' + items.map(function (x) {
       return '<button role="menuitem" data-act="tab" data-tab="' + x[0] + '"><span class="tm-ic">' + Icon(x[1]) + '</span><span class="tm-t">' + x[2] + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span></button>';
@@ -2944,6 +2944,17 @@
     panel.style.top = (r.bottom + 8) + 'px'; panel.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
     var first = panel.querySelector('button'); if (first) first.focus();
   }
+  /* Shop: on the website, readings and merch; in the app, prints and merch only (Google Play's rules).
+     The app never goes online itself: "Open the shop" hands the link to the phone's browser. */
+  var SHOP_URL = ''; // the website's shop page, once it exists
+  screens.shop = function () {
+    var onSite = !!window.ARCHIVE, h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Shop</h1></div></div>';
+    if (onSite) h += '<div class="panel shop-card"><h2>A reading with me</h2><p>Live, one to one, by voice. Camera optional, on your side and mine. We read at a shared card table you can see on your own screen.</p><p class="small accent">18+ only · Opening soon</p><p class="small"><a href="about.html#letters">Join the mailing list</a> to hear the moment bookings open.</p></div>';
+    h += '<div class="panel shop-card"><h2>Prints and merch</h2><p>Deck art prints, card backs on posters, scarves and more, made to order.</p><p class="small accent">Opening soon</p>' +
+      (SHOP_URL ? '<a class="btn block" href="' + SHOP_URL + '" target="_blank" rel="noopener">Open the shop</a>' + (onSite ? '' : '<p class="small muted center">Opens in your browser.</p>') : '') + '</div>';
+    if (!onSite) h += '<p class="small muted center">Don’t want a shop in your app? Hide it in Settings&nbsp;›&nbsp;Show in the app.</p>';
+    return h;
+  };
   /* Find us: socials, the website and email. Add or change a line here and it shows everywhere. */
   var FIND_US = [
     ['TikTok', '@alteriaarchive', 'https://www.tiktok.com/@alteriaarchive'],
