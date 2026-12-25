@@ -578,7 +578,15 @@
     var root = document.documentElement, tx = 0, ty = 0, raf = 0;
     function apply() { raf = 0; root.style.setProperty('--tilt-x', tx.toFixed(2) + 'px'); root.style.setProperty('--tilt-y', ty.toFixed(2) + 'px'); }
     function set(x, y) { tx = Math.max(-6, Math.min(6, x)); ty = Math.max(-6, Math.min(6, y)); if (!raf) raf = requestAnimationFrame(apply); }
-    window.addEventListener('deviceorientation', function (e) { if (e.gamma == null) return; set(-e.gamma / 6, -(e.beta - 45) / 8); });
+    // measured from how the phone is being held right now (a slowly following rest angle), so a painting sits
+    // centred while the phone is still and only drifts while it moves, however the phone is tipped
+    var g0 = null, b0 = null;
+    window.addEventListener('deviceorientation', function (e) {
+      if (e.gamma == null) return;
+      if (g0 === null) { g0 = e.gamma; b0 = e.beta; }
+      g0 += (e.gamma - g0) * 0.03; b0 += (e.beta - b0) * 0.03;
+      set(-(e.gamma - g0) / 4, -(e.beta - b0) / 5);
+    });
     window.addEventListener('mousemove', function (e) { set((innerWidth / 2 - e.clientX) / innerWidth * 10, (innerHeight / 2 - e.clientY) / innerHeight * 10); });
   })();
 
