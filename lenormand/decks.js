@@ -1,0 +1,9 @@
+/* Painted Lenormand decks. Each deck is a folder lenormand/<id>/ with 01.webp ... 36.webp (600 x 900).
+ * To add one, drop the folder in and add a line here.
+ * pairs: the tarot deck it goes with; the app switches to it when that tarot deck is chosen. */
+Lenormand.addDeck({ id: 'gothic', name: 'Gothic', note: 'Oil paintings in candlelight and storm, a companion to Dark Noir', art: 'lenormand/gothic/', pairs: 'dark-noir', plate: { bg: '#14161a', ink: '#ece6da', edge: '#8a1f22' } });
+Lenormand.addDeck({ id: 'silly', name: 'Mild Dismay', note: 'Comic Renaissance paintings with startled faces, a companion to Arcana of Mild Dismay', art: 'lenormand/silly/', pairs: 'silly-face', plate: { bg: '#2a1f14', ink: '#f3e6c4', edge: '#b08a4a' } });
+Lenormand.addDeck({ id: 'cloudbound', name: 'Cloudbound', note: 'Anime-style figures in a kingdom above the clouds, a companion to Cloudbound', art: 'lenormand/cloudbound/', pairs: 'cloudbound', plate: { bg: '#f4ecda', ink: '#5b4a2a', edge: '#c9a55e' } });
+Lenormand.addDeck({ id: 'apothecary', name: "The Apothecary's Guide", note: "Hand-colored engravings on aged paper, a companion to The Apothecary's Guide", art: 'lenormand/apothecary/', pairs: 'apothecary', plate: { bg: '#efe0bd', ink: '#3a2a1a', edge: '#6b5232' } });
+Lenormand.addDeck({ id: 'skeleton-deco', name: 'Skeleton Deco', note: 'Gold sunbursts over skulls and ruined temples, a companion to Skeleton Deco', art: 'lenormand/skeleton-deco/', pairs: 'skeleton-deco', plate: { bg: '#0a0908', ink: '#e6cf98', edge: '#c9a24f' } });
+Lenormand.addDeck({ id: 'blighton-hills', name: 'Blighton Hills', note: 'Storm-dark hills and coast under a red tower, a companion to Blighton Hills', art: 'lenormand/blighton-hills/', pairs: 'blighton-hills', plate: { bg: '#151c1e', ink: '#e4e2d9', edge: '#8f3a2a' } });
