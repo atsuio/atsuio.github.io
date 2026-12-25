@@ -11,7 +11,7 @@ html.gated body { overflow: hidden; }
   width: 96px; height: 96px; margin: 0 auto 18px;
   background: url(icon-192.png) center / cover no-repeat; border-radius: 22%;
 }
-#age-gate h1 { font-family: 'Cinzel', Georgia, serif; font-weight: 500; letter-spacing: .12em; font-size: 26px; margin: 0 0 10px; color: #cdb57f; }
+#age-gate h1 { font-family: 'Cinzel', Georgia, serif; font-weight: 500; letter-spacing: .03em; text-transform: none; font-variant: normal; font-size: 26px; margin: 0 0 10px; color: #cdb57f; }
 #age-gate p { font-size: 17px; line-height: 1.5; margin: 0 0 22px; }
 #age-gate .ag-btns { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
 #age-gate button {
