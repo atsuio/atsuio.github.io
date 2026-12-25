@@ -175,6 +175,23 @@
       ],
       glossary: [['Moolank', 'Root number.'], ['Bhagyank', 'Fortune or destiny number.'], ['Namank', 'Name number.']]
     },
+    decks: {
+      title: 'Buying a deck', intro: 'Which decks are public domain, and what you’re really paying for.',
+      basics: [
+        ['What does “public domain” mean?', 'The copyright on the art has run out, so it belongs to everyone. Anyone can print it, sell it, change it or read with it. When you buy a public domain deck, you’re paying for the printing, the card stock, the box, the guidebook and the back design, not for the pictures.'],
+        ['Which classic decks are public domain?', 'The original 1909 Rider–Waite–Smith art by Pamela Colman Smith (public domain in the US for decades, and in the UK and EU since January 2022). The Tarot de Marseille patterns of the 1600s and 1700s. The Visconti-Sforza cards of the 1400s. The Sola Busca deck of 1491, the oldest complete 78-card deck. Etteilla’s decks of the late 1700s, and the early Lenormand decks of the 1800s. Every traditional deck in Alteria is one of these.'],
+        ['Which famous decks are not?', 'The Thoth Tarot, painted by Lady Frieda Harris for Aleister Crowley in the 1940s and first published in 1969, is still under copyright. So are recoloured and redrawn editions of the Rider–Waite–Smith: the new colours and linework are new work, even though Smith’s drawings underneath are free. And nearly every modern deck belongs to its artist or publisher.'],
+        ['So what should a public domain deck cost?', 'A plain reprint of public domain art should be cheap. Paying more makes sense for things you can feel and see: thick card stock, gilded edges, a sturdy box, a good guidebook, or a card back you love. Be wary of “collector” prices on new reprints of art anyone can print. Genuine old printings are different: there you’re paying for a rare object, not the pictures.'],
+        ['Do I need a physical deck to read?', 'No. Alteria’s traditional decks are complete and free. Many readers still like shuffling real cards, and you can log a pull from your own deck under Read › Log a real pull.']
+      ],
+      deeper: [
+        ['Showing cards in your own readings and videos', 'Public domain art is safe to show anywhere. For a modern deck, check what its artist or publisher allows: many are happy to see their cards in readings and videos, and some set limits on selling prints or products with them.'],
+        ['Making your own deck from public domain art', 'Work from scans of the original printings rather than a modern edition, since a modern recolouring or restoration can carry its own rights. Brand names printed on modern editions can be trademarks even when the art itself is free, so give your deck its own name.'],
+        ['Why the same card looks different between editions', 'Old decks were printed by hand from woodblocks or plates and coloured with stencils, so every printing drifted a little. Modern editions are often cleaned up, recoloured or redrawn. If a detail matters to you, compare against scans of an early printing.'],
+        ['This isn’t legal advice', 'Copyright differs between countries and can turn on details like who painted what and when it was first published. If you plan to sell something made from a deck’s art, check the rules where you live, or ask someone who knows the law there.']
+      ],
+      glossary: [['Public domain', 'Work whose copyright has expired or never existed: free for anyone to use.'], ['Reprint', 'A new printing of an existing deck.'], ['Recolour', 'A new edition with new colours added to old line art; the new colouring can be copyrighted.'], ['Facsimile', 'A reproduction made to look like a specific old copy, wear and all.']]
+    },
     runes: {
       title: 'Runes, explained',
       intro: 'Runes are the letters of an old Germanic alphabet. Here they’re drawn or cast like stones and read as prompts for thinking something through.',

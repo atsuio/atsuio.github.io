@@ -2588,7 +2588,7 @@
     var t = TH.list().filter(function (x) { return x.id === S.openDeck; })[0] || TH.current(), on = t.id === TH.current().id, suit = S.deckSuit || 'major';
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="library" aria-label="Back to the Library">' + BACK_SVG + '</button><h1 class="deck-title' + (t.name.length > 14 ? ' long' : '') + '">' + esc(t.name) + '</h1></div></div>';
     h += '<div class="deck-hero"><div class="deck-hero-box">' + deckBoxHTML(t, on) + '</div><div class="grow">' +
-      (t.description ? '<p class="small">' + esc(t.description) + '</p>' : '') + (t.credit ? '<p class="small muted">' + esc(t.credit) + '</p>' : '') +
+      (t.description ? '<p class="small">' + esc(t.description) + '</p>' : '') + (t.publicDomain ? '<p class="small"><span class="pd-tag">Public domain</span> Free for everyone, here and anywhere else.</p>' : '') + (t.credit ? '<p class="small muted">' + esc(t.credit) + '</p>' : '') +
       (on ? '<p class="accent small">This is the deck you read with.</p>' : '<button class="btn" data-act="theme" data-id="' + t.id + '">Read with this deck</button>') + '</div></div>';
     h += '<label class="deck-suit-pick"><span class="small muted">Showing</span><select id="deckSuitSel" aria-label="Which cards to show">' + DECK_SUITS.map(function (x) { return '<option value="' + x[0] + '"' + (suit === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>';
     var cards = window.TarotData.DECK.filter(function (c) { return suit === 'major' ? c.arcana === 'major' : c.suit === suit; });
@@ -2673,7 +2673,7 @@
         (S.mix ? '<div class="btns"><button class="btn ghost small" data-act="mixPick">Choose decks for the mix</button></div>' : '') + '</div>';
       if (painted.length) h += foldHTML('tarot-custom', 'Custom decks', '', '<div class="deck-set originals"><div class="box-grid">' + boxes(painted) + '</div></div>', inSet(painted));
       if (drawn.length) h += foldHTML('tarot-drawn', 'Simple decks', '', '<div class="deck-set originals drawn"><div class="box-grid">' + boxes(drawn) + '</div></div>', inSet(drawn));
-      if (trad.length) h += foldHTML('tarot-trad', 'Traditional decks', '', '<div class="deck-set traditional"><div class="box-grid">' + boxes(trad) + '</div></div>', inSet(trad));
+      if (trad.length) h += foldHTML('tarot-trad', 'Traditional decks', 'Public domain · free to use', '<p class="small muted pd-note">These historic decks are in the public domain: the art belongs to everyone, so they’re free here and always will be. You don’t need to buy a copy to read with them. <button class="linkbtn" data-act="libGuide" data-k="decks">Which decks are public domain? ›</button></p><div class="deck-set traditional"><div class="box-grid">' + boxes(trad) + '</div></div>', inSet(trad));
       var bk = TH.backTheme(cur);
       h += '<h2>Card back</h2><div class="panel row back-entry" data-act="tab" data-tab="decks" role="button"><div class="back-mini">' + TH.cardHTML(window.TarotData.byId('major-17'), { backOf: bk.id }) + '</div>' +
         '<div class="grow"><div>' + (S.back ? esc(bk.name) + ' back' : 'Matches your deck') + '</div><div class="small muted">Any back goes with any deck</div></div><span class="accent">Change ›</span></div>';
@@ -2694,7 +2694,7 @@
         }).join('') + '</div>';
       });
     } else if (shelf === 'guides') {
-      var G = window.Guides || {}, groups = [['Tarot', ['tarot', 'today']], ['Western astrology', ['western-horo', 'western-sky', 'western-chart']], ['Vedic astrology', ['vedic-rashifal', 'vedic-panchang', 'vedic-kundli']], ['Numerology', ['num-pythagorean', 'num-chaldean']], ['Runes, Lenormand & dreams', ['runes', 'lenormand', 'dreams']]];
+      var G = window.Guides || {}, groups = [['Tarot', ['tarot', 'today', 'decks']], ['Western astrology', ['western-horo', 'western-sky', 'western-chart']], ['Vedic astrology', ['vedic-rashifal', 'vedic-panchang', 'vedic-kundli']], ['Numerology', ['num-pythagorean', 'num-chaldean']], ['Runes, Lenormand & dreams', ['runes', 'lenormand', 'dreams']]];
       h += '<div class="panel row qz-entry deco" data-act="quizOpen" role="button"><div class="qz-ico">?</div><div class="grow"><h3>Card quizzes</h3><div class="small muted">Test yourself on names, keywords and meanings. Ten questions a round.</div></div><div class="chev">›</div></div>';
       h += disclaimerHTML();
       groups.forEach(function (gr) {

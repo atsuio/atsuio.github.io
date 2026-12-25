@@ -1575,3 +1575,9 @@ body.rec .fan-head, body.rec .t3d-hint { visibility: hidden !important; }
 
 /* a section with only a title: its menu button still sits on the right */
 .topbar > h1 + .top-menu-btn { margin-left: auto; }
+
+/* public-domain decks */
+.db-pd, .pd-tag { display: inline-block; margin-top: 4px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 99px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pd-tag { margin: 0 6px 0 0; vertical-align: 1px; }
+.pd-note { margin: 2px 4px 12px; }
+.deck-hero-box .db-pd { display: none; }
