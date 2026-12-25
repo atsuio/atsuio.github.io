@@ -779,7 +779,9 @@
   // which card of the fan is under the finger (skipping ones already chosen)
   function fanIndex(cx, cy) {
     var s = scene, h = hitPlane(cx, cy, .004); if (!h) return -1;
-    var dx = h[0], dz = s.arc.cz - h[1], r = Math.hypot(dx, dz); if (Math.abs(r - s.arc.R) > CH * .8) return -1;
+    var dx = h[0], dz = s.arc.cz - h[1], r = Math.hypot(dx, dz);
+    // a thumb sliding along usually sits below the cards, covering them: keep reading it there instead of dropping the card
+    if (r - s.arc.R > CH * 1.2 || s.arc.R - r > CH * 4) return -1;
     var a = Math.atan2(dx, dz), f = (a + s.arc.amax) / (2 * s.arc.amax) * (DECK_N - 1), i = Math.round(f);
     // stay on the lifted card until the finger is clearly over the next one, so the lift doesn't flicker back and forth
     if (s.hover >= 0 && !s.pack[s.hover].picked && Math.abs(f - s.hover) < 0.85) return s.hover;
@@ -790,7 +792,7 @@
   function hover(i) {
     var s = scene; if (i === s.hover) return;
     if (s.hover >= 0 && !s.pack[s.hover].picked) animate(s.pack[s.hover], arcPos(s, s.hover, false), 140, 0, 0);
-    s.hover = i; if (i >= 0) { animate(s.pack[i], arcPos(s, i, true), 140, 0, 0); if (opts.onHover) opts.onHover(i); }
+    s.hover = i; if (i >= 0) { var up = arcPos(s, i, true); s.pack[i].y = up.y; /* above its neighbours at once, so it doesn't rise out from under them as a sliver */ animate(s.pack[i], up, 120, 0, 0); if (opts.onHover) opts.onHover(i); }
     kick();
   }
   function fanOpen() { return scene && scene.phase === 'fan' && scene.pile.length < (opts.n || 1); }
