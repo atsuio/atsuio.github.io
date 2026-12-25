@@ -35,3 +35,6 @@ body.rec #app-note { display: none; }
 
 .web-links .btns { flex-wrap: wrap; }
 .web-links a.btn { text-decoration: none; }
+
+/* recording mode is an app-only extra */
+[data-act="recToggle"], .set-group[data-key="Recording mode"] { display: none !important; }

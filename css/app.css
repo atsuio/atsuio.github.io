@@ -1572,3 +1572,6 @@ body.rec .fan-head, body.rec .t3d-hint { visibility: hidden !important; }
 
 /* the lifted deck box on a deck page clears the back button */
 .deck-hero { margin-top: 20px; }
+
+/* a section with only a title: its menu button still sits on the right */
+.topbar > h1 + .top-menu-btn { margin-left: auto; }
