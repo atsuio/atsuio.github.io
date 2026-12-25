@@ -1444,7 +1444,6 @@ body.rec .fan-head, body.rec .t3d-hint { visibility: hidden !important; }
 .atm-grid button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
 .atm-grid button.on b { color: var(--accent); }
 .atm-vol { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; }
-.atm-vol input[type=range] { width: 100%; accent-color: var(--accent); min-height: 32px; }
 .atm-ctrl { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
 .atm-ctrl .btn.on { border-color: var(--accent); color: var(--accent); }
 .atm-now { margin: 6px 0; }
@@ -1452,7 +1451,38 @@ body.rec .fan-head, body.rec .t3d-hint { visibility: hidden !important; }
 .atm-track { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
 .atm-track:last-child { border-bottom: 0; }
 .atm-track.on .atm-name { color: var(--accent); }
-.atm-name { flex: 1; min-height: 46px; padding: 8px 12px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .atm-x { width: 46px; min-height: 46px; border: 0; background: none; color: var(--muted); font-size: 20px; }
 .top-menu-btn.playing { position: relative; }
 .top-menu-btn.playing::after { content: ''; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+/* Atmosphere: volume sliders with a big thumb, a fill and a readout; nothing scrolls while you drag */
+.atm-vol { padding: 0 6px; }
+.atm-vol-h { display: flex; justify-content: space-between; align-items: baseline; }
+.atm-vol-h b { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.atm-vol input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; margin: 0; background: transparent; touch-action: none; cursor: pointer; }
+.atm-vol input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--pc, 50%), color-mix(in srgb, var(--text) 18%, transparent) var(--pc, 50%)); }
+.atm-vol input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg2, var(--bg)); box-shadow: 0 1px 6px rgba(0,0,0,.45); }
+.atm-vol input[type=range]::-moz-range-track { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--text) 18%, transparent); }
+.atm-vol input[type=range]::-moz-range-progress { height: 8px; border-radius: 99px; background: var(--accent); }
+.atm-vol input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg2, var(--bg)); }
+/* Your music */
+.atm-player { border: 1px solid var(--line); border-radius: 16px; padding: 12px 12px 4px; margin: 8px 0 12px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.atm-np { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; min-width: 0; }
+.atm-np b { color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atm-np span { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atm-seg { margin: 4px 0 10px; }
+.atm-q { width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
+.atm-name { flex: 1; min-width: 0; min-height: 52px; padding: 8px 12px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+.atm-name b, .atm-name span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atm-name b { font-weight: 500; }
+.atm-name span { font-size: 12px; color: var(--muted); }
+.atm-track.on .atm-name b { color: var(--accent); }
+.atm-chev { width: 40px; text-align: center; color: var(--muted); font-size: 20px; }
+.atm-grouphead { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.atm-grouphead b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atm-credits { margin: 14px 0 4px; }
+.atm-credits summary { cursor: pointer; }
+.atm-credits ul { padding-left: 18px; margin: 6px 0 0; }
+/* top bar: a section's own buttons sit right beside the menu button */
+.topbar > h1 + .row { flex: 0 0 auto !important; margin-left: auto !important; justify-content: flex-end; }
+.topbar > h1 { margin-right: 0 !important; }
