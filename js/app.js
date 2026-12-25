@@ -3056,15 +3056,58 @@
   if (window.Atmosphere) Atmosphere.onChange(atmRefresh);
   /* Shop: on the website, readings and merch; in the app, prints and merch only (Google Play's rules).
      The app never goes online itself: "Open the shop" hands the link to the phone's browser. */
-  var SHOP_URL = ''; // the website's shop page, once it exists
+  /* ---------- the shop ----------
+     Products come from Printify and Printful through tools/shop_sync.py, which writes data/shop.js
+     (window.SHOP_DATA) and keeps small copies of the mockups in shop/img so the app can show them offline.
+     Buying always happens in the browser, on the store's own page. */
+  var SHOPV = { cat: 'all' };
+  function shopData() { var d = window.SHOP_DATA || {}; return { cats: d.cats || [{ id: 'decks', name: 'Decks', blurb: 'Printed tarot and oracle decks' }, { id: 'prints', name: 'Prints', blurb: 'Card art for your walls' }, { id: 'apparel', name: 'Apparel', blurb: 'Wear the cards' }], items: d.items || [] }; }
+  function shopPrice(it) { if (it.price == null) return ''; var p = '$' + (it.price % 1 ? it.price.toFixed(2) : it.price); return (it.varies ? 'From ' : '') + p; }
+  function shopTile(it) {
+    return '<button class="shop-tile" data-act="shopItem" data-id="' + esc(it.id) + '"><span class="shop-img"><img src="' + esc(it.img[0]) + '" alt="" loading="lazy" decoding="async"></span>' +
+      '<span class="shop-t">' + esc(it.title) + '</span><span class="shop-p">' + esc(shopPrice(it)) + '</span></button>';
+  }
+  function shopDecksSoon() {
+    var b = backCssSmall().replace(/"/g, '&quot;');
+    return '<div class="shop-soon deco panel"><div class="shop-stack" aria-hidden="true"><i style="background:' + b + '"></i><i style="background:' + b + '"></i><i style="background:' + b + '"></i></div>' +
+      '<div class="grow"><div class="shop-kick">In the works</div><h3>Printed decks</h3><p class="small muted">The Alteria decks, as real cards you can shuffle. Proofs are being made and checked first.</p>' +
+      (window.ARCHIVE ? '<a class="small" href="about.html#letters">Hear when they’re ready ›</a>' : '') + '</div></div>';
+  }
   screens.shop = function () {
-    var onSite = !!window.ARCHIVE, h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Shop</h1></div></div>';
-    if (onSite) h += '<div class="panel shop-card"><h2>A reading with me</h2><p>Live, one to one, by voice. Camera optional, on your side and mine. We read at a shared card table you can see on your own screen.</p><p class="small accent">18+ only · Opening soon</p><p class="small"><a href="about.html#letters">Join the mailing list</a> to hear the moment bookings open.</p></div>';
-    h += '<div class="panel shop-card"><h2>Prints and merch</h2><p>Deck art prints, card backs on posters, scarves and more, made to order.</p><p class="small accent">Opening soon</p>' +
-      (SHOP_URL ? '<a class="btn block" href="' + SHOP_URL + '" target="_blank" rel="noopener">Open the shop</a>' + (onSite ? '' : '<p class="small muted center">Opens in your browser.</p>') : '') + '</div>';
-    if (!onSite) h += '<p class="small muted center">Don’t want a shop in your app? Hide it in Settings&nbsp;›&nbsp;Show in the app.</p>';
+    var onSite = !!window.ARCHIVE, D = shopData(), cats = D.cats, items = D.items;
+    var has = function (id) { return items.some(function (i) { return i.cat === id; }); };
+    var shownCats = cats.filter(function (c) { return c.id === 'decks' || has(c.id); });
+    if (SHOPV.cat !== 'all' && !shownCats.some(function (c) { return c.id === SHOPV.cat; })) SHOPV.cat = 'all';
+    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Shop</h1></div></div>';
+    h += '<div class="shop-hero deco panel"><div class="shop-kick">The Archive Shop</div><h2>Cards you can hold</h2><p class="small muted">Deck art on prints, cloth and more. Each piece is made when you order it and shipped to your door.</p></div>';
+    if (onSite) h += '<div class="shop-read panel"><div class="shop-read-ic" aria-hidden="true">' + Icon('me') + '</div><div class="grow"><div class="shop-kick">Readings</div><h3>A reading with me</h3><p class="small muted">Live and one to one, by voice, at a shared card table on your screen. Camera optional.</p><p class="small"><span class="shop-pill">18+</span> <span class="shop-pill">Opening soon</span> <a href="about.html#letters">Get told first ›</a></p></div></div>';
+    if (shownCats.length > 1) h += '<div class="chips shop-chips" role="tablist">' + [{ id: 'all', name: 'All' }].concat(shownCats).map(function (c) { return '<button role="tab" aria-selected="' + (SHOPV.cat === c.id) + '" class="chip' + (SHOPV.cat === c.id ? ' on' : '') + '" data-act="shopCat" data-id="' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
+    var section = function (c, limit) {
+      var list = items.filter(function (i) { return i.cat === c.id; });
+      var out = '<section class="shop-sec"><div class="shop-sec-h"><h2>' + esc(c.name) + '</h2><span class="small muted">' + esc(c.blurb || '') + '</span></div>';
+      if (c.id === 'decks' && !list.length) return out + shopDecksSoon() + '</section>';
+      var more = limit && list.length > limit;
+      out += '<div class="shop-grid">' + list.slice(0, more ? limit : list.length).map(shopTile).join('') + '</div>';
+      if (more) out += '<button class="btn ghost sm block shop-more" data-act="shopCat" data-id="' + c.id + '">See all ' + list.length + ' ›</button>';
+      return out + '</section>';
+    };
+    if (SHOPV.cat === 'all') {
+      if (!items.length) h += '<p class="center small muted shop-empty">The first pieces are being made. Check back soon.</p>';
+      h += shownCats.map(function (c) { return section(c, 4); }).join('');
+    } else h += section(cats.filter(function (c) { return c.id === SHOPV.cat; })[0], 0);
+    if (!onSite) h += '<p class="small muted center shop-foot">Buying opens in your browser. Don’t want a shop in your app? Hide it in Settings&nbsp;›&nbsp;Show in the app.</p>';
+    else if (items.length) h += '<p class="small muted center shop-foot">Checkout happens on our print partner’s secure store.</p>';
     return h;
   };
+  function shopItemHTML(it) {
+    var g = it.img.map(function (src, k) { return '<img src="' + esc(src) + '" alt="' + (k ? '' : esc(it.title)) + '" decoding="async">'; }).join('');
+    var h = '<div class="shop-gal" id="shopGal">' + g + '</div>' + (it.img.length > 1 ? '<div class="shop-dots">' + it.img.map(function (x, k) { return '<i class="' + (k ? '' : 'on') + '"></i>'; }).join('') + '</div>' : '');
+    h += '<h1 class="center shop-name">' + esc(it.title) + '</h1><p class="center shop-price">' + esc(shopPrice(it)) + '</p>';
+    if (it.options && it.options.length) h += '<p class="center small muted">Choose ' + esc(it.options.join(' and ').toLowerCase()) + ' at checkout</p>';
+    if (it.about) h += '<div class="panel shop-about">' + it.about.split(/\n\n+/).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
+    h += '<div class="btns">' + (it.url ? '<a class="btn" href="' + esc(it.url) + '" target="_blank" rel="noopener">Buy it' + (window.ARCHIVE ? '' : ' in your browser') + '</a>' : '<button class="btn" disabled>Coming soon</button>') + '<button class="btn ghost" data-act="closeSheet">Back</button></div>';
+    return h;
+  }
   /* Find us: socials, the website and email. Add or change a line here and it shows everywhere. */
   var FIND_US = [
     ['TikTok', '@alteriaarchive', 'https://www.tiktok.com/@alteriaarchive'],
@@ -3097,6 +3140,12 @@
     atmAdd: function () { Atmosphere.addMusic(); },
     atmRemove: function (el) { Atmosphere.removeTrack(el.getAttribute('data-id')); },
     atmStop: function () { Atmosphere.stopAll(); },
+    shopCat: function (el) { SHOPV.cat = el.getAttribute('data-id'); render(); window.scrollTo(0, 0); },
+    shopItem: function (el) {
+      var id = el.getAttribute('data-id'), it = shopData().items.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+      openSheet(shopItemHTML(it)); haptic('tick');
+      var g = $('#shopGal'); if (g) g.addEventListener('scroll', function () { var k = Math.round(g.scrollLeft / g.clientWidth); document.querySelectorAll('.shop-dots i').forEach(function (d, j) { d.classList.toggle('on', j === k); }); }, { passive: true });
+    },
     atmBy: function (el) { ATMV.by = el.getAttribute('data-id'); ATMV.open = null; atmRefresh(); },
     atmGroup: function (el) { ATMV.open = { by: ATMV.by, key: el.getAttribute('data-id') }; atmRefresh(); },
     atmBack: function () { ATMV.open = null; atmRefresh(); },
