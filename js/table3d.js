@@ -782,7 +782,15 @@
     var dx = h[0], dz = s.arc.cz - h[1], r = Math.hypot(dx, dz);
     // a thumb sliding along usually sits below the cards, covering them: keep reading it there instead of dropping the card
     if (r - s.arc.R > CH * 1.2 || s.arc.R - r > CH * 4) return -1;
-    var a = Math.atan2(dx, dz), f = (a + s.arc.amax) / (2 * s.arc.amax) * (DECK_N - 1), i = Math.round(f);
+    var a = Math.atan2(dx, dz), lo = -s.arc.amax, hi = s.arc.amax;
+    // the end cards sit at the screen's edges, where a thumb can't land (and the back gesture lives there).
+    // So the whole fan is reached a little inside the edges: a finger 56px from either edge counts as the end card.
+    var rc = canvas.getBoundingClientRect(), hl = hitPlane(rc.left + 56, cy, .004), hr = hitPlane(rc.right - 56, cy, .004);
+    if (hl && hr) {
+      var al = Math.atan2(hl[0], s.arc.cz - hl[1]), ar = Math.atan2(hr[0], s.arc.cz - hr[1]);
+      if (ar > al) { lo = Math.max(lo, al); hi = Math.min(hi, ar); }
+    }
+    var f = clamp((a - lo) / (hi - lo), 0, 1) * (DECK_N - 1), i = Math.round(f);
     // stay on the lifted card until the finger is clearly over the next one, so the lift doesn't flicker back and forth
     if (s.hover >= 0 && !s.pack[s.hover].picked && Math.abs(f - s.hover) < 0.85) return s.hover;
     if (i < -2 || i > DECK_N + 1) return -1; i = clamp(i, 0, DECK_N - 1);
