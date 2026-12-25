@@ -6,7 +6,7 @@
   // contact address: shown only once one is set
   each('[data-contact]', function (el) {
     if (!C.contactEmail) { el.hidden = true; return; }
-    // a page can name its own address (data-contact="hello@..."); otherwise the support address from config.js
+    // a page can name its own address (data-contact="contact@..."); otherwise the support address from config.js
     var addr = el.getAttribute('data-contact') || C.contactEmail, a = el.querySelector('a.mail') || el;
     if (a.tagName === 'A') { a.href = 'mailto:' + addr; a.textContent = addr; }
   });

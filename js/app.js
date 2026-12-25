@@ -3071,7 +3071,7 @@
     var row = function (name, sub, url, ic) { return '<a class="fu-row" href="' + url + '" target="_blank" rel="noopener"><span class="tm-ic">' + Icon(ic || 'link') + '</span><span class="grow"><b>' + esc(name) + '</b><span class="small muted">' + esc(sub) + '</span></span><span class="muted">›</span></a>'; };
     h += FIND_US.map(function (x) { return row(x[0], x[1], x[2]); }).join('');
     if (!onSite) h += row('Website', 'alteriaarchive.com', 'https://alteriaarchive.com/about.html');
-    h += row('Email', 'hello@alteriaarchive.com', 'mailto:hello@alteriaarchive.com', 'mail');
+    h += row('Email', 'contact@alteriaarchive.com', 'mailto:contact@alteriaarchive.com', 'mail');
     return h + '</div>';
   };
   var TABH = [], TAB_BACK = false;
