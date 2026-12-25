@@ -16,7 +16,7 @@
   if (['dreamglow', 'sunrise-halo', 'morning-glass'].indexOf(S.theme) >= 0) S.theme = 'blue-hour';
   if (['dreamglow', 'sunrise-halo', 'morning-glass'].indexOf(S.back) >= 0) S.back = '';
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
-  var TAGLINE = 'A voice, a deck, and the whole night sky.'; // Lazy's bio line: on Today, Settings › About and the website's About page
+  var TAGLINE = 'A voice, a deck, the whole night sky.'; // Lazy's bio line: on Today, Settings › About and the website's About page
   var R = { spreadId: 'ppf', mode: null, stepShown: null, draw: null, revealed: [], question: '', saved: false }; // current tarot reading (not persisted)
   if (S.lastSpread && window.Spreads && window.Spreads.some(function (x) { return x.id === S.lastSpread; })) R.spreadId = S.lastSpread;
 
@@ -357,7 +357,7 @@
     var dk = dateKey(now), dc = todayCard(dk), flipped = S.dailyFlip === dk;
     if (flipped && !(S.dailySeen && S.dailySeen.d === dk)) markSeen(dk, dc);
     var h = '<div class="topbar"><div><h1>Today</h1><div class="date">' + esc(longDate(now)) + '</div></div>' +
-      '<p class="tagline today-tag">' + TAGLINE + '</p></div>' + guideHint();
+      '<p class="tagline today-tag">' + TAGLINE.replace(', the ', ',<br>the ') + '</p></div>' + guideHint();
     h += capsuleBanner() + weekStrip(now);
     if (shown('tarot')) {
       h += '<h2 class="center">Card of the Day</h2>';
