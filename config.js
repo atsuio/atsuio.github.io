@@ -4,7 +4,7 @@ window.ARCHIVE = {
   name: 'Alteria Archive',
 
   // Contact address shown on the About, Privacy and Terms pages.
-  contactEmail: '',
+  contactEmail: 'support@alteriaarchive.com',
 
   // Mailing list: the form "action" URL your mailing list service gives you
   // (Buttondown, MailerLite, Kit, or Listmonk later). Empty = "opens soon".
