@@ -763,7 +763,7 @@
   function stop() { if (raf) { cancelAnimationFrame(raf); clearTimeout(raf); raf = 0; } }
   function resize() {
     if (!canvas.isConnected) return;
-    var r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1 : 3);
+    var r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, quality === 'low' ? 1 : window.ARCHIVE ? 2 : 3); // a phone browser has less to spare than the app
     var w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
     if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
   }
@@ -780,7 +780,9 @@
   function fanIndex(cx, cy) {
     var s = scene, h = hitPlane(cx, cy, .004); if (!h) return -1;
     var dx = h[0], dz = s.arc.cz - h[1], r = Math.hypot(dx, dz); if (Math.abs(r - s.arc.R) > CH * .8) return -1;
-    var a = Math.atan2(dx, dz), i = Math.round((a + s.arc.amax) / (2 * s.arc.amax) * (DECK_N - 1));
+    var a = Math.atan2(dx, dz), f = (a + s.arc.amax) / (2 * s.arc.amax) * (DECK_N - 1), i = Math.round(f);
+    // stay on the lifted card until the finger is clearly over the next one, so the lift doesn't flicker back and forth
+    if (s.hover >= 0 && !s.pack[s.hover].picked && Math.abs(f - s.hover) < 0.85) return s.hover;
     if (i < -2 || i > DECK_N + 1) return -1; i = clamp(i, 0, DECK_N - 1);
     for (var d = 0; d < DECK_N; d++) { if (i + d < DECK_N && !s.pack[i + d].picked) return i + d; if (i - d >= 0 && !s.pack[i - d].picked) return i - d; }
     return -1;

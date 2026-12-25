@@ -624,12 +624,12 @@
   }
   function storyInner() {
     var sl = ST.s[ST.i], n = ST.s.length;
-    return '<div class="st-bars">' + ST.s.map(function (x, k) { return '<i class="' + (k < ST.i ? 'done' : k === ST.i ? 'now' : '') + '"></i>'; }).join('') + '</div>' +
-      '<button class="st-close" data-act="storyClose" aria-label="Close">✕</button>' +
+    return '<div class="st-top"><div class="st-bars">' + ST.s.map(function (x, k) { return '<i class="' + (k < ST.i ? 'done' : k === ST.i ? 'now' : '') + '"></i>'; }).join('') + '</div>' +
+      '<button class="st-close" data-act="storyClose" aria-label="Close">✕</button></div>' +
       '<div class="st-slide fade-in" aria-live="polite">' +
       (sl.kicker ? '<div class="st-kicker">' + esc(sl.kicker) + '</div>' : '') +
       (sl.art ? '<div class="st-art' + (sl.artCls ? ' ' + sl.artCls : '') + '">' + sl.art + '</div>' : '') +
-      (sl.title ? '<h1 class="st-title">' + esc(sl.title) + '</h1>' : '') +
+      (sl.title ? '<h1 class="st-title">' + esc(sl.title.replace(/ \((reversed|upright)\)$/i, '')) + '</h1>' + (/ \(reversed\)$/i.test(sl.title) ? '<div class="st-tag">Reversed</div>' : '') : '') +
       (sl.sub ? '<div class="st-sub accent">' + esc(sl.sub) + '</div>' : '') +
       (sl.body ? '<div class="st-body">' + sl.body + '</div>' : '') + '</div>' +
       '<div class="st-nav">' + (ST.i > 0 ? '<button class="btn ghost sm" data-act="storyPrev">‹ Back</button>' : '<span></span>') +
@@ -1515,6 +1515,7 @@
     if (S.sound !== false && window.ArcanaSound) ArcanaSound.play(kind);
     if (S.buzz === false) return;
     try { if (window.ArcanaHaptics) { ArcanaHaptics.feel(kind); return; } } catch (e) { }
+    if (window.ARCHIVE && kind === 'tick') return; // in a browser, a buzz for every card passed under the finger stutters the fan
     try { if (navigator.vibrate) navigator.vibrate(BUZZ[kind] || 30); } catch (e) { }
   }
   function flipFeel(card, rev) { haptic(card && card.arcana === 'major' ? 'major' : rev ? 'rev' : 'flip'); }
@@ -2138,8 +2139,14 @@
   }
 
   function spreadAboutHTML(sp) {
-    var n = sp.positions.length;
-    return '<div class="center">' + miniLayout(sp, Math.min(220, 60 + n * 14), true) + '</div><h1 class="center">' + esc(sp.name) + '</h1>' +
+    var n = sp.positions.length, all = window.Spreads, k = all.indexOf(sp), prev = all[(k - 1 + all.length) % all.length], next = all[(k + 1) % all.length];
+    var nav = '<div class="sa-nav"><button class="iconbtn" data-act="spreadAboutGo" data-id="' + prev.id + '" aria-label="Previous spread: ' + esc(prev.name) + '">‹</button>' +
+      '<div class="grow"><label for="saSel" class="sr-only">Read about a spread</label><select id="saSel">' + (window.SpreadGroups || [['', '']]).map(function (g) {
+        var list = all.filter(function (x) { return (window.SpreadGroups ? x.cat === g[0] : true); }); if (!list.length) return '';
+        return (g[1] ? '<optgroup label="' + esc(g[1]) + '">' : '') + list.map(function (x) { return '<option value="' + x.id + '"' + (x === sp ? ' selected' : '') + '>' + esc(x.name) + (x.id === R.spreadId ? ' (in use)' : '') + '</option>'; }).join('') + (g[1] ? '</optgroup>' : '');
+      }).join('') + '</select></div>' +
+      '<button class="iconbtn" data-act="spreadAboutGo" data-id="' + next.id + '" aria-label="Next spread: ' + esc(next.name) + '">›</button></div>';
+    return nav + '<div class="center">' + miniLayout(sp, Math.min(220, 60 + n * 14), true) + '</div><h1 class="center">' + esc(sp.name) + '</h1>' +
       '<p class="center small muted">' + esc(groupName(sp.cat)) + ' · ' + n + ' card' + (n > 1 ? 's' : '') + '</p>' +
       '<div class="panel"><p><b>What it’s for.</b> ' + esc(sp.about) + '</p><p><b>How to read it.</b> ' + esc(sp.howTo) + '</p></div>' +
       '<h2>The positions</h2><div class="panel reading-list">' + sp.positions.map(function (p, i) {
@@ -3330,7 +3337,12 @@
     },
     selPick: function (el) {
       var sel = SEL_OPEN, i = +el.getAttribute('data-i'); SEL_OPEN = null; closeSheet(true); if (!sel) return;
-      if (sel.selectedIndex !== i) { sel.selectedIndex = i; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (sel.selectedIndex !== i) {
+        sel.selectedIndex = i;
+        // a select that lived inside the sheet just closed is no longer on the page, so its change wouldn't reach the listeners
+        var gone = !document.contains(sel); if (gone) document.body.appendChild(sel);
+        sel.dispatchEvent(new Event('change', { bubbles: true })); if (gone) sel.remove();
+      }
     },
     setFont: function (el) { S.font = el.getAttribute('data-v'); save(); applyFont(); render(); },
     readSet: function (el) { S.reader = Object.assign({}, S.reader || {}); S.reader[el.getAttribute('data-k')] = el.getAttribute('data-v'); save(); readerApply(); },
@@ -3454,6 +3466,7 @@
     spread: function (el) { R.spreadId = el.getAttribute('data-id'); R.draw = null; render(); },
     spreadPicker: function () { openSheet(spreadPickerHTML()); },
     spreadAbout: function () { openSheet(spreadAboutHTML(spreadById(R.spreadId))); },
+    spreadAboutGo: function (el) { var sh = $('.sheet .inner'), sp = spreadById(el.getAttribute('data-id')); if (!sh) return openSheet(spreadAboutHTML(sp)); sh.innerHTML = spreadAboutHTML(sp); var s2 = $('.sheet'); if (s2) s2.scrollTop = 0; haptic('tick'); },
     spreadInfo: function (el) { openSheet(spreadAboutHTML(spreadById(el.getAttribute('data-id')))); },
     spreadUse: function (el) { R.tableKey = null; R.spreadId = el.getAttribute('data-id'); S.lastSpread = R.spreadId; save(); R.draw = null; R.mode = null; closeSheet(); render(); window.scrollTo(0, 0); },
     learnTarot: function () { S.seenGuides = S.seenGuides || {}; openSheet(guideHTML('tarot', true)); },
@@ -3750,6 +3763,7 @@
   });
   document.addEventListener('change', function (e) {
     if (e.target.id === 'sysSel') { S.sys = e.target.value; save(); render(); window.scrollTo(0, 0); return; }
+    if (e.target.id === 'saSel') { var f = document.createElement('i'); f.setAttribute('data-id', e.target.value); actions.spreadAboutGo(f); return; }
     if (e.target.id === 'topicSel' && e.target.value === 'edit') { actions.topicOwn(); return; }
     if (e.target.id === 'topicSel' && e.target.value === 'own') { R.topic = 'own'; render(); return; }
     if (e.target.id === 'topicSel') { var tp = topicById(e.target.value); if (tp) { var fake = document.createElement('i'); fake.setAttribute('data-id', tp.id); actions.topicPick(fake); } else { R.topic = null; render(); } return; }
