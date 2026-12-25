@@ -3114,11 +3114,11 @@
   }
   /* Find us: socials, the website and email. Add or change a line here and it shows everywhere. */
   var FIND_US = [
-    ['TikTok', '@alteriaarchive', 'https://www.tiktok.com/@alteriaarchive'],
-    ['Instagram', '@alteriaarchive', 'https://www.instagram.com/alteriaarchive'],
-    ['Threads', '@alteriaarchive', 'https://www.threads.net/@alteriaarchive'],
+    ['TikTok', 'alteriaarchive', 'https://www.tiktok.com/@alteriaarchive'],
+    ['Instagram', 'alteriaarchive', 'https://www.instagram.com/alteriaarchive'],
+    ['Threads', 'alteriaarchive', 'https://www.threads.net/@alteriaarchive'],
     ['Pinterest', 'alteriaarchive', 'https://www.pinterest.com/alteriaarchive'],
-    ['YouTube', '@AlteriaArchive', 'https://www.youtube.com/@AlteriaArchive']
+    ['YouTube', 'AlteriaArchive', 'https://www.youtube.com/@AlteriaArchive']
   ];
   screens.findus = function () {
     var onSite = !!window.ARCHIVE, h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Find us</h1></div></div>';
