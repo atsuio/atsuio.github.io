@@ -1436,3 +1436,23 @@ body.rec .fan-head, body.rec .t3d-hint { visibility: hidden !important; }
 .shop-card h2 { margin: 0 0 6px; }
 .shop-card p { margin: 6px 0; }
 .shop-card a:not(.btn) { color: var(--accent); }
+
+/* ---------- Atmosphere ---------- */
+.atm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.atm-grid button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; text-align: left; }
+.atm-grid button span { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.atm-grid button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.atm-grid button.on b { color: var(--accent); }
+.atm-vol { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; }
+.atm-vol input[type=range] { width: 100%; accent-color: var(--accent); min-height: 32px; }
+.atm-ctrl { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.atm-ctrl .btn.on { border-color: var(--accent); color: var(--accent); }
+.atm-now { margin: 6px 0; }
+.atm-list { display: flex; flex-direction: column; margin: 8px 0 12px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.atm-track { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.atm-track:last-child { border-bottom: 0; }
+.atm-track.on .atm-name { color: var(--accent); }
+.atm-name { flex: 1; min-height: 46px; padding: 8px 12px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atm-x { width: 46px; min-height: 46px; border: 0; background: none; color: var(--muted); font-size: 20px; }
+.top-menu-btn.playing { position: relative; }
+.top-menu-btn.playing::after { content: ''; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }

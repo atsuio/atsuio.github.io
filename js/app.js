@@ -2925,7 +2925,7 @@
     var tb = $('#app .topbar');
     if (tb && !TOP_MENU_HIDE[sec]) {
       var b = document.createElement('button'); b.className = 'me-btn hide-clean top-menu-btn'; b.setAttribute('data-act', 'topMenu'); b.setAttribute('aria-label', 'Menu'); b.setAttribute('aria-haspopup', 'true');
-      b.innerHTML = Icon('menu'); tb.appendChild(b);
+      b.innerHTML = Icon('menu'); if (window.Atmosphere && Atmosphere.playing()) b.classList.add('playing'); tb.appendChild(b);
     }
     closeTopMenu();
     $('#tabs').innerHTML = TABS.filter(tabShown).map(function (t) { return '<button class="' + (sec === t[0] ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '"><span class="ic">' + Icon(t[1]) + '</span>' + t[2] + '</button>'; }).join('');
@@ -2934,16 +2934,39 @@
   function closeTopMenu() { var m = document.getElementById('top-menu'); if (m) m.remove(); }
   function openTopMenu(btn) {
     if (document.getElementById('top-menu')) { closeTopMenu(); return; }
-    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal']].concat(shown('shop') ? [['shop', 'bag', 'Shop', window.ARCHIVE ? 'Readings, prints and merch' : 'Prints and merch']] : [], [['findus', 'link', 'Find us', 'Socials and the website'], ['settings', 'gear', 'Settings', '']]);
+    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal']].concat(shown('shop') ? [['shop', 'bag', 'Shop', window.ARCHIVE ? 'Readings, prints and merch' : 'Prints and merch']] : [], [['atmos', 'wave', 'Atmosphere', window.Atmosphere && Atmosphere.playing() ? 'Playing now' : 'Background sound and music'], ['findus', 'link', 'Find us', 'Socials and the website'], ['settings', 'gear', 'Settings', '']]);
     var m = document.createElement('div'); m.id = 'top-menu'; m.setAttribute('role', 'menu');
     m.innerHTML = '<div class="tm-bg" data-act="topMenuClose"></div><div class="tm-panel">' + items.map(function (x) {
-      return '<button role="menuitem" data-act="tab" data-tab="' + x[0] + '"><span class="tm-ic">' + Icon(x[1]) + '</span><span class="tm-t">' + x[2] + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span></button>';
+      return '<button role="menuitem" data-act="' + (x[0] === 'atmos' ? 'atmOpen' : 'tab') + '" data-tab="' + x[0] + '"><span class="tm-ic">' + Icon(x[1]) + '</span><span class="tm-t">' + x[2] + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span></button>';
     }).join('') + '</div>';
     document.body.appendChild(m);
     var r = btn.getBoundingClientRect(), panel = m.querySelector('.tm-panel');
     panel.style.top = (r.bottom + 8) + 'px'; panel.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
     var first = panel.querySelector('button'); if (first) first.focus();
   }
+  /* Atmosphere sheet: free soundscapes everywhere; your own music in the Android app */
+  function atmHTML() {
+    var A = window.Atmosphere, st = A.state(), h = '<h2 class="center">Atmosphere</h2><p class="small muted center">Sound to read by. It keeps playing as you move around.</p>';
+    h += '<h3>Soundscapes</h3><div class="atm-grid">' + A.SOUNDS.map(function (x) { return '<button class="' + (st.sound === x.id ? 'on' : '') + '" data-act="atmSound" data-id="' + x.id + '" aria-pressed="' + (st.sound === x.id) + '"><b>' + x.name + '</b><span>' + x.note + '</span></button>'; }).join('') + '</div>';
+    h += '<label class="atm-vol small muted">Soundscape volume<input type="range" id="atmVol" min="0" max="1" step="0.05" value="' + st.vol + '"></label>';
+    h += '<h3>Your music</h3>';
+    if (!A.hasMusic) h += '<p class="small muted">Coming to the Alteria app: bring in your own songs from your phone and read to whatever you like.</p>';
+    else {
+      var t = A.tracks(), now = A.nowPlaying(), playing = A.musicPlaying();
+      h += '<p class="small muted">Pick songs from your phone. They stay on this phone and are never uploaded anywhere.</p>';
+      if (t.length) {
+        h += '<div class="atm-ctrl"><button class="btn sm" data-act="' + (playing ? 'atmPause' : 'atmPlay') + '">' + (playing ? 'Pause' : 'Play') + '</button><button class="btn ghost sm" data-act="atmNext">Next</button><button class="btn ghost sm' + (st.shuffle ? ' on' : '') + '" data-act="atmShuffle" aria-pressed="' + st.shuffle + '">Shuffle ' + (st.shuffle ? 'on' : 'off') + '</button></div>';
+        if (now) h += '<p class="small accent atm-now">Now playing: ' + esc(now.replace(/\.[^.]+$/, '')) + '</p>';
+        h += '<label class="atm-vol small muted">Music volume<input type="range" id="atmMVol" min="0" max="1" step="0.05" value="' + st.mvol + '"></label>';
+        h += '<div class="atm-list">' + t.map(function (x) { return '<div class="atm-track' + (x.name === now ? ' on' : '') + '"><button class="atm-name" data-act="atmPlay" data-id="' + esc(x.name) + '">' + esc(x.name.replace(/\.[^.]+$/, '')) + '</button><button class="atm-x" data-act="atmRemove" data-id="' + esc(x.name) + '" aria-label="Remove ' + esc(x.name) + '">×</button></div>'; }).join('') + '</div>';
+      }
+      h += '<button class="btn ghost block" data-act="atmAdd">' + (t.length ? 'Add more music' : 'Add music from your phone') + '</button>';
+    }
+    if (A.playing()) h += '<button class="btn ghost block" data-act="atmStop">Stop all sound</button>';
+    return h + '<div class="btns"><button class="btn" data-act="closeSheet">Done</button></div>';
+  }
+  function atmRefresh() { var inner = document.querySelector('.sheet .inner'); if (inner && inner.querySelector('.atm-grid')) inner.innerHTML = atmHTML(); var b = document.querySelector('.top-menu-btn'); if (b) b.classList.toggle('playing', Atmosphere.playing()); }
+  if (window.Atmosphere) Atmosphere.onChange(atmRefresh);
   /* Shop: on the website, readings and merch; in the app, prints and merch only (Google Play's rules).
      The app never goes online itself: "Open the shop" hands the link to the phone's browser. */
   var SHOP_URL = ''; // the website's shop page, once it exists
@@ -2977,6 +3000,15 @@
   var actions = {
     tab: function (el) { closeTopMenu(); go(el.getAttribute('data-tab')); },
     topMenu: function (el) { openTopMenu(el); },
+    atmOpen: function () { closeTopMenu(); openSheet(atmHTML()); },
+    atmSound: function (el) { Atmosphere.sound(el.getAttribute('data-id')); },
+    atmPlay: function (el) { Atmosphere.playMusic(el.getAttribute('data-id') || ''); },
+    atmPause: function () { Atmosphere.pauseMusic(); },
+    atmNext: function () { Atmosphere.next(); },
+    atmShuffle: function () { Atmosphere.toggleShuffle(); },
+    atmAdd: function () { Atmosphere.addMusic(); },
+    atmRemove: function (el) { Atmosphere.removeTrack(el.getAttribute('data-id')); },
+    atmStop: function () { Atmosphere.stopAll(); },
     topMenuClose: function () { closeTopMenu(); },
     rerender: function () { render(); },
     // a tap on the 3D table opens a menu as the finger lifts; the phone's follow-up click must not land on the backdrop and shut it
@@ -3614,6 +3646,8 @@
     var max = st.scrollHeight - st.clientHeight; bar.style.width = (max > 0 ? Math.min(100, st.scrollTop / max * 100) : 0) + '%';
   }, true);
   document.addEventListener('input', function (e) {
+    if (e.target.id === 'atmVol') { Atmosphere.setVol(+e.target.value); return; }
+    if (e.target.id === 'atmMVol') { Atmosphere.setMusicVol(+e.target.value); return; }
     if (e.target.id === 'dreamQ') { var r = $('#dreamRes'); if (r) r.innerHTML = dreamResults(e.target.value); }
   });
   document.addEventListener('change', function (e) {
