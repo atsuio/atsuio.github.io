@@ -1015,7 +1015,16 @@
   var CRYS_ZONES = { core: ['Centre', 'The heart of the question'], mind: ['Mind', 'Thoughts, plans and worries'], work: ['Work', 'Work, money and effort'],
     home: ['Home', 'Home, family, body and rest'], heart: ['Heart', 'Love, friends and feelings'], out: ['Outside', 'Not in play this time'] };
   var CRYS_ZONE_ORDER = ['core', 'mind', 'work', 'home', 'heart', 'out'];
-  var CR = { draw: null, q: '', saved: false, busy: false };
+  var CR = { draw: null, q: '', saved: false, busy: false, fan: null, picked: [] };
+  function crysCfg() {
+    var sp = crysSpread(), stones = crysStones();
+    return { sys: 'crystals', look: stones.join(','), n: sp.positions.length, deckN: stones.length, cardW: .07, cardH: .105,
+      layout: sp.positions.map(function (p) { return { x: p.x, y: 0, label: p.label }; }), labels: sp.positions.map(function (p) { return p.label; }),
+      items: function () { return stones; }, make: function (ids) { return ids.map(function (id) { return { id: id, rot: 0 }; }); },
+      back: function () { return imgCanvas('crystals/back.webp', 512, 768); }, face: function (i) { return crysFace(CR.draw[i].id); },
+      open: function (i) { actions.crysInfo({ getAttribute: function () { return String(i); } }); },
+      mount: function () { sysMount(CR, crysCfg()); } };
+  }
   function crysSpread() { var id = S.crysSpread || 'three'; return CRYS_SPREADS.filter(function (x) { return x.id === id; })[0] || CRYS_SPREADS[1]; }
   function crysBagStyle() { return Crystals.bagById(S.crysBag || 'burlap'); }
   function crysStones() { var l = (S.crysStones || []).filter(function (id) { return Crystals.byId(id); }); return l.length >= 7 ? l : Crystals.CLASSIC.slice(); }
@@ -1078,17 +1087,23 @@
     var h = '<div class="topbar"><h1>Crystals</h1><div class="row" style="gap:6px"></div></div>';
     h += sysSeg();
     if (!CR.draw) {
+      if (CR.fan && use3d()) return h + (CR.q ? '<p class="center"><i>“' + esc(CR.q) + '”</i></p>' : '') + sysFanHTML(CR, crysCfg(), 'crys3d');
       h += '<div class="panel rune-pick"><label class="small muted" for="crysSpreadSel">Spread</label><select id="crysSpreadSel" class="spread-sel">' + CRYS_SPREADS.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sp.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select><p class="small muted" style="margin:8px 0 0">' + esc(sp.blurb) + '</p></div>';
       h += '<label for="cq">Your question (optional)</label><input id="cq" placeholder="What do I need to know about…" value="' + esc(CR.q) + '">';
       var n = sp.positions.length;
-      h += '<div class="table-stage len-deck-stage"><button class="len-deck crys-deck" data-act="crysDraw" aria-label="Draw">' + [0, 1, 2].map(function (k) { return '<span style="--k:' + k + '"><img src="crystals/back.webp" alt=""></span>'; }).join('') + '</button><div class="mat-hint">Tap the deck to draw</div></div>';
-      h += '<button class="btn block" data-act="crysDraw">Draw ' + (n === 1 ? 'a card' : n + ' cards') + '</button>';
+      h += no3dNote();
+      if (use3d()) h += t3dHost('Tap the deck to shuffle', false, crysCfg().mount); else h += '<div class="table-stage len-deck-stage"><button class="len-deck crys-deck" data-act="crysDraw" aria-label="Draw">' + [0, 1, 2].map(function (k) { return '<span style="--k:' + k + '"><img src="crystals/back.webp" alt=""></span>'; }).join('') + '</button><div class="mat-hint">Tap the deck to draw</div></div>';
+      h += '<button class="btn block" data-act="crysDraw">' + (use3d() ? 'Shuffle' : 'Draw ' + (n === 1 ? 'a card' : n + ' cards')) + '</button>';
       h += '<div class="panel row rune-set-row crys-set-row" data-act="crysSets" role="button"><img class="crys-back-mini" src="crystals/back.webp" alt=""><div class="grow"><div>Crystal deck</div><div class="small muted">' + stones.length + ' cards in it' + (S.crysStones && S.crysStones.length >= 7 ? '' : ', the classic set') + '</div></div><span class="muted">Change ›</span></div>';
       h += '<p class="link-row"><button class="btn ghost sm" data-act="openBook" data-id="crystals">Read about crystals ›</button></p>';
       return h;
     }
     if (CR.q) h += '<p class="center"><i>“' + esc(CR.q) + '”</i></p>';
     var cols = sp.cast ? 0 : sp.positions.length;
+    if (use3d() && CR.revealed) {
+      h += t3dHost('Tap a card to turn it · tap again to lean in · pinch to zoom', true, crysCfg().mount);
+      var turn = sysTurnHTML(CR, 'crys3d'); if (turn) return h + turn;
+    } else {
     h += '<div class="table-stage crys-stage' + (sp.cast ? ' cast' : '') + '"><div class="crys-field" style="' + (cols ? '--cols:' + cols : '') + '">' +
       (sp.cast ? crysCircleSVG() : '');
     CR.draw.forEach(function (d, k) {
@@ -1099,8 +1114,10 @@
         (sp.cast ? '' : '<span class="lbl">' + esc(pos.label) + '</span>') + '</button>';
     });
     h += '</div></div>';
+    }
     if (sp.cast) { var outN = CR.draw.filter(function (d) { return d.zone === 'out'; }).length; h += '<p class="center small muted">' + (7 - outN) + ' of 7 landed in the circle' + (outN ? '. The ' + (outN === 1 ? 'one' : outN) + ' outside (dimmed) ' + (outN === 1 ? 'sits' : 'sit') + ' this one out' : '') + '. Tap a stone to read it.</p>'; }
-    else h += '<p class="center small muted">Tap a card to read it.</p>';
+    else if (!use3d()) h += '<p class="center small muted">Tap a card to read it.</p>';
+    else h += '<p class="center small muted">Tap a card to lean in · tap it again to read it.</p>';
     h += '<h2>What the stones say</h2><div class="panel len-read len-plain">' + crysPlainHTML(sp, CR.draw) + '</div>';
     var rows = CR.draw.map(function (d, k) { return { d: d, k: k }; });
     if (sp.cast) rows.sort(function (a, b) { return CRYS_ZONE_ORDER.indexOf(a.d.zone) - CRYS_ZONE_ORDER.indexOf(b.d.zone); });
@@ -1141,7 +1158,24 @@
     { id: 'box9', name: 'Nine-Card Box', blurb: 'Three rows of three: rows, columns, diagonals and corners.', cols: 3, rows: 3 },
     { id: 'gt', name: 'Grand Tableau', blurb: 'All 36 cards in four rows of nine. Each spot is a house; start from your own card and read what lands near it.', cols: 9, rows: 4, gt: true }
   ];
-  var LR = { draw: null, q: '' };
+  var LR = { draw: null, q: '', fan: null, picked: [] };
+  // a Lenormand deck's back: the back of the tarot deck it was made to match, else the tarot back in use
+  function lenBackSrc() {
+    var st = Lenormand.styleById(lenStyle()), t = st.pairs && TH.get(st.pairs);
+    return t && t.images && t.images.back ? t.base + t.images.back : backSrc();
+  }
+  function lenCfg() {
+    var sp = lenSpread(), st = Lenormand.styleById(lenStyle()), n = sp.cols * sp.rows, ah = st.painted && st.titled ? (st.h || 160) / 100 : 1.5;
+    var W = n > 9 ? 320 : 512, H = Math.round(W * ah), all = [];
+    for (var i = 1; i <= 36; i++) all.push(i);
+    return { sys: 'lenormand', look: st.id, n: n, deckN: 36, cardW: .07, cardH: +(0.07 * ah).toFixed(4),
+      layout: Array.apply(null, Array(n)).map(function (x, k) { return { x: k % sp.cols, y: Math.floor(k / sp.cols), label: '' }; }), labels: [],
+      items: function () { return all; }, make: function (ns) { return ns.slice(); },
+      back: function () { return imgCanvas(lenBackSrc(), W, H); },
+      face: function (k) { var c = lenCard(LR.draw[k]); return svgCanvas(Lenormand.card(c, st.id), W, H, st.id + '|' + c.n); },
+      open: function (k) { actions.lenInfo({ getAttribute: function (a) { return a === 'data-n' ? String(LR.draw[k]) : String(k); } }); },
+      mount: function () { sysMount(LR, lenCfg()); } };
+  }
   // the up to eight spots touching spot k on the 9-wide grid
   function lenNear(k) {
     if (k < 0) return []; var r = Math.floor(k / 9), c = k % 9, out = [];
@@ -1239,18 +1273,23 @@
     var sp = lenSpread();
     var h = '<div class="topbar"><h1>Lenormand</h1><div class="row" style="gap:6px"></div></div>' + sysSeg();
     if (!LR.draw) {
+      if (LR.fan && use3d()) return h + (LR.q ? '<p class="center"><i>“' + esc(LR.q) + '”</i></p>' : '') + sysFanHTML(LR, lenCfg(), 'len3d');
       h += '<div class="panel rune-pick"><label class="small muted" for="lenSpreadSel">Spread</label><select id="lenSpreadSel" class="spread-sel">' + LEN_SPREADS.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sp.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select><p class="small muted" style="margin:8px 0 0">' + esc(sp.blurb) + '</p></div>';
       if (sp.gt) h += '<div class="panel row"><div class="grow small">Your card in the spread</div><div class="seg mini-seg">' + [[29, 'Woman'], [28, 'Man']].map(function (x) { return '<button class="' + (lenQ() === x[0] ? 'on' : '') + '" data-act="lenQ" data-n="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
       h += '<label for="lq">Your question (optional)</label><input id="lq" placeholder="What do I need to know about…" value="' + esc(LR.q) + '">';
-      h += '<div class="table-stage len-deck-stage"><button class="len-deck" data-act="lenDraw" aria-label="Draw">' + [31, 24, 3].map(function (n, k) { return '<span style="--k:' + k + '">' + Lenormand.card(lenCard(n), lenStyle()) + '</span>'; }).join('') + '</button><div class="mat-hint">Tap the deck to draw</div></div>';
-      h += '<button class="btn block" data-act="lenDraw">Draw ' + (sp.cols * sp.rows) + ' cards</button>';
+      h += no3dNote();
+      if (use3d()) h += t3dHost('Tap the deck to shuffle', false, lenCfg().mount); else h += '<div class="table-stage len-deck-stage"><button class="len-deck" data-act="lenDraw" aria-label="Draw">' + [31, 24, 3].map(function (n, k) { return '<span style="--k:' + k + '">' + Lenormand.card(lenCard(n), lenStyle()) + '</span>'; }).join('') + '</button><div class="mat-hint">Tap the deck to draw</div></div>';
+      h += '<button class="btn block" data-act="lenDraw">' + (use3d() ? 'Shuffle' : 'Draw ' + (sp.cols * sp.rows) + ' cards') + '</button>';
       h += '<div class="panel row rune-set-row" data-act="lenStyles" role="button"><span class="len-thumb">' + Lenormand.card(lenCard(33), lenStyle()) + '</span><div class="grow"><div>' + esc(Lenormand.styleById(lenStyle()).name) + ' deck</div><div class="small muted">' + esc(Lenormand.styleById(lenStyle()).note) + '</div></div><span class="muted">Change ›</span></div>';
       h += '<p class="link-row"><button class="btn ghost sm" data-act="openBook" data-id="lenormand">Read about Lenormand ›</button></p>';
       return h;
     }
     if (LR.q) h += '<p class="center"><i>“' + esc(LR.q) + '”</i></p>';
     var qi = sp.gt ? LR.draw.indexOf(lenQ()) : -1, near = sp.gt ? lenNear(qi) : [];
-    h += '<div class="table-stage len-stage' + (sp.gt ? ' gt' : '') + '"><div class="len-grid" style="--cols:' + sp.cols + '">' + LR.draw.map(function (n, k) {
+    if (use3d() && LR.revealed) {
+      h += t3dHost('Tap a card to turn it · tap again to lean in · pinch to zoom', true, lenCfg().mount);
+      var turn = sysTurnHTML(LR, 'len3d'); if (turn) return h + turn;
+    } else h += '<div class="table-stage len-stage' + (sp.gt ? ' gt' : '') + '"><div class="len-grid" style="--cols:' + sp.cols + '">' + LR.draw.map(function (n, k) {
       var focus = (sp.id === 'line5' && k === 2) || (sp.id === 'box9' && k === 4) || k === qi;
       return '<button class="len-at' + (focus ? ' focus' : '') + (near.indexOf(k) >= 0 ? ' near' : '') + '" style="--d:' + (sp.gt ? k * 25 : k * 110) + 'ms" data-act="lenInfo" data-n="' + n + '" data-k="' + k + '">' + Lenormand.card(lenCard(n), lenStyle()) + '</button>';
     }).join('') + '</div></div>';
@@ -1631,8 +1670,8 @@
     if (!backCache[k]) backCache[k] = loadImg(backSrc()).then(function (im) { if (!im) return null; var c = document.createElement('canvas'); c.width = 1024; c.height = 2048; c.getContext('2d').drawImage(im, 0, 0, 1024, 2048); return c; });
     return backCache[k];
   }
-  function t3dHost(hint, tall) {
-    setTimeout(mount3d, 0);
+  function t3dHost(hint, tall, fn) {
+    setTimeout(fn || mount3d, 0);
     return '<div class="t3d-wrap' + (tall ? ' tall' : '') + '" id="t3d-host"><div class="t3d-hint">' + hint + '</div><button class="t3d-btn" data-act="t3dHome" aria-label="Show the whole table">' + Icon('expand') + '</button></div>';
   }
   // one table from the closed deck to the finished reading; each phase just tells it where things stand
@@ -1669,6 +1708,135 @@
     if (!ok) { R.no3d = true; R.no3dWhy = R.no3dWhy || 'WebGL couldn’t start'; render(); return; }
     setTimeout(function () { var hint = $('.t3d-hint'); if (hint) hint.classList.add('gone'); }, 4500);
   }
+  /* ---------- the 3D table for the card systems beyond tarot (crystals, Lenormand) ----------
+     X is the system's reading state (CR or LR); cfg says what its deck and cards are. Same steps as tarot:
+     tap the deck to shuffle, choose from the fan, the cards are dealt, tap to turn them. */
+  function sysPhase(X) { return X.draw ? 'reading' : X.fan ? 'fan' : 'deck'; }
+  function sysMount(X, cfg) {
+    var host = $('#t3d-host'); if (!host) return;
+    if (!X.tableKey) X.tableKey = String(Date.now());
+    var phase = sysPhase(X), n = cfg.n;
+    var o = {
+      key: X.tableKey + '|' + cfg.sys + '|' + cfg.look + '|' + n, phase: phase, room: Room.settings(S), quality: 'high',
+      back: cfg.back(), n: n, deckN: cfg.deckN, cardW: cfg.cardW, cardH: cfg.cardH, layout: cfg.layout,
+      picked: phase === 'fan' ? X.picked.slice() : (X.lastPicked || []),
+      onDeckTap: function () { sysShuffle(X, cfg); },
+      onCandleTap: function () { actions.roomSheet(); },
+      onBookTap: function () { actions.openBook({ getAttribute: function () { return cfg.sys; } }); },
+      onHover: function () { haptic('tick'); },
+      onPick: function (i) { sysPick(X, cfg, i); },
+      onReveal: function (i) { X.revealed[i] = true; haptic('flip'); setTimeout(render, 750); },
+      onOpen: function (i) { cfg.open(i); },
+      onDealTick: function () { if (S.sound !== false && window.ArcanaSound) ArcanaSound.play('tick'); }
+    };
+    if (phase === 'reading') {
+      o.deal = !!X.justDealt;
+      o.cards = X.draw.map(function (d, i) { return { spin: false, up: !!X.revealed[i], face: cfg.face(i) }; });
+      X.justDealt = false;
+    }
+    var ok = false;
+    try { ok = Table3D.show(host, o); } catch (e) { R.no3dWhy = String(e && e.message || e).slice(0, 160); }
+    if (!ok) { R.no3d = true; R.no3dWhy = R.no3dWhy || 'WebGL couldn’t start'; render(); return; }
+    setTimeout(function () { var hint = $('.t3d-hint'); if (hint) hint.classList.add('gone'); }, 4500);
+  }
+  function sysShuffle(X, cfg) {
+    if (X.shuffling || !(window.Table3D && Table3D.active() && Table3D.phase() === 'deck')) return;
+    X.shuffling = true;
+    // the order is decided here, before the animation; the animation only shows it
+    var order = cfg.items().slice();
+    for (var i = order.length - 1; i > 0; i--) { var j = T.int(i + 1), t = order[i]; order[i] = order[j]; order[j] = t; }
+    haptic('shuffle');
+    Table3D.shuffle(Room.settings(S).shuffle, function () {
+      X.shuffling = false;
+      // a spread that uses the whole deck (the Grand Tableau) is dealt straight from the top, with no choosing
+      if (cfg.n >= order.length) { X.picked = order.map(function (x, k) { return k; }); X.fan = order; sysFinish(X, cfg); return; }
+      X.fan = order; X.picked = []; render();
+    });
+  }
+  function sysPick(X, cfg, i) {
+    if (!X.fan || X.picked.length >= cfg.n || X.picked.indexOf(i) >= 0) return;
+    X.picked.push(i); haptic('pick');
+    var slot = document.querySelectorAll('.fan-tray .slot-mini')[X.picked.length - 1]; if (slot) slot.classList.add('filled');
+    var head = document.querySelector('.fan-head .small');
+    if (head) head.textContent = X.picked.length < cfg.n ? 'Choose card ' + (X.picked.length + 1) + ' of ' + cfg.n + (cfg.labels[X.picked.length] ? ' · ' + cfg.labels[X.picked.length] : '') : 'Laying them out…';
+    if (X.picked.length >= cfg.n) setTimeout(function () { sysFinish(X, cfg); }, 500);
+  }
+  function sysFinish(X, cfg) {
+    X.draw = cfg.make(X.picked.map(function (i) { return X.fan[i]; }));
+    X.lastPicked = X.picked.slice(); X.fan = null; X.picked = []; X.revealed = X.draw.map(function () { return false; });
+    X.saved = false; X.justDealt = true; haptic('deal'); render();
+  }
+  function sysPickForMe(X, cfg) {
+    if (!X.fan) return; var left = [];
+    for (var i = 0; i < X.fan.length; i++) if (X.picked.indexOf(i) < 0) left.push(i);
+    while (X.picked.length < cfg.n) X.picked.push(left.splice(T.int(left.length), 1)[0]);
+    sysFinish(X, cfg);
+  }
+  function sysReset(X) { X.draw = null; X.fan = null; X.picked = []; X.revealed = null; X.lastPicked = null; X.tableKey = null; X.shuffling = false; }
+  // the choosing screen: whose turn, the table, the slots filling up
+  function sysFanHTML(X, cfg, act) {
+    var got = X.picked.length, n = cfg.n;
+    var h = '<div class="fan-head center"><div class="small muted">' + (got < n ? 'Choose card ' + (got + 1) + ' of ' + n + (cfg.labels[got] ? ' · ' + esc(cfg.labels[got]) : '') : 'Laying them out…') + '</div></div>';
+    h += t3dHost('Slide along the cards · lift your finger on the one that calls to you', true, cfg.mount);
+    if (n <= 9) h += '<div class="fan-tray">' + cfg.labels.slice(0, n).map(function (l, i) { return '<div class="slot-mini' + (i < got ? ' filled' : '') + '"><b>' + (i + 1) + '</b><span>' + esc(l || 'Card ' + (i + 1)) + '</span></div>'; }).join('') + '</div>';
+    h += '<div class="btns"><button class="btn ghost sm" data-act="' + act + '" data-do="back">Back</button><button class="btn ghost sm" data-act="' + act + '" data-do="pick">Choose for me</button></div>';
+    return h;
+  }
+  // after the deal: until every card is turned, only the table and the ways to turn them
+  function sysTurnHTML(X, act) {
+    var left = X.revealed.filter(function (x) { return !x; }).length;
+    if (!left) return '';
+    return '<p class="center muted small">' + (X.draw.length === 1 ? 'Tap the card to turn it over' : 'Tap a card to turn it' + (left > 1 ? ', or:' : '')) + '</p>' +
+      (left > 1 ? '<div class="btns"><button class="btn ghost" data-act="' + act + '" data-do="all">Reveal all</button></div>' : '') +
+      '<div class="btns"><button class="btn ghost" data-act="' + act + '" data-do="over">Start over</button></div>';
+  }
+  function sysAct(X, cfg, el) {
+    var w = el.getAttribute('data-do');
+    if (w === 'back') { X.fan = null; X.picked = []; render(); }
+    else if (w === 'pick') sysPickForMe(X, cfg);
+    else if (w === 'over') { sysReset(X); render(); window.scrollTo(0, 0); }
+    else if (w === 'all') {
+      X.draw.forEach(function (d, i) { if (!X.revealed[i]) setTimeout(function () { if (window.Table3D) Table3D.flip(i); }, i * 140); });
+      X.revealed = X.draw.map(function () { return true; }); haptic('flip');
+      setTimeout(render, X.draw.length * 140 + 700);
+    }
+  }
+  // drawing a card's face for the table: a picture to cover the card, or an SVG card (with its pictures inlined)
+  var sysFaceCache = {};
+  function canvasOf(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function coverDraw(ctx, im, w, h) { var r = Math.max(w / im.width, h / im.height), iw = im.width * r, ih = im.height * r; ctx.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); }
+  function imgCanvas(src, w, h) {
+    var k = 'i|' + src + '|' + w;
+    return sysFaceCache[k] || (sysFaceCache[k] = loadImg(src).then(function (im) { if (!im) return null; var c = canvasOf(w, h); coverDraw(c.getContext('2d'), im, w, h); return c; }));
+  }
+  function svgCanvas(svg, w, h, key) {
+    var k = 's|' + key + '|' + w;
+    return sysFaceCache[k] || (sysFaceCache[k] = (function () {
+      var hrefs = []; svg.replace(/href="([^"#][^"]*)"/g, function (m, u) { if (!/^data:/.test(u)) hrefs.push(u); return m; });
+      return Promise.all(hrefs.map(function (u) { return loadImg(u).then(function (im) { if (!im) return [u, u]; var c = canvasOf(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); return [u, c.toDataURL('image/jpeg', .9)]; }); }))
+        .then(function (pairs) {
+          var x = svg; pairs.forEach(function (p) { x = x.split('href="' + p[0] + '"').join('href="' + p[1] + '"'); });
+          x = x.replace('<svg ', '<svg width="' + w + '" height="' + h + '" ');
+          return loadImg(svgSrc(x));
+        }).then(function (im) { if (!im) return null; var c = canvasOf(w, h); c.getContext('2d').drawImage(im, 0, 0, w, h); return c; });
+    })());
+  }
+  // a crystal card: the stone's picture with its name on a band at the bottom (as on the flat table)
+  function crysFace(id) {
+    var c = Crystals.byId(id), W = 512, H = 768, k = 'c|' + id;
+    return sysFaceCache[k] || (sysFaceCache[k] = loadImg(Crystals.img(id)).then(function (im) {
+      var cv = canvasOf(W, H), x = cv.getContext('2d');
+      x.fillStyle = '#111'; x.fillRect(0, 0, W, H); if (im) coverDraw(x, im, W, H);
+      var g = x.createLinearGradient(0, H * .78, 0, H); g.addColorStop(0, 'rgba(8,8,14,0)'); g.addColorStop(.35, 'rgba(8,8,14,.82)'); g.addColorStop(1, 'rgba(8,8,14,.86)');
+      x.fillStyle = g; x.fillRect(0, H * .78, W, H * .22);
+      x.fillStyle = '#f3e9d2'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      var fs = 46; x.font = '500 ' + fs + 'px Georgia, serif'; while (x.measureText(c.name).width > W * .9 && fs > 24) { fs -= 2; x.font = '500 ' + fs + 'px Georgia, serif'; }
+      x.fillText(c.name, W / 2, H * .925);
+      x.strokeStyle = 'rgba(214,174,93,.85)'; x.lineWidth = 8; x.strokeRect(4, 4, W - 8, H - 8);
+      return cv;
+    }));
+  }
+
   function fan3dPick(sp, i) {
     if (!R.fan || R.picked.length >= sp.positions.length) return;
     R.picked.push(i); haptic('pick');
@@ -3682,10 +3850,12 @@
     lenSpread: function (el) { S.lenSpread = el.getAttribute('data-id'); save(); render(); },
     lenDraw: function () {
       var q = $('#lq'); LR.q = q ? q.value.trim() : ''; var sp = lenSpread(), deck = []; for (var i = 1; i <= 36; i++) deck.push(i);
+      if (use3d()) { sysShuffle(LR, lenCfg()); return; }
       for (i = deck.length - 1; i > 0; i--) { var j = T.int(i + 1), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
       LR.draw = deck.slice(0, sp.cols * sp.rows); LR.saved = false; haptic('flip'); render(); window.scrollTo(0, 0);
     },
-    lenAgain: function () { LR.draw = null; render(); window.scrollTo(0, 0); },
+    lenAgain: function () { sysReset(LR); render(); window.scrollTo(0, 0); },
+    len3d: function (el) { sysAct(LR, lenCfg(), el); },
     lenInfo: function (el) { var c = lenCard(+el.getAttribute('data-n')), k = el.getAttribute('data-k'), hs = lenSpread().gt && k != null ? lenCard(+k + 1) : null; openSheet('<div class="len-big">' + Lenormand.card(c, lenStyle()) + '</div><h2 class="center">' + c.n + ' · ' + esc(c.name) + '</h2><p class="center small muted">Playing card ' + esc(c.inset) + (hs ? ' · in the house of the ' + esc(hs.name) : '') + '</p>' + (hs ? '<p class="small center">The house of the ' + esc(hs.name) + ' is about ' + esc(lenShort(hs)).toLowerCase() + '.</p>' : '') + '<div class="panel center"><p>' + esc(lenText(c)) + '</p></div>' + bookLink('lenormand', c.name, 'Read the ' + c.name + ' in the Lenormand book') + '<div class="btns"><button class="btn" data-act="closeSheet">Close</button></div>'); },
     lenStyles: function () { openSheet(lenStylesHTML()); },
     lenStyle: function (el) { var id = el.getAttribute('data-id'); if (id === 'auto') { S.lenOwn = false; } else { S.lenStyle = id; S.lenOwn = true; } save(); openSheet(lenStylesHTML()); render(); },
@@ -3710,11 +3880,13 @@
     runeSets: function () { openSheet(runeSetsHTML()); },
     crysDraw: function () {
       if (CR.busy) return; var q = $('#cq'); CR.q = q ? q.value.trim() : '';
+      if (use3d()) { sysShuffle(CR, crysCfg()); return; }
       var bagEl = $('.crys-deck'), go = function () { CR.busy = false; CR.draw = drawCrystals(); CR.saved = false; render(); window.scrollTo(0, 0); };
       haptic('flip'); if (S.sound !== false && window.ArcanaSound) ArcanaSound.play('tick');
       if (bagEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) { CR.busy = true; bagEl.classList.add('shake'); setTimeout(go, 650); } else go();
     },
-    crysAgain: function () { CR.draw = null; render(); window.scrollTo(0, 0); },
+    crysAgain: function () { sysReset(CR); render(); window.scrollTo(0, 0); },
+    crys3d: function (el) { sysAct(CR, crysCfg(), el); },
     crysInfo: function (el) { var k = +el.getAttribute('data-k'), d = CR.draw && CR.draw[k]; if (!d) return; openSheet(crysInfoHTML(d, crysPos(crysSpread(), d, k))); },
     crysSets: function () { crysOpenSets(); },
     crysBagPick: function (el) { S.crysBag = el.getAttribute('data-id'); save(); document.querySelectorAll('.crys-bag-grid button').forEach(function (b) { b.classList.toggle('on', b === el); }); render(); },

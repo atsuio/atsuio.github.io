@@ -896,7 +896,7 @@
         setReading(s, o.cards, true, true); s.dealT0 += late * 110 + 200; goTo(home(), 900);
         return;
       }
-      if (s.phase === 'deck') { setReading(s, o.cards, !!o.deal, false); return; }
+      if (s.phase === 'deck') { setReading(s, o.cards, !!o.deal, false); goTo(home(), 900); return; }
       // the same reading: bring the faces up to date
       o.cards.forEach(function (c, i) { var sc = s.cards[i]; if (sc && c.up && !sc.up && !sc.flipAnim) flip(i, true); });
     }
@@ -910,6 +910,9 @@
     show: function (host, o) {
       if (!init()) return false;
       opts = o; quality = o.quality || 'high';
+      // the deck's size and its cards' shape (tarot unless told otherwise: crystals and Lenormand bring their own)
+      var cw = o.cardW || .07, ch = o.cardH || .12, dn = o.deckN || 78;
+      if (cw !== CW || ch !== CH || dn !== DECK_N) { CW = cw; CH = ch; DECK_N = dn; GAPX = CW + .018; GAPZ = CH + .032; mounted = null; }
       var want = quality === 'low' ? 512 : 1024;
       if (!shadowFB || SHADOW !== want) { SHADOW = want; makeShadowTarget(); }
       if (canvas.parentNode !== host) host.appendChild(canvas);
