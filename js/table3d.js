@@ -822,7 +822,7 @@
     canvas.addEventListener('pointerdown', function (e) {
       canvas.setPointerCapture(e.pointerId); ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
       var ids = Object.keys(ptrs);
-      if (ids.length === 1 && fanOpen()) { gesture = { kind: 'fan', moved: 0 }; hover(fanIndex(e.clientX, e.clientY)); }
+      if (ids.length === 1 && fanOpen() && !opts.watch) { gesture = { kind: 'fan', moved: 0 }; hover(fanIndex(e.clientX, e.clientY)); }
       else if (ids.length === 1) gesture = { kind: 'tap', x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
       else gesture = { kind: 'pinch', d0: dist2(), dist0: cam.dist, mid: mid2() };
       cam.goal = null; kick();
@@ -861,12 +861,12 @@
     if (!scene) return;
     if (objHit(x, y, scene.candle, .03, .06)) { if (opts.onCandleTap) opts.onCandleTap(); return; }
     if (objHit(x, y, scene.book, .045, .016)) { if (opts.onBookTap) opts.onBookTap(); return; }
-    if (scene.phase === 'deck') { if (deckHit(x, y) && opts.onDeckTap) opts.onDeckTap(); return; }
+    if (scene.phase === 'deck') { if (!opts.watch && deckHit(x, y) && opts.onDeckTap) opts.onDeckTap(); return; }
     if (scene.phase !== 'reading') return;
     var i = pick(x, y);
     if (i < 0) { if (focused >= 0) { focused = -1; goTo(viewFor(), 650); } return; }
     var c = scene.cards[i];
-    if (!c.up && !c.flipAnim) { flip(i); return; }
+    if (!c.up && !c.flipAnim) { if (!opts.watch) flip(i); return; }  // watching someone else's table: only they turn cards
     if (c.up && focused !== i) { focus(i); return; }
     if (c.up && opts.onOpen) opts.onOpen(i);
   }

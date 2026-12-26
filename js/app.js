@@ -1327,11 +1327,11 @@
     if (R.draw || R.fan) {
       var hc = '<div class="spread-bar"><div class="mini-wrap" data-act="spreadAbout" role="button" aria-label="How to read ' + esc(sp.name) + '">' + miniLayout(sp, 30) + '</div>' +
         '<div class="grow" data-act="spreadAbout"><div class="sb-name">' + esc(sp.name) + '</div><div class="small muted">' + n + ' card' + (n > 1 ? 's' : '') + ' · tap for how to read it</div></div>' +
-        '<button class="iconbtn" data-act="spreadPicker">Change</button><button class="iconbtn" data-act="recToggle" aria-label="Recording mode">' + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>' + '</button><button class="iconbtn hide-clean" data-act="roomSheet" aria-label="Reading table">' + TABLE_ICON + '</button></div>';
+        '<button class="iconbtn" data-act="spreadPicker">Change</button><button class="iconbtn" data-act="recToggle" aria-label="Recording mode">' + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>' + '</button><button class="iconbtn hide-clean" data-act="roomSheet" aria-label="Reading table">' + TABLE_ICON + '</button>' + liveBtn() + '</div>' + liveBar();
       if (R.fan) return hc + (R.question ? '<p class="center"><i>“' + esc(R.question) + '”</i></p>' : '') + (use3d() ? fan3dHTML(sp) : fanHTML(sp));
       return tarotDealt(sp, n, hc);
     }
-    var h = '<div class="topbar"><h1>Tarot</h1><div class="row" style="gap:6px">' + '<button class="iconbtn" data-act="recToggle" aria-label="Recording mode">' + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>' + '</button><button class="iconbtn hide-clean" data-act="roomSheet" aria-label="Reading table">' + TABLE_ICON + '</button></div></div>' + guideHint();
+    var h = '<div class="topbar"><h1>Tarot</h1><div class="row" style="gap:6px">' + '<button class="iconbtn" data-act="recToggle" aria-label="Recording mode">' + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>' + '</button><button class="iconbtn hide-clean" data-act="roomSheet" aria-label="Reading table">' + TABLE_ICON + '</button>' + liveBtn() + '</div></div>' + liveBar() + guideHint();
     var fresh = !R.draw && !R.fan && !R.real, guided = R.ask && R.ask.spread === R.spreadId;
     // reading-with and topic side by side when both are there
     if (fresh && !guided) { var ss = sysSeg(); h += ss ? '<div class="pick-row">' + ss + topicSelHTML() + '</div>' + askEntryHTML() : topicTiles(); }
@@ -1635,7 +1635,7 @@
   // one table from the closed deck to the finished reading; each phase just tells it where things stand
   function mount3d() {
     var host = $('#t3d-host'); if (!host) return;
-    var sp = spreadById(R.spreadId), t = TH.current(), n = sp.positions.length;
+    var sp = R.roomSp || spreadById(R.spreadId), t = TH.current(), n = sp.positions.length;
     if (!R.tableKey) R.tableKey = String(Date.now());
     var phase = R.draw ? 'reading' : R.fan ? 'fan' : 'deck';
     var o = {
@@ -1655,6 +1655,7 @@
       onOpen: function (i) { actions.cardInfo({ getAttribute: function () { return String(i); } }); },
       onDealTick: function () { if (S.sound !== false && window.ArcanaSound) ArcanaSound.play('tick'); }
     };
+    if (LIVE.guest) { o.watch = true; o.onDeckTap = o.onCandleTap = o.onPick = o.onReveal = o.onHover = null; o.onBookTap = null; }
     if (phase === 'reading') {
       o.deal = !!R.justDealt;
       o.cards = R.draw.map(function (d, i) { return { spin: d.reversed && !TH.shareLayers(d.card, themeOf(d) || t).art, up: R.revealed[i], face: faceCanvas(d) }; });
@@ -2863,7 +2864,7 @@
   /* ---------- render & nav ---------- */
   var TABS = [['today', 'sun', 'Today'], ['tarot', 'spark', 'Read'], ['stars', 'moon', 'Stars'], ['numbers', 'grid', 'Numbers'], ['library', 'book', 'Library']];
   var SUB = { decks: 'library', deck: 'library' };
-  if (window.ARCHIVE) { SUB.merch = 'shop'; SUB.book = 'shop'; }
+  if (window.ARCHIVE) { SUB.merch = 'shop'; SUB.book = 'shop'; SUB.room = 'tarot'; }
   function tabShown(t) { return t[0] === 'tarot' ? readSystems().length > 0 : t[0] === 'stars' || t[0] === 'numbers' ? shown(t[0]) : true; }
 
   /* ---------- a full-screen stage (Inspect uses it) ---------- */
@@ -2929,6 +2930,7 @@
   }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
   function render() {
     document.documentElement.classList.toggle('still', !!S.still);
+    document.body.classList.toggle('live-guest', LIVE.guest && S.tab === 'room');
     setTimeout(syncWidgets, 0);
     syncSpreads(); applyFont();
     if (!screens[S.tab] || !tabShown([S.tab])) S.tab = 'today';
@@ -2977,7 +2979,7 @@
     closeTopMenu();
     $('#tabs').innerHTML = TABS.filter(tabShown).map(function (t) { return '<button class="' + (sec === t[0] ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '"><span class="ic">' + Icon(t[1]) + '</span>' + t[2] + '</button>'; }).join('');
   }
-  var TOP_MENU_SKIP = { me: 1, settings: 1, findus: 1, shop: 1, merch: 1, book: 1 }, TOP_MENU_HIDE = { settings: 1, findus: 1, shop: 1, merch: 1, book: 1 };
+  var TOP_MENU_SKIP = { me: 1, settings: 1, findus: 1, shop: 1, merch: 1, book: 1 }, TOP_MENU_HIDE = { settings: 1, findus: 1, shop: 1, merch: 1, book: 1, room: 1 };
   function closeTopMenu() { var m = document.getElementById('top-menu'); if (m) m.remove(); }
   function openTopMenu(btn) {
     if (document.getElementById('top-menu')) { closeTopMenu(); return; }
@@ -3207,10 +3209,155 @@
     h += row('Email', 'contact@alteriaarchive.com', 'mailto:contact@alteriaarchive.com', 'mail');
     return h + '</div>';
   };
+
+  /* ---------- Live table (website only) ----------
+     The reader hosts; a client opens the link and watches the same 3D table on their own screen, in sync.
+     Only small messages travel ("Celtic Cross, card 3 is Death reversed, now face up"), each encrypted in the
+     browser with a key that lives only in the link (after the #, which browsers never send anywhere).
+     They pass through ntfy.sh, a free public message relay, which only ever sees scrambled text.
+     Voice stays on the Google Meet call. */
+  var LIVE = { host: false, guest: false, topic: '', key: null, keyStr: '', es: null, bc: null, me: Math.random().toString(36).slice(2, 8), last: '', lastSent: 0, timer: 0, poll: 0, status: '', snap: null, saved: null };
+  var LIVE_RELAY = 'https://ntfy.sh/';
+  var LIVE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8 8a5.6 5.6 0 0 0 0 8M16 8a5.6 5.6 0 0 1 0 8M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/></svg>';
+  function liveBtn() { return window.ARCHIVE && !LIVE.guest ? '<button class="iconbtn' + (LIVE.host ? ' live-on' : '') + '" data-act="liveSheet" aria-label="Live table">' + LIVE_ICON + '</button>' : ''; }
+  function liveBar() { return LIVE.host ? '<div class="live-bar"><i class="live-dot"></i><span class="grow">' + (LIVE.err >= 3 ? 'Trouble reaching your viewer…' : 'Live table on') + '</span><button class="btn ghost sm" data-act="liveSheet">Link</button><button class="btn ghost sm" data-act="liveEnd">End</button></div>' : ''; }
+  function b64u(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function liveKey(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+  function liveSeal(obj) {
+    var iv = crypto.getRandomValues(new Uint8Array(12)), data = new TextEncoder().encode(JSON.stringify(obj));
+    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, LIVE.key, data).then(function (ct) { var all = new Uint8Array(12 + ct.byteLength); all.set(iv); all.set(new Uint8Array(ct), 12); return b64u(all); });
+  }
+  function liveOpen(txt) { var all = unb64u(txt); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, LIVE.key, all.slice(12)).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); }); }
+  function liveLocal() { return /[?&]relay=local\b/.test(location.search); }  // two tabs on one computer, for testing
+  function livePost(obj) {
+    obj.from = LIVE.me;
+    return liveSeal(obj).then(function (txt) {
+      if (LIVE.bc) { LIVE.bc.postMessage(txt); return; }
+      return fetch(LIVE_RELAY + LIVE.topic, { method: 'POST', body: txt }).then(function (r) { if (!r.ok) throw new Error(r.status); LIVE.err = 0; });
+    }).catch(function () { LIVE.err = (LIVE.err || 0) + 1; });
+  }
+  function liveListen(onMsg) {
+    var got = function (txt) { liveOpen(txt).then(function (m) { if (m.from !== LIVE.me) onMsg(m); }).catch(function () {}); };
+    if (liveLocal()) { LIVE.bc = new BroadcastChannel('alteria-live-' + LIVE.topic); LIVE.bc.onmessage = function (e) { got(e.data); }; setTimeout(function () { onMsg({ t: 'open' }); }, 50); return; }
+    var es = LIVE.es = new EventSource(LIVE_RELAY + LIVE.topic + '/sse');
+    es.addEventListener('open', function () { onMsg({ t: 'open' }); });
+    es.onmessage = function (e) { try { var j = JSON.parse(e.data); if (j.event === 'message' && j.message) got(j.message); } catch (x) {} };
+    es.onerror = function () { onMsg({ t: 'lost' }); };
+  }
+  function liveStop() { if (LIVE.es) LIVE.es.close(); if (LIVE.bc) LIVE.bc.close(); LIVE.es = LIVE.bc = null; clearInterval(LIVE.poll); clearTimeout(LIVE.timer); }
+  function liveLink() { return location.origin + location.pathname.replace(/[^/]*$/, '') + '?room=' + LIVE.topic + (liveLocal() ? '&relay=local' : '') + '#' + LIVE.keyStr; }
+  // what the client needs to draw the table: the spread's shape, the deck, the cards and which are face up
+  function liveSnap() {
+    var sp = spreadById(R.spreadId);
+    return { t: 's', k: R.tableKey || '', d: TH.current().id, q: R.question || '', ph: R.draw ? 'reading' : R.fan ? 'fan' : 'deck', sh: R.shuffling ? 1 : 0,
+      sp: { n: sp.name, p: sp.positions.map(function (p) { return [p.x, p.y, p.cross ? 1 : 0, p.label, p.hint || '']; }) },
+      pk: R.fan ? R.picked.slice() : (R.lastPicked || []),
+      c: R.draw ? R.draw.map(function (d) { return [d.card.id, d.reversed ? 1 : 0, d.deck || '']; }) : [],
+      u: R.draw ? R.revealed.map(function (x) { return x ? 1 : 0; }) : [] };
+  }
+  // the host checks a few times a second and sends only when something changed, at most about once a second
+  // (the relay allows bursts, then roughly one message every few seconds, so quiet stretches matter)
+  function liveTick(force) {
+    if (!LIVE.host) return;
+    var snap = liveSnap(), j = JSON.stringify(snap);
+    if (!force && j === LIVE.last) return;
+    var wait = 1000 - (Date.now() - LIVE.lastSent);
+    if (wait > 0) { clearTimeout(LIVE.timer); LIVE.timer = setTimeout(function () { liveTick(force); }, wait); return; }
+    LIVE.last = j; LIVE.lastSent = Date.now(); livePost(snap);
+  }
+  function liveHost() {
+    var raw = crypto.getRandomValues(new Uint8Array(16)), id = crypto.getRandomValues(new Uint8Array(9));
+    LIVE.keyStr = b64u(raw); LIVE.topic = 'alteria-' + b64u(id);
+    return liveKey(raw).then(function (k) {
+      LIVE.key = k; LIVE.host = true; LIVE.last = '';
+      liveListen(function (m) { if (m.t === 'hi') { appToast('Someone joined your table'); liveTick(true); } });
+      LIVE.poll = setInterval(function () { liveTick(false); }, 300);
+      if (!R.tableKey) R.tableKey = String(Date.now());
+    });
+  }
+  function liveSheetHTML() {
+    if (!LIVE.host) return '<h2 class="center">Live table</h2><p class="small muted center">Share your table with the person you’re reading for. They open a link and watch this table on their own screen as you shuffle, choose and turn the cards. Talk to them on your Google Meet call as usual.</p>' +
+      '<div class="panel small"><p>Only you can move the cards; they can look around and tap a turned card to read about it.</p><p>What you share is scrambled in your browser with a key that only exists in the link. Nothing is saved, and the table closes when you end it.</p></div>' +
+      '<div class="btns"><button class="btn" data-act="liveStart">Open my table</button><button class="btn ghost" data-act="closeSheet">Not now</button></div>';
+    return '<h2 class="center">Your table is live</h2><p class="small muted center">Send this link to the person you’re reading for, in the Meet chat or by text. Anyone with it can watch, so share it only with them.</p>' +
+      '<div class="live-link"><input id="liveLink" readonly value="' + esc(liveLink()) + '"></div>' +
+      '<div class="btns"><button class="btn" data-act="liveCopy">Copy link</button>' + (navigator.share ? '<button class="btn ghost" data-act="liveShare">Share…</button>' : '') + '</div>' +
+      '<div class="btns"><button class="btn ghost" data-act="closeSheet">Done</button><button class="btn ghost" data-act="liveEnd">End the live table</button></div>';
+  }
+  // ---- the client's side ----
+  function liveJoin(topic, keyStr) {
+    LIVE.guest = true; LIVE.topic = topic; LIVE.keyStr = keyStr; LIVE.status = 'connecting';
+    LIVE.saved = { theme: S.theme, R: R }; R = { spreadId: 'ppf', draw: null, fan: null, revealed: [], picked: [], question: '' };
+    S.tab = 'room';
+    setTimeout(function () { if (LIVE.status === 'connecting') { LIVE.status = 'slow'; render(); } }, 12000);
+    return liveKey(unb64u(keyStr)).then(function (k) {
+      LIVE.key = k;
+      liveListen(function (m) {
+        if (m.t === 'open') { if (LIVE.status === 'connecting' || LIVE.status === 'slow' || LIVE.status === 'reconnecting') LIVE.status = LIVE.snap ? 'live' : 'waiting'; livePost({ t: 'hi' }); render(); }
+        else if (m.t === 'lost') { if (LIVE.status !== 'ended') { LIVE.status = 'reconnecting'; render(); } }
+        else if (m.t === 'bye') { LIVE.status = 'ended'; render(); }
+        else if (m.t === 's') liveApply(m);
+      });
+    }).catch(function () { LIVE.status = 'bad'; render(); });
+  }
+  function liveApply(m) {
+    var prev = LIVE.snap; LIVE.snap = m; LIVE.status = 'live';
+    if (TH.current().id !== m.d && themeById(m.d)) { TH.apply(m.d); faceCache = {}; backCache = {}; }
+    var sp = { id: 'live', name: m.sp.n, positions: m.sp.p.map(function (p) { return { x: p[0], y: p[1], cross: !!p[2], label: p[3], hint: p[4] }; }) };
+    var newTable = !prev || prev.k !== m.k;
+    R.roomSp = sp; R.tableKey = m.k || 'live'; R.question = m.q;
+    R.fan = m.ph === 'fan' ? window.TarotData.DECK.slice() : null;
+    R.picked = m.ph === 'fan' ? m.pk.slice() : []; R.lastPicked = m.pk.slice();
+    R.draw = m.ph === 'reading' ? m.c.map(function (c, k) { return { position: sp.positions[k], card: window.TarotData.byId(c[0]), reversed: !!c[1], deck: c[2] || null }; }) : null;
+    R.revealed = m.ph === 'reading' ? m.u.map(Boolean) : [];
+    R.justDealt = false;
+    // the host's shuffle plays here too, then the fan opens when its state arrives
+    if (m.sh && window.Table3D && Table3D.active() && Table3D.phase() === 'deck' && !(prev && prev.sh)) Table3D.shuffle(Room.settings(S).shuffle, function () {});
+    if (m.ph === 'deck' && m.sh) return render();
+    render();
+    if (newTable && m.ph === 'reading') setTimeout(render, 60);
+  }
+  function liveLeave() {
+    liveStop(); var sv = LIVE.saved; LIVE.guest = false; LIVE.snap = null; LIVE.status = '';
+    if (sv) { R = sv.R; TH.apply(sv.theme); faceCache = {}; backCache = {}; }
+    R.roomSp = null; history.replaceState(null, '', location.pathname); go('today');
+  }
+  screens.room = function () {
+    var st = LIVE.status, m = LIVE.snap;
+    var h = '<div class="topbar"><h1 class="nocaps">Live Reading</h1><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="liveLeave">Leave</button></div></div>';
+    var line = { connecting: 'Connecting to your reader’s table…', waiting: 'Connected. Waiting for your reader to start.', live: 'You’re watching your reader’s table live.', reconnecting: 'Connection dropped. Trying again…', ended: 'Your reader has ended the live table. Thank you for joining.', bad: 'This link doesn’t look complete. Ask your reader to send it again.', slow: 'Still connecting… Check your internet, or ask your reader to send the link again.' }[st] || '';
+    h += '<div class="live-bar guest"><i class="live-dot' + (st === 'live' || st === 'waiting' ? '' : ' off') + '"></i><span class="grow small">' + line + '</span></div>';
+    if (!m || st === 'bad') return h + '<p class="center small muted" style="margin-top:30px">Keep this page open. The table appears here as soon as your reader opens it.</p>';
+    h += '<p class="center small muted">' + esc(m.sp.n) + (themeById(m.d) ? ' · ' + esc(themeById(m.d).name) : '') + '</p>';
+    if (m.q) h += '<p class="center"><i>“' + esc(m.q) + '”</i></p>';
+    if (use3d()) h += t3dHost(m.ph === 'deck' ? 'Your reader is about to shuffle' : m.ph === 'fan' ? 'Your reader is choosing the cards' : 'Drag to look around · pinch to zoom · tap a turned card to read it', true);
+    else h += '<p class="center small muted">The 3D table can’t run in this browser, so you’ll see the cards listed here as they’re turned.</p>';
+    if (m.ph === 'reading') {
+      h += '<div class="reading-list panel">' + R.draw.map(function (d, i) {
+        var up = R.revealed[i];
+        return '<div class="item"' + (up ? ' data-act="cardInfo" data-i="' + i + '" role="button"' : '') + '><div class="num">' + (i + 1) + '</div><div class="grow"><div class="small muted">' + esc(d.position.label) + (d.position.hint ? ' · ' + esc(d.position.hint) : '') + '</div><div>' + (up ? esc(d.card.name) + (d.reversed ? ' <span class="small muted">(reversed)</span>' : '') : '<span class="muted">Face down</span>') + '</div>' + (up ? '<div class="small accent">' + esc(d.card.keywords) + '</div>' : '') + '</div></div>';
+      }).join('') + '</div>';
+    }
+    return h;
+  };
   var TABH = [], TAB_BACK = false;
   function go(tab) { if (!TAB_BACK && tab !== S.tab && S.tab) { TABH.push(S.tab); if (TABH.length > 30) TABH.shift(); } if (!SUB[S.tab] && !TOP_MENU_SKIP[S.tab] && TOP_MENU_SKIP[tab]) S.lastSec = S.tab; if (tab === 'settings' && S.tab !== 'settings' && SUB[S.tab] !== 'settings') S.setFrom = S.tab; S.tab = tab; save(); render(); window.scrollTo(0, 0); }
 
   var actions = {
+    liveSheet: function () { closeTopMenu && closeTopMenu(); openSheet(liveSheetHTML()); },
+    liveStart: function () {
+      if (!window.crypto || !crypto.subtle) { openSheet('<p class="center">This browser can’t open a live table.</p><div class="btns"><button class="btn" data-act="closeSheet">OK</button></div>'); return; }
+      liveHost().then(function () { openSheet(liveSheetHTML()); render(); });
+    },
+    liveCopy: function (el) {
+      var link = liveLink(), done = function () { el.textContent = 'Copied'; setTimeout(function () { el.textContent = 'Copy link'; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, function () { var i = $('#liveLink'); i.select(); document.execCommand('copy'); done(); });
+      else { var i = $('#liveLink'); i.select(); document.execCommand('copy'); done(); }
+    },
+    liveShare: function () { navigator.share({ title: 'My reading table', text: 'Watch the cards live:', url: liveLink() }).catch(function () {}); },
+    liveEnd: function () { livePost({ t: 'bye' }); LIVE.host = false; setTimeout(liveStop, 400); closeSheet(); render(); appToast('Live table ended'); },
+    liveLeave: function () { liveLeave(); },
     bookTier: function (el) { BV.tier = +el.getAttribute('data-id'); render(); },
     bookAfter: function (el) { BV.after = el.getAttribute('data-id') === '1'; render(); },
     bookDay: function (el) { BV.day = el.getAttribute('data-id'); BV.time = null; render(); var t = document.querySelector('.bk-for'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
@@ -3932,6 +4079,7 @@
   };
   window.appBack = function () {
     if (sheetOpen) { closeSheet(); return true; }
+    if (LIVE.guest && S.tab === 'room') { liveLeave(); return true; }
     if ($('#stage')) { if (!popStage()) closeStage(); return true; }
     if (document.body.classList.contains('clean')) { document.body.classList.remove('clean'); render(); return true; }
     if (S.tab === 'tarot' && (R.draw || R.fan)) { R.draw = null; R.fan = null; render(); return true; }
@@ -3967,7 +4115,10 @@
     document.body.insertBefore(d, document.body.firstChild);
   })();
 
-  TH.loadAll().then(function () { TH.backId = S.back || null; if (!screens[S.tab]) S.tab = 'today'; TH.apply(S.theme); warmBack(); widgetFlipSync(); render();
+  TH.loadAll().then(function () { TH.backId = S.back || null; if (!screens[S.tab]) S.tab = 'today'; TH.apply(S.theme); warmBack(); widgetFlipSync();
+    var liveRoom = window.ARCHIVE && (location.search.match(/[?&]room=([\w-]+)/) || [])[1];
+    if (liveRoom) liveJoin(liveRoom, location.hash.slice(1)); else if (S.tab === 'room') S.tab = 'today';
+    render();
     if (!S.disclaimerOk) setTimeout(function () { openSheet('<h1 class="center">Welcome to ' + esc(APP_NAME) + '</h1>' + disclaimerHTML() + '<div class="btns"><button class="btn" data-act="ackDisclaimer">I understand</button></div>'); }, 400);
     // time capsules still to come (after a restore, or a reinstall) get their reminder back
     (S.journal || []).forEach(function (j) { if (j.backAt && j.backAt > Date.now()) remindNative(j); });
