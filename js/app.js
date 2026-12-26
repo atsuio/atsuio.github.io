@@ -1168,7 +1168,7 @@
     var sp = lenSpread(), st = Lenormand.styleById(lenStyle()), n = sp.cols * sp.rows, ah = st.painted && st.titled ? (st.h || 160) / 100 : 1.5;
     var W = n > 9 ? 320 : 512, H = Math.round(W * ah), all = [];
     for (var i = 1; i <= 36; i++) all.push(i);
-    return { sys: 'lenormand', look: st.id, n: n, deckN: 36, cardW: .07, cardH: +(0.07 * ah).toFixed(4),
+    return { sys: 'lenormand', look: st.id, n: n, deckN: 36, dealAll: !!sp.gt && !S.gtPick, cardW: .07, cardH: +(0.07 * ah).toFixed(4),
       layout: Array.apply(null, Array(n)).map(function (x, k) { return { x: k % sp.cols, y: Math.floor(k / sp.cols), label: '' }; }), labels: [],
       items: function () { return all; }, make: function (ns) { return ns.slice(); },
       back: function () { return imgCanvas(lenBackSrc(), W, H); },
@@ -1275,6 +1275,7 @@
     if (!LR.draw) {
       if (LR.fan && use3d()) return h + (LR.q ? '<p class="center"><i>“' + esc(LR.q) + '”</i></p>' : '') + sysFanHTML(LR, lenCfg(), 'len3d');
       h += '<div class="panel rune-pick"><label class="small muted" for="lenSpreadSel">Spread</label><select id="lenSpreadSel" class="spread-sel">' + LEN_SPREADS.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sp.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select><p class="small muted" style="margin:8px 0 0">' + esc(sp.blurb) + '</p></div>';
+      if (sp.gt && use3d()) h += '<div class="panel row"><div class="grow small">Laying out the 36</div><div class="seg mini-seg">' + [[0, 'All at once'], [1, 'Pick each']].map(function (x) { return '<button class="' + (!!S.gtPick === !!x[0] ? 'on' : '') + '" data-act="gtPick" data-n="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
       if (sp.gt) h += '<div class="panel row"><div class="grow small">Your card in the spread</div><div class="seg mini-seg">' + [[29, 'Woman'], [28, 'Man']].map(function (x) { return '<button class="' + (lenQ() === x[0] ? 'on' : '') + '" data-act="lenQ" data-n="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
       h += '<label for="lq">Your question (optional)</label><input id="lq" placeholder="What do I need to know about…" value="' + esc(LR.q) + '">';
       h += no3dNote();
@@ -1749,7 +1750,7 @@
     Table3D.shuffle(Room.settings(S).shuffle, function () {
       X.shuffling = false;
       // a spread that uses the whole deck (the Grand Tableau) is dealt straight from the top, with no choosing
-      if (cfg.n >= order.length) { X.picked = order.map(function (x, k) { return k; }); X.fan = order; sysFinish(X, cfg); return; }
+      if (cfg.dealAll) { X.picked = order.map(function (x, k) { return k; }); X.fan = order; sysFinish(X, cfg); return; }
       X.fan = order; X.picked = []; render();
     });
   }
@@ -3856,6 +3857,7 @@
     },
     lenAgain: function () { sysReset(LR); render(); window.scrollTo(0, 0); },
     len3d: function (el) { sysAct(LR, lenCfg(), el); },
+    gtPick: function (el) { S.gtPick = el.getAttribute('data-n') === '1'; save(); render(); },
     lenInfo: function (el) { var c = lenCard(+el.getAttribute('data-n')), k = el.getAttribute('data-k'), hs = lenSpread().gt && k != null ? lenCard(+k + 1) : null; openSheet('<div class="len-big">' + Lenormand.card(c, lenStyle()) + '</div><h2 class="center">' + c.n + ' · ' + esc(c.name) + '</h2><p class="center small muted">Playing card ' + esc(c.inset) + (hs ? ' · in the house of the ' + esc(hs.name) : '') + '</p>' + (hs ? '<p class="small center">The house of the ' + esc(hs.name) + ' is about ' + esc(lenShort(hs)).toLowerCase() + '.</p>' : '') + '<div class="panel center"><p>' + esc(lenText(c)) + '</p></div>' + bookLink('lenormand', c.name, 'Read the ' + c.name + ' in the Lenormand book') + '<div class="btns"><button class="btn" data-act="closeSheet">Close</button></div>'); },
     lenStyles: function () { openSheet(lenStylesHTML()); },
     lenStyle: function (el) { var id = el.getAttribute('data-id'); if (id === 'auto') { S.lenOwn = false; } else { S.lenStyle = id; S.lenOwn = true; } save(); openSheet(lenStylesHTML()); render(); },
