@@ -3172,9 +3172,7 @@
     h += '<h3 class="bk-h">3. Before we start</h3><div class="panel bk-call">';
     h += '<div class="bk-row"><span class="bk-ic" aria-hidden="true">' + Icon('link') + '</span><span><b>On Google Meet</b><span class="small muted">Your link comes by email once you’ve booked. Join from your phone or a computer; nothing to install on a computer.</span></span></div>';
     h += '<div class="bk-row"><span class="bk-ic" aria-hidden="true">' + Icon('me') + '</span><span><b>Voice first</b><span class="small muted">You only need to hear me. Turn your camera on if you’d like to see each other.</span></span></div>';
-    h += '</div><p class="bk-q">Record the reading?</p><div class="bk-opts">';
-    h += '<button class="bk-opt' + (BV.rec === true ? ' on' : '') + '" data-act="bookRec" data-id="1" aria-pressed="' + (BV.rec === true) + '"><i></i><b>Yes, record it</b><span class="small muted">The video is sent to you after, to keep.</span></button>';
-    h += '<button class="bk-opt' + (BV.rec === false ? ' on' : '') + '" data-act="bookRec" data-id="0" aria-pressed="' + (BV.rec === false) + '"><i></i><b>No recording</b><span class="small muted">Nothing is saved once we hang up.</span></button></div>';
+    h += '</div>';
     h += '<button class="bk-age' + (BV.adult ? ' on' : '') + '" data-act="bookAdult" aria-pressed="' + BV.adult + '"><i>' + (BV.adult ? '✓' : '') + '</i><span><b>I’m 18 or older</b><span class="small muted">Live readings are for adults.</span></span></button>';
     h += '<p class="small muted bk-fine">Readings are for reflection and entertainment, not medical, mental health, legal or financial advice.</p>';
     var when = BV.after ? 'After-hours, by request' : (BV.day && BV.time != null ? (function () { var d = bookDays().filter(function (x) { return dayKey(x) === BV.day; })[0]; return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' at ' + clock(BV.time) + ' CT'; })() : 'Pick a day and time');
