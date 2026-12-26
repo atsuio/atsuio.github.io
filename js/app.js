@@ -858,7 +858,7 @@
   /* ---------- Read: tarot, runes or Lenormand ---------- */
   var CRYS_ON = !!(window.Crystals && Crystals.LIST.length) && !(window.ARCHIVE && (ARCHIVE.hideSections || []).indexOf('crystals') >= 0);
   var SYSTEMS = [['tarot', 'Tarot'], ['runes', 'Runes']].concat(CRYS_ON ? [['crystals', 'Crystals']] : [], window.LenormandText ? [['lenormand', 'Lenormand']] : [], window.DreamText ? [['dreams', 'Dreams']] : []);
-  var SYS_NOTE = { tarot: '78 cards', runes: 'Elder Futhark stones', crystals: 'Stones from a bag', lenormand: '36 cards', dreams: 'Journal & symbols' };
+  var SYS_NOTE = { tarot: '78 cards', runes: 'Elder Futhark stones', crystals: 'Cards from a bag', lenormand: '36 cards', dreams: 'Journal & symbols' };
   // a dropdown rather than a row of tabs: easier to see everything once there are more than three
   function sysSeg() {
     var list = readSystems(); if (list.length < 2) return '';
@@ -1010,8 +1010,7 @@
   var CRYS_SPREADS = [
     { id: 'one', name: 'One Stone', blurb: 'One stone for the day or a simple question.', positions: [{ label: 'Your stone', hint: 'The message', x: 0 }] },
     { id: 'three', name: 'Three Stones', blurb: 'Where you are, what to do, and what\u2019s ahead.', positions: [
-      { label: 'Where you are', hint: 'Where things stand now', x: 0 }, { label: 'What to do', hint: 'The advice', x: 1 }, { label: 'What\u2019s ahead', hint: 'Where this is heading', x: 2 }] },
-    { id: 'circle', name: 'Cast the Circle', blurb: 'Seven stones thrown onto the circle. The centre is the heart of it, each side is a part of life, and stones that roll outside sit this one out.', cast: 7, positions: [] }
+      { label: 'Where you are', hint: 'Where things stand now', x: 0 }, { label: 'What to do', hint: 'The advice', x: 1 }, { label: 'What\u2019s ahead', hint: 'Where this is heading', x: 2 }] }
   ];
   var CRYS_ZONES = { core: ['Centre', 'The heart of the question'], mind: ['Mind', 'Thoughts, plans and worries'], work: ['Work', 'Work, money and effort'],
     home: ['Home', 'Home, family, body and rest'], heart: ['Heart', 'Love, friends and feelings'], out: ['Outside', 'Not in play this time'] };
@@ -1021,6 +1020,11 @@
   function crysBagStyle() { return Crystals.bagById(S.crysBag || 'burlap'); }
   function crysStones() { var l = (S.crysStones || []).filter(function (id) { return Crystals.byId(id); }); return l.length >= 7 ? l : Crystals.CLASSIC.slice(); }
   function crysName(id) { var c = Crystals.byId(id); return c ? c.name : id; }
+  // a crystal as a card: its picture with the name on a band at the bottom
+  function crysCard(id, cls) {
+    var c = Crystals.byId(id); if (!c) return '';
+    return '<span class="crys-card' + (cls ? ' ' + cls : '') + '"><img src="' + Crystals.img(id) + '" alt="" decoding="async"><b>' + esc(c.name) + '</b></span>';
+  }
   function crysImg(id, cls, rot) {
     var c = Crystals.byId(id); if (!c) return '';
     return '<img class="crys-stone' + (cls ? ' ' + cls : '') + (Crystals.hasPhoto(id) ? ' photo' : '') + '" src="' + Crystals.img(id, cls === 'mini') + '" alt="' + esc(c.name) + '"' + (rot ? ' style="--r:' + rot + 'deg"' : '') + '>';
@@ -1091,18 +1095,18 @@
       var x = sp.cast ? d.x : sp.positions[k].x, pos = crysPos(sp, d, k), st;
       if (sp.cast) st = 'left:' + (x * 100) + '%;top:' + (d.y * 100) + '%;--fx:calc(' + (.5 - x).toFixed(3) + ' * var(--fw));--fy:calc(' + (-.06 - d.y).toFixed(3) + ' * var(--fw));';
       else st = 'left:calc(' + x + ' * var(--u));--fx:calc(' + ((cols / 2) - (x + .5)).toFixed(2) + ' * var(--u));--fy:calc(-1.05 * var(--u));';
-      h += '<button class="crys-at' + (d.zone === 'out' ? ' is-out' : '') + '" style="' + st + '--d:' + (k * 160) + 'ms" data-act="crysInfo" data-k="' + k + '">' + crysImg(d.id, '', d.rot) +
+      h += '<button class="crys-at' + (d.zone === 'out' ? ' is-out' : '') + '" style="' + st + '--d:' + (k * 160) + 'ms" data-act="crysInfo" data-k="' + k + '">' + crysCard(d.id) +
         (sp.cast ? '' : '<span class="lbl">' + esc(pos.label) + '</span>') + '</button>';
     });
     h += '</div></div>';
     if (sp.cast) { var outN = CR.draw.filter(function (d) { return d.zone === 'out'; }).length; h += '<p class="center small muted">' + (7 - outN) + ' of 7 landed in the circle' + (outN ? '. The ' + (outN === 1 ? 'one' : outN) + ' outside (dimmed) ' + (outN === 1 ? 'sits' : 'sit') + ' this one out' : '') + '. Tap a stone to read it.</p>'; }
-    else h += '<p class="center small muted">Tap a stone to read it.</p>';
+    else h += '<p class="center small muted">Tap a card to read it.</p>';
     h += '<h2>What the stones say</h2><div class="panel len-read len-plain">' + crysPlainHTML(sp, CR.draw) + '</div>';
     var rows = CR.draw.map(function (d, k) { return { d: d, k: k }; });
     if (sp.cast) rows.sort(function (a, b) { return CRYS_ZONE_ORDER.indexOf(a.d.zone) - CRYS_ZONE_ORDER.indexOf(b.d.zone); });
     h += '<div class="reading-list panel">' + rows.map(function (x) {
       var c = Crystals.byId(x.d.id), pos = crysPos(sp, x.d, x.k);
-      return '<div class="item' + (x.d.zone === 'out' ? ' dim' : '') + '" data-act="crysInfo" data-k="' + x.k + '" role="button"><div class="rune-mini">' + crysImg(x.d.id, 'mini') + '</div><div class="grow"><div class="small muted">' + esc(pos.label + ' · ' + pos.hint) + '</div><div>' + esc(c.name) + '</div><div class="small">' + esc(crysTrad(c)) + '</div></div></div>';
+      return '<div class="item' + (x.d.zone === 'out' ? ' dim' : '') + '" data-act="crysInfo" data-k="' + x.k + '" role="button"><div class="rune-mini">' + crysCard(x.d.id, 'mini') + '</div><div class="grow"><div class="small muted">' + esc(pos.label + ' · ' + pos.hint) + '</div><div>' + esc(c.name) + '</div><div class="small">' + esc(crysTrad(c)) + '</div></div></div>';
     }).join('') + '</div>';
     h += sysJournalHTML(CR.saved);
     h += '<div class="btns"><button class="btn ghost" data-act="crysAgain">New reading</button></div>';
@@ -1110,7 +1114,7 @@
   }
   function crysInfoHTML(d, pos) {
     var c = Crystals.byId(d.id);
-    return '<div class="center rune-big">' + crysImg(d.id, 'big') + '</div><h2 class="center">' + esc(c.name) + '</h2><p class="center small muted">' + esc(c.what) + '</p>' +
+    return '<div class="center rune-big">' + crysCard(d.id, 'big') + '</div><h2 class="center">' + esc(c.name) + '</h2><p class="center small muted">' + esc(c.what) + '</p>' +
       (pos ? '<p class="center small accent">' + esc(pos.label) + ' · ' + esc(pos.hint) + '</p>' : '') +
       '<div class="panel"><p><b>Traditionally:</b> ' + esc(c.trad) + '</p><p class="crys-ask"><i>' + esc(c.ask) + '</i></p></div>' +
       bookLink('crystals', c.name, 'Read ' + c.name + ' in the Crystals book') +
@@ -1119,7 +1123,7 @@
   function crysSetsHTML() {
     var cur = crysBagStyle().id, mine = crysStones(), h = '<h2 class="center">Your bag</h2><h3>Bag</h3><div class="stone-grid crys-bag-grid">';
     h += Crystals.BAGS.map(function (x) { return '<button class="' + (x.id === cur ? 'on' : '') + '" data-act="crysBagPick" data-id="' + x.id + '">' + Crystals.bag(x) + '<span>' + esc(x.name) + '</span></button>'; }).join('') + '</div>';
-    h += '<h3>Stones in the bag · <span id="crysCount">' + mine.length + '</span></h3><p class="small muted">Tap a stone to put it in the bag or take it out. Put in the stones you own, if you like. Casting the circle needs at least 7.</p><div class="stone-grid crys-pick">';
+    h += '<h3>Stones in the bag · <span id="crysCount">' + mine.length + '</span></h3><p class="small muted">Tap a stone to put it in the bag or take it out. Put in the stones you own, if you like (at least 7).</p><div class="stone-grid crys-pick">';
     h += Crystals.LIST.map(function (c) { var ready = Crystals.cached(c.id, true); return '<button class="' + (mine.indexOf(c.id) >= 0 ? 'on' : '') + '" data-act="crysStone" data-id="' + c.id + '" aria-pressed="' + (mine.indexOf(c.id) >= 0) + '"><img ' + (ready ? 'src="' + Crystals.img(c.id, true) + '"' : 'data-crys="' + c.id + '"') + ' alt=""><span>' + esc(c.name) + '</span></button>'; }).join('') + '</div>';
     return h + '<div class="btns"><button class="btn ghost" data-act="crysClassic">Back to the classic 13</button><button class="btn" data-act="closeSheet">Done</button></div>';
   }
@@ -2622,7 +2626,7 @@
     if (ic) h += '<h2>Look</h2><div class="panel row" data-act="iconPicker" role="button"><div class="icon-tile">' + iconTile(ic.current) + '</div>' +
       '<div class="grow"><div>App icon: ' + esc(iconName(ic.current)) + '</div><div class="small muted">Eye, crescent, or a plain one that keeps the app low-key</div></div><button class="iconbtn" data-act="iconPicker">Change</button></div>';
 
-    var OFFS = [['tarot', 'Tarot', 'Card readings and the card of the day'], ['runes', 'Runes', 'Rune stones'], ['crystals', 'Crystals', 'Stones drawn from a bag or cast on a circle'], ['lenormand', 'Lenormand', '36-card readings'], ['dreams', 'Dreams', 'Dream journal and symbols'], ['stars', 'Stars', 'Horoscopes, charts and the sky'], ['numbers', 'Numbers', 'Numerology'], ['shop', 'Shop', 'The shop in the top menu']];
+    var OFFS = [['tarot', 'Tarot', 'Card readings and the card of the day'], ['runes', 'Runes', 'Rune stones'], ['crystals', 'Crystals', 'Crystal cards drawn from a bag'], ['lenormand', 'Lenormand', '36-card readings'], ['dreams', 'Dreams', 'Dream journal and symbols'], ['stars', 'Stars', 'Horoscopes, charts and the sky'], ['numbers', 'Numbers', 'Numerology'], ['shop', 'Shop', 'The shop in the top menu']];
     OFFS = OFFS.filter(function (o) { return o[0] !== 'crystals' || CRYS_ON; });
     h += '<h2>Show in the app</h2><div class="panel"><p class="small muted" style="margin-top:0">Turn off anything you don’t use, for a calmer app. Nothing is deleted, and you can turn it back on any time.</p>' + OFFS.map(function (o) {
       return '<div class="toggle"><div>' + o[1] + '<div class="small muted">' + o[2] + '</div></div><div class="switch' + (shown(o[0]) ? ' on' : '') + '" data-act="toggleShow" data-id="' + o[0] + '" role="switch" aria-checked="' + shown(o[0]) + '"></div></div>'; }).join('') + '</div>';

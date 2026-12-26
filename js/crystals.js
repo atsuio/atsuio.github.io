@@ -5,7 +5,7 @@
 (function (global) {
   'use strict';
   var LIST = global.CrystalText || [];
-  var PHOTOS = {}; // e.g. { amethyst: 1 }
+  var PHOTOS = {}; LIST.forEach(function (c) { PHOTOS[c.id] = 1; }); // every stone has its card picture in crystals/cards/
   var CLASSIC = ['clear-quartz', 'amethyst', 'rose-quartz', 'citrine', 'carnelian', 'tigers-eye', 'obsidian', 'black-tourmaline', 'labradorite', 'moonstone', 'lapis-lazuli', 'aventurine', 'hematite'];
 
   function byId(id) { for (var i = 0; i < LIST.length; i++) if (LIST[i].id === id) return LIST[i]; return null; }
@@ -18,7 +18,7 @@
   }
   function hasPhoto(id) { return !!PHOTOS[id]; }
   // a picture of the stone: the photo if there is one, else a painted stone (small = for lists and pickers)
-  function img(id, small) { var c = byId(id); if (!c) return ''; return PHOTOS[id] ? 'crystals/' + id + '.webp' : global.Runes.stone(look(c), -1, !!small); }
+  function img(id, small) { var c = byId(id); if (!c) return ''; return PHOTOS[id] ? 'crystals/cards/' + id + '.webp' : global.Runes.stone(look(c), -1, !!small); }
   function cached(id, small) { var c = byId(id); return !c || PHOTOS[id] || global.Runes.isCached && global.Runes.isCached(look(c), -1, !!small); }
 
   var BAGS = [

@@ -1413,7 +1413,7 @@ body.rec .fan-head, body.rec .t3d-hint { visibility: hidden !important; }
 .reading-list .item.dim { opacity: .6; }
 .crys-ask { color: var(--accent); margin-bottom: 0; }
 .crys-bag-grid button svg { width: 62px; height: auto; }
-.crys-pick button img { width: 48px; min-height: 52px; }
+.crys-pick button img { width: 46px; height: 69px; object-fit: cover; }
 .crys-pick button span, .crys-bag-grid button span { text-align: center; line-height: 1.2; }
 @media (prefers-reduced-motion: reduce) { .crys-bag, .crys-at, .crys-tip { animation: none !important; } .crys-tip { transform: rotate(-150deg); } }
 
@@ -1642,3 +1642,14 @@ body.rec .fan-head, body.rec .t3d-hint { visibility: hidden !important; }
 .iconbtn.live-on { color: #e05252; border-color: color-mix(in srgb, #e05252 50%, var(--line)); }
 .live-link input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
 body.live-guest nav.tabs { display: none; }
+
+/* crystal cards */
+.crys-card { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: 9px; overflow: hidden; border: 1.5px solid color-mix(in srgb, var(--accent) 70%, #000); box-shadow: 0 8px 14px -6px rgba(0,0,0,.7), inset 0 0 0 2px rgba(0,0,0,.25); background: #111; }
+.crys-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.crys-card b { position: absolute; left: 0; right: 0; bottom: 0; padding: 6% 4% 7%; background: linear-gradient(transparent, rgba(8,8,14,.82) 35%); color: #f3e9d2; font-family: var(--font-display); font-weight: 500; font-size: clamp(9px, 2.6vw, 13px); letter-spacing: .04em; text-align: center; line-height: 1.15; }
+.crys-at .crys-card { width: 92%; }
+.crys-card.mini { width: 40px; border-radius: 5px; border-width: 1px; }
+.crys-card.mini b { display: none; }
+.crys-card.big { width: 190px; margin: 0 auto; }
+.crys-card.big b { font-size: 16px; }
+.crys-pick button img, .crys-pick button .crys-card { border-radius: 6px; }

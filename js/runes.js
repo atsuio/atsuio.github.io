@@ -232,7 +232,13 @@
     }
     // colour: the stone's own pattern, with paint or metal laid on
     var al = mk(), ax = al.getContext('2d'); ax.scale(SC, SC); texture(ax, set, r);
-    if (idx >= 0) {
+    if (idx >= 0 && tileMode) {
+      // photo tiles are busy, so the rune gets an outline in the opposite tone to stand out from the stone
+      var ik = hexRGB(set.ink || '#ffffff'), light = (ik[0] * .3 + ik[1] * .59 + ik[2] * .11) > 128;
+      ax.lineCap = 'round'; ax.lineJoin = 'round';
+      ax.strokeStyle = light ? 'rgba(10,8,6,.78)' : 'rgba(250,244,230,.85)'; ax.lineWidth = LW[set.cut] + 5; strokeGlyph(ax, idx, 0, 0);
+      ax.strokeStyle = set.ink; ax.lineWidth = LW[set.cut]; ax.globalAlpha = set.cut === 'carve' ? .85 : 1; strokeGlyph(ax, idx, 0, 0); ax.globalAlpha = 1;
+    } else if (idx >= 0) {
       ax.lineCap = 'round'; ax.lineJoin = 'round'; ax.strokeStyle = set.ink; ax.lineWidth = LW[set.cut];
       if (set.cut === 'carve') { ax.globalAlpha = .5; strokeGlyph(ax, idx, 0, 0); ax.globalAlpha = 1; }
       else if (set.cut === 'paint') { ax.globalAlpha = .92; strokeGlyph(ax, idx, 0, 0); ax.globalAlpha = 1; }
