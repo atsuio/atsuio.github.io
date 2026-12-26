@@ -1671,3 +1671,7 @@ body.tab-read #app h2 { text-align: center; }
 
 /* Crystals and Runes books: a faint line between entries, in the deck's own heading color */
 .bk-entries h4 ~ h4 { border-top: 1px solid color-mix(in srgb, var(--rd-head, var(--accent)) 55%, transparent); padding-top: 1.2em; }
+
+/* the note on readings about another person */
+.other-note { border-left: 3px solid color-mix(in srgb, var(--accent) 70%, transparent); }
+.other-note p { margin: 0; font-size: 14px; line-height: 1.5; }

@@ -955,6 +955,7 @@
       h += '<p class="center small muted">' + shown.length + ' of 9 landed face up' + (downN ? '. The ' + (downN === 1 ? 'one' : downN) + ' that landed face down (dimmed, showing ' + (downN === 1 ? 'its' : 'their') + ' plain back) ' + (downN === 1 ? 'sits' : 'sit') + ' this one out' : '') + '. Runes near the center speak to the heart of the question; those at the edge, to outside influences.</p>';
     }
     h += storyBtn('storyRunes', 'rune');
+    if (aboutOther(RR.q)) h += otherNote('runes');
     h += '<h2>' + esc(window.RunesPlain ? RunesPlain.t.title : '') + '</h2><div class="panel len-read len-plain">' + runePlainHTML(sp, RR.draw) + '</div>';
     h += '<div class="reading-list panel">' + shown.map(function (x) {
       var t = runeText(x.d.i), where = sp.cast ? (x.d.dist < .22 ? 'Near the center' : x.d.dist < .36 ? 'Middle ground' : 'At the edge') : sp.positions[x.k].label + ' · ' + sp.positions[x.k].hint;
@@ -1118,6 +1119,7 @@
     if (sp.cast) { var outN = CR.draw.filter(function (d) { return d.zone === 'out'; }).length; h += '<p class="center small muted">' + (7 - outN) + ' of 7 landed in the circle' + (outN ? '. The ' + (outN === 1 ? 'one' : outN) + ' outside (dimmed) ' + (outN === 1 ? 'sits' : 'sit') + ' this one out' : '') + '. Tap a stone to read it.</p>'; }
     else if (!use3d()) h += '<p class="center small muted">Tap a card to read it.</p>';
     else h += '<p class="center small muted">Tap a card to lean in · tap it again to read it.</p>';
+    if (aboutOther(CR.q)) h += otherNote();
     h += '<h2>What the stones say</h2><div class="panel len-read len-plain">' + crysPlainHTML(sp, CR.draw) + '</div>';
     var rows = CR.draw.map(function (d, k) { return { d: d, k: k }; });
     if (sp.cast) rows.sort(function (a, b) { return CRYS_ZONE_ORDER.indexOf(a.d.zone) - CRYS_ZONE_ORDER.indexOf(b.d.zone); });
@@ -1296,6 +1298,7 @@
     }).join('') + '</div></div>';
     var cards = LR.draw.map(lenCard), out = '';
     h += storyBtn('storyLen');
+    if (aboutOther(LR.q)) h += otherNote();
     h += '<h2>' + esc(window.LenormandPlain ? LenormandPlain.t.title : '') + '</h2><div class="panel len-read len-plain">' + lenPlainHTML(sp, LR.draw, qi) + '</div>';
     if (sp.gt) {
       var qc = cards[qi], house = lenCard(qi + 1);
@@ -1424,6 +1427,7 @@
       return done(h);
     }
     h += storyBtn('storyTarot');
+    if (aboutOther(R.question, R.topic === 'love' || sp.cat === 'love' || (R.ask && /people/.test(R.ask.areaText)))) h += otherNote();
     if (sp.yesNo) h += '<div class="panel center"><h3>' + (R.draw[0].reversed ? 'Leans no' : 'Leans yes') + '</h3><p class="small muted">' + esc(R.draw[0].card.name) + (R.draw[0].reversed ? ' reversed' : ' upright') + '</p></div>';
     h += '<div class="reading-list panel">' + R.draw.map(function (d, i) {
       return '<div class="item" data-act="cardInfo" data-i="' + i + '" role="button"><div class="num">' + (i + 1) + '</div><div class="grow"><div class="small muted">' + esc(d.position.label) + ' · ' + esc(d.position.hint) + '</div><div>' + esc(d.card.name) + (d.reversed ? ' <span class="small muted">(reversed)</span>' : '') + '</div><div class="small accent">' + esc(d.card.keywords) + '</div>' + (recentCount(d.card.id, 14) >= 3 ? '<div class="small stalker-inline">' + ordinal(recentCount(d.card.id, 14)) + ' pull in two weeks</div>' : '') + '</div></div>';
@@ -1520,6 +1524,13 @@
   // patterns across the whole spread, in plain words
   var RANK_MEANING = { 1: 'new beginnings (Aces)', 2: 'balance and choices (Twos)', 3: 'growth and teamwork (Threes)', 4: 'stability, or standing still (Fours)', 5: 'conflict and change (Fives)', 6: 'harmony and repair (Sixes)', 7: 'challenge and assessment (Sevens)', 8: 'movement and mastery (Eights)', 9: 'nearing completion (Nines)', 10: 'the end of a cycle (Tens)' };
   var SUIT_MEANING = { wands: 'Wands: action, drive and passion', cups: 'Cups: feelings and relationships', swords: 'Swords: thoughts, conflict and truth', pentacles: 'Pentacles: money, work, body and home' };
+  // a reading about someone else: the cards speak to your side of it, not to what's in the other person
+  var OTHER_RE = /\b(he|she|him|her|his|hers|they|them|their|ex|partner|boyfriend|girlfriend|bf|gf|husband|wife|spouse|crush|lover|someone|somebody|soulmate|the one|relationship|dating|date)\b/i;
+  function aboutOther(q, love) { return !!love || OTHER_RE.test(q || ''); }
+  function otherNote(what) {
+    return '<div class="panel other-note"><p><b>A note on readings about another person.</b> The ' + (what || 'cards') + ' speak to your side of things: what you feel, what you notice, what you might do. ' +
+      'They can’t tell you what’s in someone else’s head or heart. Use the reading to get clear on yourself, and leave the big decisions about a real person to what they actually say and do.</p></div>';
+  }
   function readingTogether(sp) {
     var n = R.draw.length, majors = 0, rev = 0, courts = 0, suits = { wands: 0, cups: 0, swords: 0, pentacles: 0 }, ranks = {};
     R.draw.forEach(function (d) {
