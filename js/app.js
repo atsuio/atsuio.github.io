@@ -3857,6 +3857,16 @@
     if (S.tab !== 'today') { go('today'); return true; }
     return false;
   };
+  // On the website the phone's back button is the browser's: keep one spare history entry, and when back is
+  // pressed do what the app's back does (close a sheet, go up a screen). Only on Today with nothing open does
+  // back leave the site.
+  if (window.ARCHIVE && window.history && history.pushState) {
+    try { history.replaceState({ alt: 'base' }, ''); history.pushState({ alt: 'guard' }, ''); } catch (e) {}
+    window.addEventListener('popstate', function () {
+      if (window.appBack()) { try { history.pushState({ alt: 'guard' }, ''); } catch (e) {} }
+      else history.back();
+    });
+  }
 
   // faint celestial linework behind everything (rings, zodiac ticks, a few constellations), in the theme's accent
   (function () {
