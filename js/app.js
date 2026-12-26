@@ -2863,6 +2863,7 @@
   /* ---------- render & nav ---------- */
   var TABS = [['today', 'sun', 'Today'], ['tarot', 'spark', 'Read'], ['stars', 'moon', 'Stars'], ['numbers', 'grid', 'Numbers'], ['library', 'book', 'Library']];
   var SUB = { decks: 'library', deck: 'library' };
+  if (window.ARCHIVE) { SUB.merch = 'shop'; SUB.book = 'shop'; }
   function tabShown(t) { return t[0] === 'tarot' ? readSystems().length > 0 : t[0] === 'stars' || t[0] === 'numbers' ? shown(t[0]) : true; }
 
   /* ---------- a full-screen stage (Inspect uses it) ---------- */
@@ -2976,7 +2977,7 @@
     closeTopMenu();
     $('#tabs').innerHTML = TABS.filter(tabShown).map(function (t) { return '<button class="' + (sec === t[0] ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '"><span class="ic">' + Icon(t[1]) + '</span>' + t[2] + '</button>'; }).join('');
   }
-  var TOP_MENU_SKIP = { me: 1, settings: 1, findus: 1, shop: 1 }, TOP_MENU_HIDE = { settings: 1, findus: 1, shop: 1 };
+  var TOP_MENU_SKIP = { me: 1, settings: 1, findus: 1, shop: 1, merch: 1, book: 1 }, TOP_MENU_HIDE = { settings: 1, findus: 1, shop: 1, merch: 1, book: 1 };
   function closeTopMenu() { var m = document.getElementById('top-menu'); if (m) m.remove(); }
   function openTopMenu(btn) {
     if (document.getElementById('top-menu')) { closeTopMenu(); return; }
@@ -3077,14 +3078,13 @@
       '<div class="grow"><div class="shop-kick">In the works</div><h3>Printed decks</h3><p class="small muted">The Alteria decks, as real cards you can shuffle. Proofs are being made and checked first.</p>' +
       (window.ARCHIVE ? '<a class="small" href="about.html#letters">Hear when they’re ready ›</a>' : '') + '</div></div>';
   }
-  screens.shop = function () {
+  function shopMerch() {
     var onSite = !!window.ARCHIVE, D = shopData(), cats = D.cats, items = D.items;
     var has = function (id) { return items.some(function (i) { return i.cat === id; }); };
     var shownCats = cats.filter(function (c) { return c.id === 'decks' || has(c.id); });
     if (SHOPV.cat !== 'all' && !shownCats.some(function (c) { return c.id === SHOPV.cat; })) SHOPV.cat = 'all';
-    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Shop</h1></div></div>';
+    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (onSite ? 'shop' : (S.lastSec || 'today')) + '" aria-label="Back">' + BACK_SVG + '</button><h1>Shop</h1></div></div>';
     h += '<div class="shop-hero deco panel"><div class="shop-kick">The Archive Shop</div><h2>Cards you can hold</h2><p class="small muted">Deck art on prints, cloth and more. Each piece is made when you order it and shipped to your door.</p></div>';
-    if (onSite) h += '<div class="shop-read panel"><div class="shop-read-ic" aria-hidden="true">' + Icon('me') + '</div><div class="grow"><div class="shop-kick">Readings</div><h3>A reading with me</h3><p class="small muted">Live and one to one, by voice, at a shared card table on your screen. Camera optional.</p><p class="small"><span class="shop-pill">18+</span> <span class="shop-pill">Opening soon</span> <a href="about.html#letters">Get told first ›</a></p></div></div>';
     if (shownCats.length > 1) h += '<div class="chips shop-chips" role="tablist">' + [{ id: 'all', name: 'All' }].concat(shownCats).map(function (c) { return '<button role="tab" aria-selected="' + (SHOPV.cat === c.id) + '" class="chip' + (SHOPV.cat === c.id ? ' on' : '') + '" data-act="shopCat" data-id="' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
     var section = function (c, limit) {
       var list = items.filter(function (i) { return i.cat === c.id; });
@@ -3101,6 +3101,67 @@
     } else h += section(cats.filter(function (c) { return c.id === SHOPV.cat; })[0], 0);
     if (!onSite) h += '<p class="small muted center shop-foot">Buying opens in your browser. Don’t want a shop in your app? Hide it in Settings&nbsp;›&nbsp;Show in the app.</p>';
     else if (items.length) h += '<p class="small muted center shop-foot">Checkout happens on our print partner’s secure store.</p>';
+    return h;
+  }
+  /* In the app the Shop is the merch shop. On the website it is a doorway: readings on top, the shop under. */
+  screens.merch = shopMerch;
+  screens.shop = function () {
+    if (!window.ARCHIVE) return shopMerch();
+    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Shop</h1></div></div>';
+    h += '<button class="door panel door-read" data-act="tab" data-tab="book"><span class="shop-read-ic" aria-hidden="true">' + Icon('me') + '</span><span class="grow"><span class="shop-kick">Readings</span><b class="door-t">Book a reading</b><span class="small muted">Live and one to one, by voice, at a card table on your screen. 15, 30 or 60 minutes.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
+    h += '<button class="door panel" data-act="tab" data-tab="merch"><span class="shop-read-ic" aria-hidden="true">' + Icon('bag') + '</span><span class="grow"><span class="shop-kick">The Archive Shop</span><b class="door-t">Cards you can hold</b><span class="small muted">Deck art on prints, stickers, pillows, blankets and more.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
+    return h;
+  };
+
+  /* ---------- Booking a reading (website only) ----------
+     Weekday hours in Chicago time; outside them a reading is "after-hours": double the price, by request.
+     Payment isn't connected yet, so the last step says so. */
+  var BOOK = {
+    tiers: [{ min: 15, price: 25, note: 'One question, one spread' }, { min: 30, price: 40, note: 'A full spread and room to talk' }, { min: 60, price: 60, note: 'Several spreads, go deep' }],
+    hours: { 1: [10, 17], 2: [10, 17], 3: [10, 17], 4: [10, 17], 5: [10, 16] },  // weekday: [open, close], 24h, Chicago time
+    noticeHours: 3, afterHoursX: 2, tz: 'America/Chicago'
+  };
+  var BV = { tier: 1, after: false, day: null, time: null, adult: false, rec: null, note: '' };
+  function chicagoNow() { var p = new Intl.DateTimeFormat('en-US', { timeZone: BOOK.tz, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()), o = {}; p.forEach(function (x) { o[x.type] = +x.value; }); return new Date(o.year, o.month - 1, o.day, o.hour % 24, o.minute); }
+  function bookDays() {
+    var now = chicagoNow(), out = [], d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    for (var i = 0; out.length < 10 && i < 21; i++, d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) { if (BOOK.hours[d.getDay()] && bookTimes(d).length) out.push(new Date(d)); }
+    return out;
+  }
+  function bookTimes(d) {
+    var h = BOOK.hours[d.getDay()]; if (!h) return [];
+    var len = BOOK.tiers[BV.tier].min, out = [], earliest = new Date(chicagoNow().getTime() + BOOK.noticeHours * 3600e3);
+    for (var m = h[0] * 60; m + len <= h[1] * 60; m += 30) { var t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, m); if (t >= earliest) out.push(m); }
+    return out;
+  }
+  function clock(m) { var h = Math.floor(m / 60), mm = m % 60; return ((h + 11) % 12 + 1) + (mm ? ':' + (mm < 10 ? '0' : '') + mm : '') + (h < 12 ? ' am' : ' pm'); }
+  function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  screens.book = function () {
+    var t = BOOK.tiers[BV.tier], price = t.price * (BV.after ? BOOK.afterHoursX : 1);
+    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="shop" aria-label="Back">' + BACK_SVG + '</button><h1>Book a reading</h1></div></div>';
+    h += '<div class="shop-hero deco panel"><div class="shop-kick">Readings</div><h2>A reading with me</h2><p class="small muted">Live and one to one over a video call link. You hear me and watch the cards come up on a shared screen. Your camera, and mine, stay off unless you want them on.</p></div>';
+    h += '<h3 class="bk-h">1. How long</h3><div class="bk-tiers">' + BOOK.tiers.map(function (x, i) { return '<button class="bk-tier' + (i === BV.tier ? ' on' : '') + '" data-act="bookTier" data-id="' + i + '" aria-pressed="' + (i === BV.tier) + '"><b>' + x.min + ' min</b><span class="bk-price">$' + x.price * (BV.after ? BOOK.afterHoursX : 1) + '</span><span class="small muted">' + x.note + '</span></button>'; }).join('') + '</div>';
+    h += '<h3 class="bk-h">2. When</h3><div class="seg bk-seg"><button class="' + (BV.after ? '' : 'on') + '" data-act="bookAfter" data-id="0">Open hours</button><button class="' + (BV.after ? 'on' : '') + '" data-act="bookAfter" data-id="1">After-hours</button></div>';
+    if (!BV.after) {
+      var days = bookDays();
+      if (!BV.day || !days.some(function (d) { return dayKey(d) === BV.day; })) { BV.day = days[0] ? dayKey(days[0]) : null; BV.time = null; }
+      h += '<p class="small muted">Monday to Thursday 10 am – 5 pm, Fridays 10 am – 4 pm, Chicago time. Book at least ' + BOOK.noticeHours + ' hours ahead.</p>';
+      h += '<div class="bk-days">' + days.map(function (d) { var k = dayKey(d); return '<button class="bk-day' + (k === BV.day ? ' on' : '') + '" data-act="bookDay" data-id="' + k + '"><span>' + d.toLocaleDateString('en-US', { weekday: 'short' }) + '</span><b>' + d.getDate() + '</b><span>' + d.toLocaleDateString('en-US', { month: 'short' }) + '</span></button>'; }).join('') + '</div>';
+      var sel = days.filter(function (d) { return dayKey(d) === BV.day; })[0], times = sel ? bookTimes(sel) : [];
+      if (BV.time != null && times.indexOf(BV.time) < 0) BV.time = null;
+      h += '<div class="bk-times">' + times.map(function (m) { return '<button class="chip' + (m === BV.time ? ' on' : '') + '" data-act="bookTime" data-id="' + m + '">' + clock(m) + '</button>'; }).join('') + '</div>';
+    } else {
+      h += '<div class="panel bk-after"><p class="small"><b>Outside open hours, by request.</b> After-hours readings are double the usual price. Tell me when works for you; I’ll confirm by email if I can make it, and you only pay once it’s confirmed.</p>';
+      h += '<textarea id="bookNote" rows="3" placeholder="e.g. Saturday evening, or any weeknight after 7 (and your time zone)">' + esc(BV.note) + '</textarea></div>';
+    }
+    h += '<h3 class="bk-h">3. Before we start</h3><div class="panel bk-checks">';
+    h += '<label class="bk-check"><input type="checkbox" data-act="bookAdult"' + (BV.adult ? ' checked' : '') + '><span>I’m 18 or older.</span></label>';
+    h += '<p class="small muted bk-q">May I record the reading and send it to you afterward?</p><div class="seg bk-seg"><button class="' + (BV.rec === true ? 'on' : '') + '" data-act="bookRec" data-id="1">Yes, record it</button><button class="' + (BV.rec === false ? 'on' : '') + '" data-act="bookRec" data-id="0">No recording</button></div>';
+    h += '<p class="small muted">Readings are for reflection and entertainment, not medical, mental health, legal or financial advice.</p></div>';
+    var when = BV.after ? 'After-hours, by request' : (BV.day && BV.time != null ? (function () { var d = bookDays().filter(function (x) { return dayKey(x) === BV.day; })[0]; return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' at ' + clock(BV.time) + ' CT'; })() : 'Pick a day and time');
+    h += '<div class="panel bk-sum"><div class="bk-sum-row"><span>' + t.min + '-minute reading' + (BV.after ? ' (after-hours)' : '') + '</span><b>$' + price + '</b></div><div class="small muted">' + esc(when) + '</div></div>';
+    h += '<button class="btn block" disabled>' + (BV.after ? 'Send request' : 'Pay and book') + ' · opening soon</button>';
+    h += '<p class="small muted center">Booking opens soon. <a href="about.html#letters">Hear when it does ›</a> · Questions: <a href="mailto:bookings@alteriaarchive.com">bookings@alteriaarchive.com</a></p>';
     return h;
   };
   function shopItemHTML(it) {
@@ -3133,6 +3194,12 @@
   function go(tab) { if (!TAB_BACK && tab !== S.tab && S.tab) { TABH.push(S.tab); if (TABH.length > 30) TABH.shift(); } if (!SUB[S.tab] && !TOP_MENU_SKIP[S.tab] && TOP_MENU_SKIP[tab]) S.lastSec = S.tab; if (tab === 'settings' && S.tab !== 'settings' && SUB[S.tab] !== 'settings') S.setFrom = S.tab; S.tab = tab; save(); render(); window.scrollTo(0, 0); }
 
   var actions = {
+    bookTier: function (el) { BV.tier = +el.getAttribute('data-id'); render(); },
+    bookAfter: function (el) { BV.after = el.getAttribute('data-id') === '1'; render(); },
+    bookDay: function (el) { BV.day = el.getAttribute('data-id'); BV.time = null; render(); },
+    bookTime: function (el) { BV.time = +el.getAttribute('data-id'); render(); },
+    bookAdult: function (el) { BV.adult = el.checked; },
+    bookRec: function (el) { BV.rec = el.getAttribute('data-id') === '1'; render(); },
     tab: function (el) { closeTopMenu(); go(el.getAttribute('data-tab')); },
     topMenu: function (el) { openTopMenu(el); },
     atmOpen: function () { closeTopMenu(); ATMV.full = false; ATMV.open = null; openSheet(atmHTML()); },
@@ -3782,6 +3849,7 @@
     var b = e.target.closest && e.target.closest('.sel-btn'); if (!b || !b._sel) return;
     e.preventDefault(); e.stopPropagation(); haptic('tick'); openSelect(b._sel);
   }, true);
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'bookNote') BV.note = e.target.value; });
   document.addEventListener('change', function (e) {
     var sel = e.target; if (sel && sel._btn) { sel._btn.firstChild.textContent = selText(sel); }
   }, true);
