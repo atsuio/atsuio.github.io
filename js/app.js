@@ -5,8 +5,8 @@
 
   /* ---------- state ---------- */
   var KEY = 'arcana.v1';
-  // the deck new people start on (anyone who already picked a deck keeps theirs). Switch to Nebulon once its deck is finished.
-  var DEFAULT_DECK = 'silly-face'; // Arcana of Mild Dismay
+  // the deck new people start on (anyone who already picked a deck keeps theirs)
+  var DEFAULT_DECK = 'nebulon';
   var S = { tab: 'today', profile: { name: '', birthDate: '', birthTime: '', city: '', lat: '', lon: '', utcOffset: '' },
     theme: (window.THEME_MANIFEST || []).indexOf(DEFAULT_DECK) >= 0 ? DEFAULT_DECK : (window.THEME_MANIFEST || [])[0], reversals: true, useRising: false, horoSign: null, dailyFlip: '', journal: [], starsTab: 'horo', system: 'western', vedicTab: 'rashifal', rashiSel: null, numSystem: 'pythagorean', seenGuides: {} };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) { Object.keys(saved).forEach(function (k) { S[k] = saved[k]; }); } } catch (e) { }
@@ -3122,7 +3122,7 @@
   ];
   screens.findus = function () {
     var onSite = !!window.ARCHIVE, h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Find us</h1></div></div>';
-    h += '<p class="muted">New decks, readings and behind-the-scenes, wherever you like to scroll.</p><div class="panel findus">';
+    h += '<p class="muted center">New decks, readings and behind-the-scenes, wherever you like to scroll. Tap any of these to open it.</p><div class="panel findus">';
     var row = function (name, sub, url, ic) { return '<a class="fu-row" href="' + url + '" target="_blank" rel="noopener"><span class="tm-ic">' + Icon(ic || 'link') + '</span><span class="grow"><b>' + esc(name) + '</b><span class="small muted">' + esc(sub) + '</span></span><span class="muted">›</span></a>'; };
     h += FIND_US.map(function (x) { return row(x[0], x[1], x[2]); }).join('');
     if (!onSite) h += row('Website', 'alteriaarchive.com', 'https://alteriaarchive.com/about.html');
