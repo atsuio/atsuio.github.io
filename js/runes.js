@@ -65,7 +65,10 @@
     }
     return pts;
   }
+  // a flat tile for the photo sets: a rounded rectangle (points flagged so pathFrom draws it with arcs)
+  function tileOutline() { return { tile: true, x: W * .09, y: H * .08, w: W * .82, h: H * .84, r: W * .1 }; }
   function pathFrom(ctx, pts) {
+    if (pts.tile) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(pts.x, pts.y, pts.w, pts.h, pts.r); else ctx.rect(pts.x, pts.y, pts.w, pts.h); ctx.closePath(); return; }
     ctx.beginPath();
     for (var i = 0; i < pts.length; i++) {
       var p = pts[i], q = pts[(i + 1) % pts.length], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
@@ -88,6 +91,11 @@
   function texFor(set) { var id = set.tex || set.id; return TEX[id] || null; }
   function texture(ctx, set, r) {
     var photo = texFor(set);
+    if (photo && set.tileMode) {
+      // the photo itself, filling the tile; each rune shows a slightly different part of it
+      var zz = Math.max(W, H) * (1.15 + r() * .25), ox0 = (W - zz) / 2 + (r() - .5) * 20, oy0 = (H - zz) / 2 + (r() - .5) * 20;
+      ctx.drawImage(photo, ox0, oy0, zz, zz); return;
+    }
     if (photo) {
       // a different piece of the same stone for every rune: turned, shifted and slightly scaled
       ctx.save(); ctx.translate(W / 2 + (r() - .5) * 30, H / 2 + (r() - .5) * 30); ctx.rotate(r() * Math.PI * 2);
@@ -207,12 +215,14 @@
     var set = typeof setId === 'object' ? setId : setById(setId), sid = set.id;
     var key = sid + '|' + idx + (small ? 's' : ''); if (cache[key]) return cache[key];
     SC = small ? .8 : 2;
-    var m = MAT[set.kind] || MAT.smooth, r = rng(idx + 3 + (set.seed != null ? set.seed : sid.length * 31)), pts = outline(r);
+    var tileMode = !set.tex && !!TEX[set.id];   // the rune sets with a photo are flat tiles; crystals stay pebbles
+    set = tileMode ? Object.assign({}, set, { tileMode: true }) : set;
+    var m = MAT[set.kind] || MAT.smooth, r = rng(idx + 3 + (set.seed != null ? set.seed : sid.length * 31)), pts = tileMode ? tileOutline() : outline(r);
     var BW = W * SC, BH = H * SC, N = BW * BH;
     // the pebble's outline
     var mask = mk(), mx = mask.getContext('2d'); mx.scale(SC, SC); mx.fillStyle = '#fff'; pathFrom(mx, pts); mx.fill();
     var md = mx.getImageData(0, 0, BW, BH).data;
-    var dome = blurred(mask, 24 * SC);
+    var dome = blurred(mask, (tileMode ? 5 : 24) * SC);
     // the rune's strokes, sharp and softened
     var gl = mk(), gx = gl.getContext('2d'), gd = null, gs = null, seat = null;
     if (idx >= 0) {
@@ -237,7 +247,7 @@
     var nd = blurred(nz, .9 * SC);
 
     // height
-    var h = new Float32Array(N), A = 62 * SC, groove = 7 * SC, ro = m.ro * 2.2 * SC;
+    var h = new Float32Array(N), A = (tileMode ? 14 : 62) * SC, groove = 7 * SC, ro = m.ro * (tileMode ? .6 : 2.2) * SC;
     for (i = 0, k = 0; i < N; i++, k += 4) {
       var d = dome[k] / 255, v = Math.sqrt(Math.max(0, (d - .5) * 2));
       var hh = A * v + (nd[k] / 255 - .5) * ro;
