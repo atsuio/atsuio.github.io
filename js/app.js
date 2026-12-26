@@ -932,9 +932,9 @@
     if (!RR.draw) {
       h += '<div class="panel rune-pick"><label class="small muted" for="runeSpreadSel">Spread</label><select id="runeSpreadSel" class="spread-sel">' + RUNE_SPREADS.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sp.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select><p class="small muted" style="margin:8px 0 0">' + esc(sp.blurb) + '</p></div>';
       h += '<label for="rq">Your question (optional)</label><input id="rq" placeholder="What do I need to know about…" value="' + esc(RR.q) + '">';
-      h += '<div class="table-stage crys-bag-stage"><button class="crys-bag" data-act="runeDraw" aria-label="Draw from the bag">' +
-        Crystals.bag(Crystals.bagById('burlap'), { peek: [3, 11, 16].map(function (i) { return Runes.stone(set.id, i, true); }) }) +
-        '</button><div class="mat-hint">' + (sp.cast ? 'Tap the bag to cast' : 'Tap the bag to draw') + '</div></div>';
+      h += '<div class="table-stage rune-bag-stage"><button class="rune-bag" data-act="runeDraw" aria-label="Draw from the bag">' +
+        [3, 11, 16, 23, 0].map(function (i, k) { return '<img src="' + Runes.stone(set.id, i) + '" style="--k:' + k + '" alt="">'; }).join('') +
+        '</button><div class="mat-hint">' + (sp.cast ? 'Tap the stones to cast' : 'Tap the stones to draw') + '</div></div>';
       h += '<button class="btn block" data-act="runeDraw">' + (sp.cast ? 'Cast the runes' : 'Draw from the bag') + '</button>';
       h += '<div class="panel row rune-set-row" data-act="runeSets" role="button"><img src="' + Runes.stone(set.id, 0, true) + '" alt=""><div class="grow"><div>' + esc(set.name) + '</div><div class="small muted">' + esc(set.note) + '</div></div><span class="muted">Change ›</span></div>';
       h += '<p class="link-row"><button class="btn ghost sm" data-act="openBook" data-id="runes">Read about the runes ›</button></p>';
@@ -3700,7 +3700,7 @@
     runeSpread: function (el) { S.runeSpread = el.getAttribute('data-id'); save(); render(); },
     runeDraw: function () {
       if (RR.busy) return; var q = $('#rq'); RR.q = q ? q.value.trim() : '';
-      var bagEl = $('.crys-bag'), go = function () { RR.busy = false; RR.draw = drawRunes(); RR.saved = false; render(); window.scrollTo(0, 0); };
+      var bagEl = null, go = function () { RR.busy = false; RR.draw = drawRunes(); RR.saved = false; render(); window.scrollTo(0, 0); };
       haptic('flip'); if (S.sound !== false && window.ArcanaSound) ArcanaSound.play('tick');
       if (bagEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) { RR.busy = true; bagEl.classList.add('shake'); setTimeout(go, 650); } else go();
     },
