@@ -73,7 +73,30 @@
     }
     var p0 = pts[0], p1 = pts[1]; ctx.quadraticCurveTo(p0[0], p0[1], (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2); ctx.closePath();
   }
+  /* photo textures for the stone sets (runes/tex/<id>.webp). Until one has loaded the stone is painted as before;
+     when it arrives the cached stones of that set are dropped and a 'runes-tex' event lets the page redraw. */
+  var TEX_IDS = ['amethyst', 'rose-quartz', 'obsidian', 'jade', 'lapis', 'tigers-eye', 'moonstone', 'river', 'slate', 'granite', 'marble', 'sandstone'];
+  var TEX = {}, cache = {};
+  if (typeof Image !== 'undefined') TEX_IDS.forEach(function (id) {
+    var im = new Image(); im.onload = function () {
+      TEX[id] = im;
+      Object.keys(cache).forEach(function (k) { var sid = k.split('|')[0]; if (sid === id || sid === 'crys-' + id || (id === 'lapis' && sid === 'crys-lapis-lazuli')) delete cache[k]; });
+      clearTimeout(TEX.t); TEX.t = setTimeout(function () { try { global.dispatchEvent(new Event('runes-tex')); } catch (e) {} }, 120);
+    };
+    im.src = 'runes/tex/' + id + '.webp';
+  });
+  function texFor(set) { var id = set.tex || set.id; return TEX[id] || null; }
   function texture(ctx, set, r) {
+    var photo = texFor(set);
+    if (photo) {
+      // a different piece of the same stone for every rune: turned, shifted and slightly scaled
+      ctx.save(); ctx.translate(W / 2 + (r() - .5) * 30, H / 2 + (r() - .5) * 30); ctx.rotate(r() * Math.PI * 2);
+      var z = Math.hypot(W, H) * (1.05 + r() * .35); ctx.drawImage(photo, -z / 2, -z / 2, z, z); ctx.restore();
+      // the photos are evenly lit; a gentle tone from the light side keeps the stone round
+      var tg = ctx.createRadialGradient(W * .38, H * .32, 10, W * .5, H * .55, W * .7); tg.addColorStop(0, 'rgba(255,255,255,.10)'); tg.addColorStop(1, 'rgba(0,0,0,.18)');
+      ctx.fillStyle = tg; ctx.fillRect(0, 0, W, H);
+      return;
+    }
     var b = set.base, g = ctx.createRadialGradient(W * .38, H * .32, 10, W * .5, H * .55, W * .62);
     g.addColorStop(0, b[0]); g.addColorStop(.55, b[1]); g.addColorStop(1, b[2]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -178,7 +201,6 @@
   function hexRGB(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
   var LW = { carve: 8.5, inlay: 7.5, paint: 9.5 };
 
-  var cache = {};
   /* one stone image (data URL). idx = rune 0-23, or -1 for a blank stone (face down).
      setId can also be a look of its own ({id, kind, base, ink, seed...}), as the crystals use */
   function stone(setId, idx, small) {

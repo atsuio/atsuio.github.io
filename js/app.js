@@ -3341,6 +3341,8 @@
     }
     return h;
   };
+  // real stone photos finish loading after the first draw: redraw the stones then
+  window.addEventListener('runes-tex', function () { if (S.tab === 'tarot' || S.tab === 'library') render(); });
   var TABH = [], TAB_BACK = false;
   function go(tab) { if (!TAB_BACK && tab !== S.tab && S.tab) { TABH.push(S.tab); if (TABH.length > 30) TABH.shift(); } if (!SUB[S.tab] && !TOP_MENU_SKIP[S.tab] && TOP_MENU_SKIP[tab]) S.lastSec = S.tab; if (tab === 'settings' && S.tab !== 'settings' && SUB[S.tab] !== 'settings') S.setFrom = S.tab; S.tab = tab; save(); render(); window.scrollTo(0, 0); }
 

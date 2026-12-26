@@ -11,7 +11,9 @@
   function byId(id) { for (var i = 0; i < LIST.length; i++) if (LIST[i].id === id) return LIST[i]; return null; }
   function look(c) {
     if (!c._look) { var l = c.look, o = { id: 'crys-' + c.id, kind: l.kind, base: l.base, ink: '#ffffff', cut: 'paint', seed: 7 + LIST.indexOf(c) * 13 };
-      if (l.fleck) o.fleck = l.fleck; if (l.spot) o.spot = l.spot; if (l.irid) o.irid = 1; c._look = o; }
+      if (l.fleck) o.fleck = l.fleck; if (l.spot) o.spot = l.spot; if (l.irid) o.irid = 1;
+      var tx = { amethyst: 'amethyst', 'rose-quartz': 'rose-quartz', obsidian: 'obsidian', jade: 'jade', 'lapis-lazuli': 'lapis', 'tigers-eye': 'tigers-eye', moonstone: 'moonstone' }[c.id]; if (tx) o.tex = tx;  // real stone photos where we have them
+      c._look = o; }
     return c._look;
   }
   function hasPhoto(id) { return !!PHOTOS[id]; }
@@ -43,7 +45,8 @@
     d += '<linearGradient id="' + p + 'rf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + b.light + '"/><stop offset="1" stop-color="' + b.fab + '"/></linearGradient>';
     d += '<radialGradient id="' + p + 'gr" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>';
     d += '<clipPath id="' + p + 'cl"><path d="' + BODY + '"/><path d="' + RUFF + '"/></clipPath>';
-    if (b.tex === 'weave' || b.tex === 'linen') {
+    if (b.id === 'burlap') { d += '<pattern id="' + p + 'ph" width="240" height="262" patternUnits="userSpaceOnUse"><image href="crystals/burlap.webp" width="262" height="262" x="-11" preserveAspectRatio="xMidYMid slice"/></pattern>'; ov += '<rect width="240" height="262" fill="url(#' + p + 'ph)" opacity=".85" style="mix-blend-mode:multiply"/>'; }
+    else if (b.tex === 'weave' || b.tex === 'linen') {
       var s = b.tex === 'weave' ? 6 : 3, w = b.tex === 'weave' ? 1.8 : .9, a = b.tex === 'weave' ? .4 : .25;
       d += '<pattern id="' + p + 'pt" width="' + s + '" height="' + s + '" patternUnits="userSpaceOnUse"><path d="M0 ' + s / 4 + 'h' + s + 'M0 ' + s * 3 / 4 + 'h' + s + '" stroke="' + b.light + '" stroke-opacity="' + a + '" stroke-width="' + w + '"/><path d="M' + s / 4 + ' 0v' + s + 'M' + s * 3 / 4 + ' 0v' + s + '" stroke="' + b.dark + '" stroke-opacity="' + a + '" stroke-width="' + w + '"/></pattern>';
       ov += '<rect width="240" height="260" fill="url(#' + p + 'pt)"/>';
