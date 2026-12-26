@@ -858,7 +858,7 @@
   /* ---------- Read: tarot, runes or Lenormand ---------- */
   var CRYS_ON = !!(window.Crystals && Crystals.LIST.length) && !(window.ARCHIVE && (ARCHIVE.hideSections || []).indexOf('crystals') >= 0);
   var SYSTEMS = [['tarot', 'Tarot'], ['runes', 'Runes']].concat(CRYS_ON ? [['crystals', 'Crystals']] : [], window.LenormandText ? [['lenormand', 'Lenormand']] : [], window.DreamText ? [['dreams', 'Dreams']] : []);
-  var SYS_NOTE = { tarot: '78 cards', runes: 'Elder Futhark stones', crystals: 'Cards from a bag', lenormand: '36 cards', dreams: 'Journal & symbols' };
+  var SYS_NOTE = { tarot: '78 cards', runes: 'Elder Futhark stones', crystals: 'Crystal cards', lenormand: '36 cards', dreams: 'Journal & symbols' };
   // a dropdown rather than a row of tabs: easier to see everything once there are more than three
   function sysSeg() {
     var list = readSystems(); if (list.length < 2) return '';
@@ -932,9 +932,9 @@
     if (!RR.draw) {
       h += '<div class="panel rune-pick"><label class="small muted" for="runeSpreadSel">Spread</label><select id="runeSpreadSel" class="spread-sel">' + RUNE_SPREADS.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sp.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select><p class="small muted" style="margin:8px 0 0">' + esc(sp.blurb) + '</p></div>';
       h += '<label for="rq">Your question (optional)</label><input id="rq" placeholder="What do I need to know about…" value="' + esc(RR.q) + '">';
-      h += '<div class="table-stage rune-bag-stage"><button class="rune-bag" data-act="runeDraw" aria-label="Draw from the bag">' +
-        [3, 11, 16, 23, 0].map(function (i, k) { return '<img src="' + Runes.stone(set.id, i) + '" style="--k:' + k + '" alt="">'; }).join('') +
-        '</button><div class="mat-hint">' + (sp.cast ? 'Tap the stones to cast' : 'Tap the stones to draw') + '</div></div>';
+      h += '<div class="table-stage crys-bag-stage"><button class="crys-bag" data-act="runeDraw" aria-label="Draw from the bag">' +
+        Crystals.bag(Crystals.bagById('burlap'), { peek: [3, 11, 16].map(function (i) { return Runes.stone(set.id, i, true); }) }) +
+        '</button><div class="mat-hint">' + (sp.cast ? 'Tap the bag to cast' : 'Tap the bag to draw') + '</div></div>';
       h += '<button class="btn block" data-act="runeDraw">' + (sp.cast ? 'Cast the runes' : 'Draw from the bag') + '</button>';
       h += '<div class="panel row rune-set-row" data-act="runeSets" role="button"><img src="' + Runes.stone(set.id, 0, true) + '" alt=""><div class="grow"><div>' + esc(set.name) + '</div><div class="small muted">' + esc(set.note) + '</div></div><span class="muted">Change ›</span></div>';
       h += '<p class="link-row"><button class="btn ghost sm" data-act="openBook" data-id="runes">Read about the runes ›</button></p>';
@@ -1006,7 +1006,7 @@
     return h;
   }
 
-  /* ---------- crystals: stones drawn from a bag, or cast onto a circle ---------- */
+  /* ---------- crystals: a deck of crystal cards ---------- */
   var CRYS_SPREADS = [
     { id: 'one', name: 'One Stone', blurb: 'One stone for the day or a simple question.', positions: [{ label: 'Your stone', hint: 'The message', x: 0 }] },
     { id: 'three', name: 'Three Stones', blurb: 'Where you are, what to do, and what\u2019s ahead.', positions: [
@@ -1061,7 +1061,7 @@
   function crysPlainHTML(sp, draw) {
     var p = function (x) { return '<p>' + x + '</p>'; }, nm = function (d) { var c = Crystals.byId(d.id); return '<b>' + esc(c.name) + '</b> (' + esc(crysTrad(c, true)) + ')'; }, out = '';
     var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
-    if (sp.id === 'one') { var c0 = Crystals.byId(draw[0].id); out += p('<b>' + esc(c0.name) + '</b> came out of the bag. Traditionally it stands for ' + esc(crysTrad(c0, true)) + '.') + p('Its question for you: <i>' + esc(c0.ask) + '</i>'); }
+    if (sp.id === 'one') { var c0 = Crystals.byId(draw[0].id); out += p('<b>' + esc(c0.name) + '</b> came up. Traditionally it stands for ' + esc(crysTrad(c0, true)) + '.') + p('Its question for you: <i>' + esc(c0.ask) + '</i>'); }
     else if (sp.id === 'three') { out += p('Where you are: ' + nm(draw[0]) + '.') + p('What to do: ' + nm(draw[1]) + '.') + p('What\u2019s ahead: ' + nm(draw[2]) + '.') + p('Start with the middle stone. Its question is the one to sit with: <i>' + esc(Crystals.byId(draw[1].id).ask) + '</i>'); }
     else {
       var by = {}; draw.forEach(function (d) { (by[d.zone] = by[d.zone] || []).push(d); });
@@ -1074,23 +1074,23 @@
     return out + '<p class="small muted">Crystals have no proven powers. Use these as prompts for thinking things through, the way the Crystals book explains.</p>';
   }
   function crystalsScreen() {
-    var sp = crysSpread(), b = crysBagStyle(), stones = crysStones();
+    var sp = crysSpread(), stones = crysStones();
     var h = '<div class="topbar"><h1>Crystals</h1><div class="row" style="gap:6px"></div></div>';
     h += sysSeg();
     if (!CR.draw) {
       h += '<div class="panel rune-pick"><label class="small muted" for="crysSpreadSel">Spread</label><select id="crysSpreadSel" class="spread-sel">' + CRYS_SPREADS.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sp.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select><p class="small muted" style="margin:8px 0 0">' + esc(sp.blurb) + '</p></div>';
       h += '<label for="cq">Your question (optional)</label><input id="cq" placeholder="What do I need to know about…" value="' + esc(CR.q) + '">';
-      h += '<div class="table-stage crys-bag-stage"><button class="crys-bag" data-act="crysDraw" aria-label="' + (sp.cast ? 'Cast the stones' : 'Draw from the bag') + '">' +
-        Crystals.bag(b, { peek: stones.slice(0, 3).map(function (id) { return Crystals.img(id, true); }) }) + '</button><div class="mat-hint">' + (sp.cast ? 'Tap the bag to cast' : 'Tap the bag to draw') + '</div></div>';
-      h += '<button class="btn block" data-act="crysDraw">' + (sp.cast ? 'Cast the stones' : 'Draw from the bag') + '</button>';
-      h += '<div class="panel row rune-set-row crys-set-row" data-act="crysSets" role="button"><span class="crys-bag-mini">' + Crystals.bag(b) + '</span><div class="grow"><div>' + esc(b.name) + ' bag</div><div class="small muted">' + stones.length + ' stones in it' + (S.crysStones && S.crysStones.length >= 7 ? '' : ', the classic set') + '</div></div><span class="muted">Change ›</span></div>';
+      var n = sp.positions.length;
+      h += '<div class="table-stage len-deck-stage"><button class="len-deck crys-deck" data-act="crysDraw" aria-label="Draw">' + [0, 1, 2].map(function (k) { return '<span style="--k:' + k + '"><img src="crystals/back.webp" alt=""></span>'; }).join('') + '</button><div class="mat-hint">Tap the deck to draw</div></div>';
+      h += '<button class="btn block" data-act="crysDraw">Draw ' + (n === 1 ? 'a card' : n + ' cards') + '</button>';
+      h += '<div class="panel row rune-set-row crys-set-row" data-act="crysSets" role="button"><img class="crys-back-mini" src="crystals/back.webp" alt=""><div class="grow"><div>Crystal deck</div><div class="small muted">' + stones.length + ' cards in it' + (S.crysStones && S.crysStones.length >= 7 ? '' : ', the classic set') + '</div></div><span class="muted">Change ›</span></div>';
       h += '<p class="link-row"><button class="btn ghost sm" data-act="openBook" data-id="crystals">Read about crystals ›</button></p>';
       return h;
     }
     if (CR.q) h += '<p class="center"><i>“' + esc(CR.q) + '”</i></p>';
     var cols = sp.cast ? 0 : sp.positions.length;
     h += '<div class="table-stage crys-stage' + (sp.cast ? ' cast' : '') + '"><div class="crys-field" style="' + (cols ? '--cols:' + cols : '') + '">' +
-      '<span class="crys-tip">' + Crystals.bag(b) + '</span>' + (sp.cast ? crysCircleSVG() : '');
+      (sp.cast ? crysCircleSVG() : '');
     CR.draw.forEach(function (d, k) {
       var x = sp.cast ? d.x : sp.positions[k].x, pos = crysPos(sp, d, k), st;
       if (sp.cast) st = 'left:' + (x * 100) + '%;top:' + (d.y * 100) + '%;--fx:calc(' + (.5 - x).toFixed(3) + ' * var(--fw));--fy:calc(' + (-.06 - d.y).toFixed(3) + ' * var(--fw));';
@@ -1121,9 +1121,8 @@
       '<div class="btns"><button class="btn" data-act="closeSheet">Close</button></div>';
   }
   function crysSetsHTML() {
-    var cur = crysBagStyle().id, mine = crysStones(), h = '<h2 class="center">Your bag</h2><h3>Bag</h3><div class="stone-grid crys-bag-grid">';
-    h += Crystals.BAGS.map(function (x) { return '<button class="' + (x.id === cur ? 'on' : '') + '" data-act="crysBagPick" data-id="' + x.id + '">' + Crystals.bag(x) + '<span>' + esc(x.name) + '</span></button>'; }).join('') + '</div>';
-    h += '<h3>Stones in the bag · <span id="crysCount">' + mine.length + '</span></h3><p class="small muted">Tap a stone to put it in the bag or take it out. Put in the stones you own, if you like (at least 7).</p><div class="stone-grid crys-pick">';
+    var mine = crysStones(), h = '<h2 class="center">Your crystal deck</h2>';
+    h += '<h3>Cards in the deck · <span id="crysCount">' + mine.length + '</span></h3><p class="small muted">Tap a crystal to put its card in the deck or take it out. Use the stones you own, if you like (at least 7).</p><div class="stone-grid crys-pick">';
     h += Crystals.LIST.map(function (c) { var ready = Crystals.cached(c.id, true); return '<button class="' + (mine.indexOf(c.id) >= 0 ? 'on' : '') + '" data-act="crysStone" data-id="' + c.id + '" aria-pressed="' + (mine.indexOf(c.id) >= 0) + '"><img ' + (ready ? 'src="' + Crystals.img(c.id, true) + '"' : 'data-crys="' + c.id + '"') + ' alt=""><span>' + esc(c.name) + '</span></button>'; }).join('') + '</div>';
     return h + '<div class="btns"><button class="btn ghost" data-act="crysClassic">Back to the classic 13</button><button class="btn" data-act="closeSheet">Done</button></div>';
   }
@@ -2626,7 +2625,7 @@
     if (ic) h += '<h2>Look</h2><div class="panel row" data-act="iconPicker" role="button"><div class="icon-tile">' + iconTile(ic.current) + '</div>' +
       '<div class="grow"><div>App icon: ' + esc(iconName(ic.current)) + '</div><div class="small muted">Eye, crescent, or a plain one that keeps the app low-key</div></div><button class="iconbtn" data-act="iconPicker">Change</button></div>';
 
-    var OFFS = [['tarot', 'Tarot', 'Card readings and the card of the day'], ['runes', 'Runes', 'Rune stones'], ['crystals', 'Crystals', 'Crystal cards drawn from a bag'], ['lenormand', 'Lenormand', '36-card readings'], ['dreams', 'Dreams', 'Dream journal and symbols'], ['stars', 'Stars', 'Horoscopes, charts and the sky'], ['numbers', 'Numbers', 'Numerology'], ['shop', 'Shop', 'The shop in the top menu']];
+    var OFFS = [['tarot', 'Tarot', 'Card readings and the card of the day'], ['runes', 'Runes', 'Rune stones'], ['crystals', 'Crystals', 'Crystal card readings'], ['lenormand', 'Lenormand', '36-card readings'], ['dreams', 'Dreams', 'Dream journal and symbols'], ['stars', 'Stars', 'Horoscopes, charts and the sky'], ['numbers', 'Numbers', 'Numerology'], ['shop', 'Shop', 'The shop in the top menu']];
     OFFS = OFFS.filter(function (o) { return o[0] !== 'crystals' || CRYS_ON; });
     h += '<h2>Show in the app</h2><div class="panel"><p class="small muted" style="margin-top:0">Turn off anything you don’t use, for a calmer app. Nothing is deleted, and you can turn it back on any time.</p>' + OFFS.map(function (o) {
       return '<div class="toggle"><div>' + o[1] + '<div class="small muted">' + o[2] + '</div></div><div class="switch' + (shown(o[0]) ? ' on' : '') + '" data-act="toggleShow" data-id="' + o[0] + '" role="switch" aria-checked="' + shown(o[0]) + '"></div></div>'; }).join('') + '</div>';
@@ -3687,13 +3686,18 @@
     },
     sys: function (el) { S.sys = el.getAttribute('data-id'); save(); render(); window.scrollTo(0, 0); },
     runeSpread: function (el) { S.runeSpread = el.getAttribute('data-id'); save(); render(); },
-    runeDraw: function () { var q = $('#rq'); RR.q = q ? q.value.trim() : ''; RR.draw = drawRunes(); RR.saved = false; haptic('flip'); if (S.sound !== false && window.ArcanaSound) ArcanaSound.play('tick'); render(); window.scrollTo(0, 0); },
+    runeDraw: function () {
+      if (RR.busy) return; var q = $('#rq'); RR.q = q ? q.value.trim() : '';
+      var bagEl = $('.crys-bag'), go = function () { RR.busy = false; RR.draw = drawRunes(); RR.saved = false; render(); window.scrollTo(0, 0); };
+      haptic('flip'); if (S.sound !== false && window.ArcanaSound) ArcanaSound.play('tick');
+      if (bagEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) { RR.busy = true; bagEl.classList.add('shake'); setTimeout(go, 650); } else go();
+    },
     runeAgain: function () { RR.draw = null; render(); window.scrollTo(0, 0); },
     runeInfo: function (el) { var d = RR.draw && RR.draw[+el.getAttribute('data-k')]; if (!d) return; if (d.face === false) { appToast('This one landed face down. It sits out this reading.'); return; } openSheet(runeInfoHTML(d)); },
     runeSets: function () { openSheet(runeSetsHTML()); },
     crysDraw: function () {
       if (CR.busy) return; var q = $('#cq'); CR.q = q ? q.value.trim() : '';
-      var bagEl = $('.crys-bag'), go = function () { CR.busy = false; CR.draw = drawCrystals(); CR.saved = false; render(); window.scrollTo(0, 0); };
+      var bagEl = $('.crys-deck'), go = function () { CR.busy = false; CR.draw = drawCrystals(); CR.saved = false; render(); window.scrollTo(0, 0); };
       haptic('flip'); if (S.sound !== false && window.ArcanaSound) ArcanaSound.play('tick');
       if (bagEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) { CR.busy = true; bagEl.classList.add('shake'); setTimeout(go, 650); } else go();
     },

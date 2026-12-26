@@ -44,7 +44,7 @@
       : '<stop offset="0" stop-color="' + b.light + '"/><stop offset=".5" stop-color="' + b.fab + '"/><stop offset="1" stop-color="' + b.dark + '"/>') + '</radialGradient>';
     d += '<linearGradient id="' + p + 'rf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + b.light + '"/><stop offset="1" stop-color="' + b.fab + '"/></linearGradient>';
     d += '<radialGradient id="' + p + 'gr" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>';
-    d += '<clipPath id="' + p + 'cl"><path d="' + BODY + '"/><path d="' + RUFF + '"/></clipPath>';
+    d += '<clipPath id="' + p + 'cl"><path d="' + BODY + '"/><path d="' + RUFF + '"/></clipPath><clipPath id="' + p + 'lp"><path d="' + LIP + '"/></clipPath>';
     if (b.id === 'burlap') { d += '<pattern id="' + p + 'ph" width="240" height="262" patternUnits="userSpaceOnUse"><image href="crystals/burlap.webp" width="262" height="262" x="-11" preserveAspectRatio="xMidYMid slice"/></pattern>'; ov += '<rect width="240" height="262" fill="url(#' + p + 'ph)" opacity=".85" style="mix-blend-mode:multiply"/>'; }
     else if (b.tex === 'weave' || b.tex === 'linen') {
       var s = b.tex === 'weave' ? 6 : 3, w = b.tex === 'weave' ? 1.8 : .9, a = b.tex === 'weave' ? .4 : .25;
@@ -74,7 +74,7 @@
       '<path d="' + BODY + '" fill="url(#' + p + 'sh)"/><path d="' + RUFF + '" fill="url(#' + p + 'rf)"/>' +
       '<g clip-path="url(#' + p + 'cl)">' + ov + folds + '</g>' +
       '<ellipse cx="120" cy="56" rx="46" ry="9" fill="' + b.dark + '"/><ellipse cx="120" cy="58" rx="38" ry="6" fill="#000" opacity=".45"/>' + peek +
-      '<path d="' + LIP + '" fill="url(#' + p + 'rf)"/>' +
+      '<path d="' + LIP + '" fill="url(#' + p + 'rf)"/><g clip-path="url(#' + p + 'lp)">' + ov + '</g>' +
       '<path d="M66,59 C90,70 150,70 174,59" fill="none" stroke="' + b.light + '" stroke-opacity=".5" stroke-width="1.5"/>' +
       '<path d="M88,90 Q120,99 152,90 L150,100 Q120,108 90,100 Z" fill="' + b.dark + '" opacity=".55"/>' + cord + '</svg>';
   }

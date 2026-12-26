@@ -1653,3 +1653,10 @@ body.live-guest nav.tabs { display: none; }
 .crys-card.big { width: 190px; margin: 0 auto; }
 .crys-card.big b { font-size: 16px; }
 .crys-pick button img, .crys-pick button .crys-card { border-radius: 6px; }
+
+/* crystals: a deck of card backs to draw from */
+.crys-deck span img { display: block; width: 100%; border-radius: 8px; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+.crys-deck.shake span { animation: deckRiffle .6s ease-in-out; }
+@keyframes deckRiffle { 30% { transform: translate(calc(var(--k) * 14px - 10px), -8px) rotate(calc(var(--k) * 9deg - 9deg)); } }
+.crys-back-mini { width: 34px; border-radius: 4px; flex: none; }
+.crys-stage:not(.cast) .crys-field { margin-top: 10px; }
