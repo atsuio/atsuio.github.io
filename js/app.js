@@ -3107,9 +3107,9 @@
   screens.merch = shopMerch;
   screens.shop = function () {
     if (!window.ARCHIVE) return shopMerch();
-    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Shop</h1></div></div>';
-    h += '<button class="door panel door-read" data-act="tab" data-tab="book"><span class="shop-read-ic" aria-hidden="true">' + Icon('me') + '</span><span class="grow"><span class="shop-kick">Readings</span><b class="door-t">Book a reading</b><span class="small muted">Live and one to one, by voice, at a card table on your screen. 15, 30 or 60 minutes.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
-    h += '<button class="door panel" data-act="tab" data-tab="merch"><span class="shop-read-ic" aria-hidden="true">' + Icon('bag') + '</span><span class="grow"><span class="shop-kick">The Archive Shop</span><b class="door-t">Cards you can hold</b><span class="small muted">Deck art on prints, stickers, pillows, blankets and more.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
+    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">Shop</h1></div></div>';
+    h += '<button class="door panel door-read" data-act="tab" data-tab="book"><span class="shop-read-ic" aria-hidden="true">' + Icon('me') + '</span><span class="grow"><span class="shop-kick nocaps">Readings</span><b class="door-t">Book a Reading</b><span class="small muted">Live and one to one, by voice, at a card table on your screen. 15, 30 or 60 minutes.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
+    h += '<button class="door panel" data-act="tab" data-tab="merch"><span class="shop-read-ic" aria-hidden="true">' + Icon('bag') + '</span><span class="grow"><span class="shop-kick nocaps">The Archive Shop</span><b class="door-t">Cards You Can Hold</b><span class="small muted">Deck art on prints, stickers, pillows, blankets and more.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
     return h;
   };
 
@@ -3121,12 +3121,27 @@
     hours: { 1: [10, 17], 2: [10, 17], 3: [10, 17], 4: [10, 17], 5: [10, 16] },  // weekday: [open, close], 24h, Chicago time
     noticeHours: 3, afterHoursX: 2, tz: 'America/Chicago'
   };
-  var BV = { tier: 1, after: false, day: null, time: null, adult: false, rec: null, note: '' };
+  var BV = { tier: 1, after: false, day: null, time: null, adult: false, rec: null, note: '', month: 0 };
+  BOOK.weeksAhead = 8;  // how far out people can book
   function chicagoNow() { var p = new Intl.DateTimeFormat('en-US', { timeZone: BOOK.tz, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()), o = {}; p.forEach(function (x) { o[x.type] = +x.value; }); return new Date(o.year, o.month - 1, o.day, o.hour % 24, o.minute); }
   function bookDays() {
     var now = chicagoNow(), out = [], d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    for (var i = 0; out.length < 10 && i < 21; i++, d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) { if (BOOK.hours[d.getDay()] && bookTimes(d).length) out.push(new Date(d)); }
+    for (var i = 0; i <= BOOK.weeksAhead * 7; i++, d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) { if (BOOK.hours[d.getDay()] && bookTimes(d).length) out.push(new Date(d)); }
     return out;
+  }
+  function bookCalendar(days) {
+    var now = chicagoNow(), first = new Date(now.getFullYear(), now.getMonth() + BV.month, 1), open = {};
+    days.forEach(function (d) { open[dayKey(d)] = 1; });
+    var last = days.length ? days[days.length - 1] : now, maxMonth = (last.getFullYear() - now.getFullYear()) * 12 + last.getMonth() - now.getMonth();
+    var h = '<div class="bk-cal"><div class="bk-cal-h"><button class="iconbtn" data-act="bookMonth" data-id="-1"' + (BV.month <= 0 ? ' disabled' : '') + ' aria-label="Previous month">‹</button><b>' + first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + '</b><button class="iconbtn" data-act="bookMonth" data-id="1"' + (BV.month >= maxMonth ? ' disabled' : '') + ' aria-label="Next month">›</button></div>';
+    h += '<div class="bk-cal-g">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (w) { return '<span class="bk-wd">' + w + '</span>'; }).join('');
+    for (var i = 0; i < first.getDay(); i++) h += '<span></span>';
+    var n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    for (var dd = 1; dd <= n; dd++) {
+      var k = first.getFullYear() + '-' + (first.getMonth() + 1) + '-' + dd, ok = open[k];
+      h += ok ? '<button class="bk-d' + (k === BV.day ? ' on' : '') + '" data-act="bookDay" data-id="' + k + '">' + dd + '</button>' : '<span class="bk-d off">' + dd + '</span>';
+    }
+    return h + '</div></div>';
   }
   function bookTimes(d) {
     var h = BOOK.hours[d.getDay()]; if (!h) return [];
@@ -3138,26 +3153,30 @@
   function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   screens.book = function () {
     var t = BOOK.tiers[BV.tier], price = t.price * (BV.after ? BOOK.afterHoursX : 1);
-    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="shop" aria-label="Back">' + BACK_SVG + '</button><h1>Book a reading</h1></div></div>';
-    h += '<div class="shop-hero deco panel"><div class="shop-kick">Readings</div><h2>A reading with me</h2><p class="small muted">Live and one to one over a video call link. You hear me and watch the cards come up on a shared screen. Your camera, and mine, stay off unless you want them on.</p></div>';
+    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="shop" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">Book a Reading</h1></div></div>';
+    h += '<div class="shop-hero deco panel"><div class="shop-kick nocaps">Readings</div><h2 class="nocaps">A Reading With Me</h2><p class="small muted">Live and one to one on Google Meet. You hear me and watch the cards come up on a shared screen. Your camera, and mine, stay off unless you want them on.</p></div>';
     h += '<h3 class="bk-h">1. How long</h3><div class="bk-tiers">' + BOOK.tiers.map(function (x, i) { return '<button class="bk-tier' + (i === BV.tier ? ' on' : '') + '" data-act="bookTier" data-id="' + i + '" aria-pressed="' + (i === BV.tier) + '"><b>' + x.min + ' min</b><span class="bk-price">$' + x.price * (BV.after ? BOOK.afterHoursX : 1) + '</span><span class="small muted">' + x.note + '</span></button>'; }).join('') + '</div>';
     h += '<h3 class="bk-h">2. When</h3><div class="seg bk-seg"><button class="' + (BV.after ? '' : 'on') + '" data-act="bookAfter" data-id="0">Open hours</button><button class="' + (BV.after ? 'on' : '') + '" data-act="bookAfter" data-id="1">After-hours</button></div>';
     if (!BV.after) {
       var days = bookDays();
       if (!BV.day || !days.some(function (d) { return dayKey(d) === BV.day; })) { BV.day = days[0] ? dayKey(days[0]) : null; BV.time = null; }
       h += '<p class="small muted">Monday to Thursday 10 am – 5 pm, Fridays 10 am – 4 pm, Chicago time. Book at least ' + BOOK.noticeHours + ' hours ahead.</p>';
-      h += '<div class="bk-days">' + days.map(function (d) { var k = dayKey(d); return '<button class="bk-day' + (k === BV.day ? ' on' : '') + '" data-act="bookDay" data-id="' + k + '"><span>' + d.toLocaleDateString('en-US', { weekday: 'short' }) + '</span><b>' + d.getDate() + '</b><span>' + d.toLocaleDateString('en-US', { month: 'short' }) + '</span></button>'; }).join('') + '</div>';
+      h += bookCalendar(days);
       var sel = days.filter(function (d) { return dayKey(d) === BV.day; })[0], times = sel ? bookTimes(sel) : [];
       if (BV.time != null && times.indexOf(BV.time) < 0) BV.time = null;
-      h += '<div class="bk-times">' + times.map(function (m) { return '<button class="chip' + (m === BV.time ? ' on' : '') + '" data-act="bookTime" data-id="' + m + '">' + clock(m) + '</button>'; }).join('') + '</div>';
+      if (sel) h += '<p class="bk-for">' + sel.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '</p><div class="bk-times">' + times.map(function (m) { return '<button class="bk-t' + (m === BV.time ? ' on' : '') + '" data-act="bookTime" data-id="' + m + '">' + clock(m) + '</button>'; }).join('') + '</div>';
     } else {
       h += '<div class="panel bk-after"><p class="small"><b>Outside open hours, by request.</b> After-hours readings are double the usual price. Tell me when works for you; I’ll confirm by email if I can make it, and you only pay once it’s confirmed.</p>';
       h += '<textarea id="bookNote" rows="3" placeholder="e.g. Saturday evening, or any weeknight after 7 (and your time zone)">' + esc(BV.note) + '</textarea></div>';
     }
-    h += '<h3 class="bk-h">3. Before we start</h3><div class="panel bk-checks">';
-    h += '<label class="bk-check"><input type="checkbox" data-act="bookAdult"' + (BV.adult ? ' checked' : '') + '><span>I’m 18 or older.</span></label>';
-    h += '<p class="small muted bk-q">May I record the reading and send it to you afterward?</p><div class="seg bk-seg"><button class="' + (BV.rec === true ? 'on' : '') + '" data-act="bookRec" data-id="1">Yes, record it</button><button class="' + (BV.rec === false ? 'on' : '') + '" data-act="bookRec" data-id="0">No recording</button></div>';
-    h += '<p class="small muted">Readings are for reflection and entertainment, not medical, mental health, legal or financial advice.</p></div>';
+    h += '<h3 class="bk-h">3. Before we start</h3><div class="panel bk-call">';
+    h += '<div class="bk-row"><span class="bk-ic" aria-hidden="true">' + Icon('link') + '</span><span><b>On Google Meet</b><span class="small muted">Your link comes by email once you’ve booked. Join from your phone or a computer; nothing to install on a computer.</span></span></div>';
+    h += '<div class="bk-row"><span class="bk-ic" aria-hidden="true">' + Icon('me') + '</span><span><b>Voice first</b><span class="small muted">You only need to hear me. Turn your camera on if you’d like to see each other.</span></span></div>';
+    h += '</div><p class="bk-q">Record the reading?</p><div class="bk-opts">';
+    h += '<button class="bk-opt' + (BV.rec === true ? ' on' : '') + '" data-act="bookRec" data-id="1" aria-pressed="' + (BV.rec === true) + '"><i></i><b>Yes, record it</b><span class="small muted">The video is sent to you after, to keep.</span></button>';
+    h += '<button class="bk-opt' + (BV.rec === false ? ' on' : '') + '" data-act="bookRec" data-id="0" aria-pressed="' + (BV.rec === false) + '"><i></i><b>No recording</b><span class="small muted">Nothing is saved once we hang up.</span></button></div>';
+    h += '<button class="bk-age' + (BV.adult ? ' on' : '') + '" data-act="bookAdult" aria-pressed="' + BV.adult + '"><i>' + (BV.adult ? '✓' : '') + '</i><span><b>I’m 18 or older</b><span class="small muted">Live readings are for adults.</span></span></button>';
+    h += '<p class="small muted bk-fine">Readings are for reflection and entertainment, not medical, mental health, legal or financial advice.</p>';
     var when = BV.after ? 'After-hours, by request' : (BV.day && BV.time != null ? (function () { var d = bookDays().filter(function (x) { return dayKey(x) === BV.day; })[0]; return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' at ' + clock(BV.time) + ' CT'; })() : 'Pick a day and time');
     h += '<div class="panel bk-sum"><div class="bk-sum-row"><span>' + t.min + '-minute reading' + (BV.after ? ' (after-hours)' : '') + '</span><b>$' + price + '</b></div><div class="small muted">' + esc(when) + '</div></div>';
     h += '<button class="btn block" disabled>' + (BV.after ? 'Send request' : 'Pay and book') + ' · opening soon</button>';
@@ -3196,9 +3215,10 @@
   var actions = {
     bookTier: function (el) { BV.tier = +el.getAttribute('data-id'); render(); },
     bookAfter: function (el) { BV.after = el.getAttribute('data-id') === '1'; render(); },
-    bookDay: function (el) { BV.day = el.getAttribute('data-id'); BV.time = null; render(); },
+    bookDay: function (el) { BV.day = el.getAttribute('data-id'); BV.time = null; render(); var t = document.querySelector('.bk-for'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
     bookTime: function (el) { BV.time = +el.getAttribute('data-id'); render(); },
-    bookAdult: function (el) { BV.adult = el.checked; },
+    bookAdult: function () { BV.adult = !BV.adult; render(); },
+    bookMonth: function (el) { BV.month = Math.max(0, BV.month + +el.getAttribute('data-id')); render(); },
     bookRec: function (el) { BV.rec = el.getAttribute('data-id') === '1'; render(); },
     tab: function (el) { closeTopMenu(); go(el.getAttribute('data-tab')); },
     topMenu: function (el) { openTopMenu(el); },
