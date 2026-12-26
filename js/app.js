@@ -1855,8 +1855,8 @@
           num: n, numLabel: (personal ? 'Personal Day ' : 'Universal Day ') + n, numLine: NT.personalDay[n] });
       }
       ArcanaWidgets.update(JSON.stringify({
-        deck: t.id, deckName: t.name, art: t.images.art ? t.base + t.images.art : '', artExt: t.images.artExt || 'png', artFit: t.artFit || '',
-        backImg: TH.backTheme(t).images.back ? TH.backTheme(t).base + TH.backTheme(t).images.back : '',
+        deck: t.id, deckName: t.name, art: t.images.art ? t.base + t.images.art : '', artExt: (t.images.artExt || 'png').split('?')[0], artFit: t.artFit || '',
+        backImg: TH.backTheme(t).images.back ? (TH.backTheme(t).base + TH.backTheme(t).images.back).split('?')[0] : '',
         colors: { bg: t.colors.bg, bg2: t.colors.bg2, text: t.colors.text, muted: t.colors.muted, accent: t.colors.accent,
           face: t.card.face, face2: t.card.face2 || t.card.face, back: TH.backTheme(t).card.back, back2: TH.backTheme(t).card.back2 || TH.backTheme(t).card.back, edge: t.card.edge, ink: t.card.ink, backInk: TH.backTheme(t).card.backInk },
         flipped: S.dailyFlip || '', days: days }));

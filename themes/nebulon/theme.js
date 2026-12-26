@@ -5,4 +5,4 @@ Themes.register({ id:'nebulon', name:'Nebulon', description:'Ink-and-watercolor 
  card:{face:'#efe3c8',face2:'#e2d3b0',ink:'#3a2618',edge:'#3a2618',edge2:'#d6b05c',back:'#1d1b33',back2:'#0f0f1c',backInk:'#d6b05c'},
  fonts:{display:'Georgia, "Times New Roman", serif',body:'system-ui, Roboto, sans-serif',displayCase:'uppercase',displaySpacing:'0.1em'},
  frame:'double',backPattern:'phases',faceStyle:'plain',radius:8, artFit:'scan', namePlate:false,
- images:{art:'art/',artExt:'webp',back:'back.webp'} });
+ images:{art:'art/',artExt:'webp?v=3',back:'back.webp?v=3'} });  // ?v= : bump when art files change so no old copy is shown
