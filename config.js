@@ -23,7 +23,7 @@ window.ARCHIVE = {
 
   // Reading sections to leave off the website while they're still being finished (the app keeps them).
   // Remove a name from the list to put that section on the site.
-  hideSections: ['crystals'],
+  hideSections: [],
 
   // Google Play link for the Android app. Empty = the "Get the app" note stays hidden.
   playStoreUrl: ''
