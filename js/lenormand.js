@@ -147,7 +147,16 @@
   }
   /* painted decks: art files lenormand/<id>/01.webp ... 36.webp, registered from lenormand/decks.js */
   function addDeck(d) { d.painted = true; STYLES.push(d); }
+  // a deck whose art carries its own lettered title (Nebulon): the picture is the whole card, in its own shape
+  function titledCard(c, st) {
+    var p = st.plate || {}, edge = p.edge || '#8a7a5a', id = 'T' + c.n + st.id, h = st.h || 160;
+    return '<svg class="len-svg painted" viewBox="0 0 100 ' + h + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + c.n + ' ' + c.name + '">' +
+      '<defs><clipPath id="c' + id + '"><rect x="1" y="1" width="98" height="' + (h - 2) + '" rx="6"/></clipPath></defs>' +
+      '<g clip-path="url(#c' + id + ')"><image href="' + st.art + (c.n < 10 ? '0' : '') + c.n + '.' + (st.ext || 'webp') + '" x="0" y="0" width="100" height="' + h + '" preserveAspectRatio="xMidYMid slice"/></g>' +
+      '<rect x="1" y="1" width="98" height="' + (h - 2) + '" rx="6" fill="none" stroke="' + edge + '" stroke-width="1"/></svg>';
+  }
   function paintedCard(c, st) {
+    if (st.titled) return titledCard(c, st);
     var p = st.plate || {}, bg = p.bg || '#14161a', ink = p.ink || '#ece6da', edge = p.edge || '#8a7a5a', id = 'P' + c.n + st.id;
     var nm = c.name.toUpperCase(), fs = nm.length > 8 ? 8.6 : 9.6;
     return '<svg class="len-svg painted" viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + c.n + ' ' + c.name + '">' +
