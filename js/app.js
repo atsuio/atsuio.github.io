@@ -2786,7 +2786,7 @@
   // painted covers for the six books; the drawn cover stays as the fallback
   var BOOK_COVERS = { tarot: 1, runes: 1, lenormand: 1, astrology: 1, numerology: 1, dreams: 1, crystals: 1 };
   function bookCoverSVG(b) {
-    if (BOOK_COVERS[b.id]) return '<img class="bk-svg bk-img" src="books/covers/' + b.id + '.webp" alt="" draggable="false">';
+    if (BOOK_COVERS[b.id]) return '<img class="bk-svg bk-img" src="books/covers/' + b.id + '.webp?v=2" alt="" draggable="false">';
     var L = BOOK_LOOK[b.id] || BOOK_LOOK.tarot, id = 'bk' + b.id + (++bkSeq);
     var corner = function (x, y, sx, sy) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + sx + ' ' + sy + ')" stroke="url(#bkGold)" fill="none" stroke-width="1.6"><path d="M0 34V0h34"/><path d="M0 26A26 26 0 0 1 26 0"/><path d="M0 16A16 16 0 0 1 16 0" stroke-width="1"/><path d="M5 5l9 9" stroke-width="1"/><circle cx="17" cy="17" r="2.2" fill="url(#bkGold)" stroke="none"/></g>'; };
     return ('<svg class="bk-svg" viewBox="0 0 300 450" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
