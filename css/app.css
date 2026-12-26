@@ -1665,3 +1665,6 @@ body.live-guest nav.tabs { display: none; }
 .bk-text h4 { clear: both; }
 .bk-text .bk-crys { float: right; width: 34%; max-width: 150px; aspect-ratio: 2 / 3; object-fit: cover; margin: 4px 0 10px 14px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
 .bk-text::after { content: ''; display: block; clear: both; }
+
+/* the gold section headings on the reading pages sit centered */
+body.tab-read #app h2 { text-align: center; }

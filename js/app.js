@@ -681,7 +681,7 @@
     slides.push({ kicker: window.LenormandPlain ? LenormandPlain.t.title : 'Putting it together', body: storyEnd('<div class="len-plain">' + lenPlainHTML(sp, LR.draw, sp.gt ? LR.draw.indexOf(lenQ()) : -1) + '</div>') });
     return slides;
   }
-  function storyBtn(act) { return '<button class="btn block story-btn" data-act="' + act + '">Read it card by card</button>'; }
+  function storyBtn(act, what) { return '<button class="btn block story-btn" data-act="' + act + '">Read it ' + (what || 'card') + ' by ' + (what || 'card') + '</button>'; }
 
   /* ---------- guided ask: what it's about, what's going on, how it feels. Alteria picks the spread and words
      the question. Nothing here leaves the phone. ---------- */
@@ -954,7 +954,7 @@
       var downN = 9 - shown.length;
       h += '<p class="center small muted">' + shown.length + ' of 9 landed face up' + (downN ? '. The ' + (downN === 1 ? 'one' : downN) + ' that landed face down (dimmed, showing ' + (downN === 1 ? 'its' : 'their') + ' plain back) ' + (downN === 1 ? 'sits' : 'sit') + ' this one out' : '') + '. Runes near the center speak to the heart of the question; those at the edge, to outside influences.</p>';
     }
-    h += storyBtn('storyRunes');
+    h += storyBtn('storyRunes', 'rune');
     h += '<h2>' + esc(window.RunesPlain ? RunesPlain.t.title : '') + '</h2><div class="panel len-read len-plain">' + runePlainHTML(sp, RR.draw) + '</div>';
     h += '<div class="reading-list panel">' + shown.map(function (x) {
       var t = runeText(x.d.i), where = sp.cast ? (x.d.dist < .22 ? 'Near the center' : x.d.dist < .36 ? 'Middle ground' : 'At the edge') : sp.positions[x.k].label + ' · ' + sp.positions[x.k].hint;
@@ -2946,6 +2946,7 @@
   function render() {
     document.documentElement.classList.toggle('still', !!S.still);
     document.body.classList.toggle('live-guest', LIVE.guest && S.tab === 'room');
+    document.body.classList.toggle('tab-read', S.tab === 'tarot');
     setTimeout(syncWidgets, 0);
     syncSpreads(); applyFont();
     if (!screens[S.tab] || !tabShown([S.tab])) S.tab = 'today';
