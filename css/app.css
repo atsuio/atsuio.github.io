@@ -1660,3 +1660,8 @@ body.live-guest nav.tabs { display: none; }
 @keyframes deckRiffle { 30% { transform: translate(calc(var(--k) * 14px - 10px), -8px) rotate(calc(var(--k) * 9deg - 9deg)); } }
 .crys-back-mini { width: 34px; border-radius: 4px; flex: none; }
 .crys-stage:not(.cast) .crys-field { margin-top: 10px; }
+
+/* Crystals book: the stone's card beside its entry */
+.bk-text h4 { clear: both; }
+.bk-text .bk-crys { float: right; width: 34%; max-width: 150px; aspect-ratio: 2 / 3; object-fit: cover; margin: 4px 0 10px 14px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.bk-text::after { content: ''; display: block; clear: both; }
