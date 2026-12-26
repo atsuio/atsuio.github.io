@@ -3040,7 +3040,7 @@
     var c = b.chapters[i];
     return '<div class="stage-in book-view' + readerClass() + '"' + readerStyle() + '><div class="rd-bar"><button class="iconbtn back" data-act="stageBack" data-id="' + b.id + '" aria-label="Back">' + BACK_SVG + '</button><div class="grow rd-where">' + esc(b.title) + ' · ' + (i + 1) + ' of ' + b.chapters.length + '</div><button class="iconbtn rd-aa" data-act="readOpts" aria-label="Reading settings">Aa</button><div class="rd-progress"><i></i></div></div>' +
       '<h1 class="rd-title">' + esc(c.title) + '</h1>' +
-      '<article class="bk-text">' + (b.id === 'crystals' ? crysBookPics(c.html) : c.html) + '</article>' +
+      '<article class="bk-text' + (b.id === 'crystals' || b.id === 'runes' ? ' bk-entries' : '') + '">' + (b.id === 'crystals' ? crysBookPics(c.html) : c.html) + '</article>' +
       '<div class="rd-nav">' + (i < b.chapters.length - 1 ? '<button class="btn block" data-act="bookCh" data-id="' + b.id + '" data-i="' + (i + 1) + '"><span class="rd-nl">Next chapter</span>' + esc(b.chapters[i + 1].title) + '</button>' : '<button class="btn block" data-act="openBook" data-id="' + b.id + '">Back to contents</button>') +
       (i > 0 ? '<button class="btn ghost sm" data-act="bookCh" data-id="' + b.id + '" data-i="' + (i - 1) + '">Previous: ' + esc(b.chapters[i - 1].title) + '</button>' : '') + '</div></div>';
   }
