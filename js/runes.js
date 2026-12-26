@@ -92,8 +92,9 @@
   function texture(ctx, set, r) {
     var photo = texFor(set);
     if (photo && set.tileMode) {
-      // the photo itself, filling the tile; each rune shows a slightly different part of it
-      var zz = Math.max(W, H) * (1.15 + r() * .25), ox0 = (W - zz) / 2 + (r() - .5) * 20, oy0 = (H - zz) / 2 + (r() - .5) * 20;
+      // the photo itself, cut out in the stone's shape: barely zoomed, never turned, so it looks like your picture;
+      // each rune shows a slightly different part of it
+      var zz = H * (1.02 + r() * .12), ox0 = (W - zz) / 2 + (r() - .5) * 24, oy0 = (H - zz) / 2 + (r() - .5) * 12;
       ctx.drawImage(photo, ox0, oy0, zz, zz); return;
     }
     if (photo) {
@@ -217,12 +218,12 @@
     SC = small ? .8 : 2;
     var tileMode = !set.tex && !!TEX[set.id];   // the rune sets with a photo are flat tiles; crystals stay pebbles
     set = tileMode ? Object.assign({}, set, { tileMode: true }) : set;
-    var m = MAT[set.kind] || MAT.smooth, r = rng(idx + 3 + (set.seed != null ? set.seed : sid.length * 31)), pts = tileMode ? tileOutline() : outline(r);
+    var m = MAT[set.kind] || MAT.smooth, r = rng(idx + 3 + (set.seed != null ? set.seed : sid.length * 31)), pts = outline(r);   // every stone is a pebble; photo sets are their photo cut to that shape
     var BW = W * SC, BH = H * SC, N = BW * BH;
     // the pebble's outline
     var mask = mk(), mx = mask.getContext('2d'); mx.scale(SC, SC); mx.fillStyle = '#fff'; pathFrom(mx, pts); mx.fill();
     var md = mx.getImageData(0, 0, BW, BH).data;
-    var dome = blurred(mask, (tileMode ? 5 : 24) * SC);
+    var dome = blurred(mask, 24 * SC);
     // the rune's strokes, sharp and softened
     var gl = mk(), gx = gl.getContext('2d'), gd = null, gs = null, seat = null;
     if (idx >= 0) {
@@ -253,7 +254,7 @@
     var nd = blurred(nz, .9 * SC);
 
     // height
-    var h = new Float32Array(N), A = (tileMode ? 14 : 62) * SC, groove = 7 * SC, ro = m.ro * (tileMode ? .6 : 2.2) * SC;
+    var h = new Float32Array(N), A = (tileMode ? 40 : 62) * SC, groove = 7 * SC, ro = m.ro * (tileMode ? .6 : 2.2) * SC;
     for (i = 0, k = 0; i < N; i++, k += 4) {
       var d = dome[k] / 255, v = Math.sqrt(Math.max(0, (d - .5) * 2));
       var hh = A * v + (nd[k] / 255 - .5) * ro;
@@ -275,10 +276,11 @@
       var dif = Math.max(0, Nx * Lx + Ny * Ly + Nz * Lz), nh = Math.max(0, Nx * Hx + Ny * Hy + Nz * Hz);
       var g = gd ? gd[k] / 255 : 0, metal = set.cut === 'inlay' && g > .4;
       var sh = metal ? 70 : m.sh, sp = metal ? 1.25 : m.sp;
-      var spec = Math.pow(nh, sh) * sp, lit = .3 + .85 * dif;
+      var spec = Math.pow(nh, sh) * sp, lit = tileMode ? .72 + .42 * dif : .3 + .85 * dif;
+      if (tileMode && !metal) spec *= .45;
       if (set.cut === 'carve') lit *= 1 - (gs ? gs[k] / 255 : 0) * .3;
       // gems: light passes in and glows on the side away from the light
-      var through = m.tr * Math.max(0, Math.min(1, (x / BW - .45) * .7 + (y / BH - .45) * .8 + .25)) * (dome[k] / 255);
+      var through = (tileMode ? 0 : m.tr) * Math.max(0, Math.min(1, (x / BW - .45) * .7 + (y / BH - .45) * .8 + .25)) * (dome[k] / 255);
       var fres = Math.pow(1 - Nz, 3) * m.sp * .35;
       for (var c = 0; c < 3; c++) {
         var base = ad[k + c] / 255, sc = metal ? ink[c] / 255 : 1;
