@@ -3390,7 +3390,7 @@
   /* ---------- render & nav ---------- */
   var TABS = [['today', 'sun', 'Today'], ['tarot', 'spark', 'Read'], ['stars', 'moon', 'Stars'], ['numbers', 'grid', 'Numbers'], ['library', 'book', 'Library']];
   var SUB = { decks: 'library', deck: 'library' };
-  if (window.ARCHIVE) { SUB.merch = 'shop'; SUB.book = 'shop'; SUB.getapp = 'shop'; SUB.readers = 'shop'; SUB.room = 'tarot'; }
+  if (window.ARCHIVE) { SUB.merch = 'shop'; SUB.book = 'shop'; SUB.getapp = 'shop'; SUB.room = 'tarot'; }
   function tabShown(t) { return t[0] === 'tarot' ? readSystems().length > 0 : t[0] === 'stars' || t[0] === 'numbers' ? shown(t[0]) : true; }
 
   /* ---------- a full-screen stage (Inspect uses it) ---------- */
@@ -3510,7 +3510,7 @@
   function closeTopMenu() { var m = document.getElementById('top-menu'); if (m) m.remove(); }
   function openTopMenu(btn) {
     if (document.getElementById('top-menu')) { closeTopMenu(); return; }
-    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal']].concat(shown('shop') ? [['shop', 'bag', 'Shop', window.ARCHIVE ? 'Readings, prints and merch' : 'Prints and merch']] : [], window.ARCHIVE ? [] : [['atmos', 'wave', 'Atmosphere', window.Atmosphere && Atmosphere.playing() ? 'Playing now' : 'Background sound and music']], [['findus', 'link', 'Social Links', 'Socials, the website and email'], ['settings', 'gear', 'Settings', '']]);
+    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal']].concat(shown('shop') ? [['shop', 'bag', 'Shop', window.ARCHIVE ? 'Readings, prints and merch' : 'Prints and merch']] : [], window.ARCHIVE ? [] : [['atmos', 'wave', 'Atmosphere', window.Atmosphere && Atmosphere.playing() ? 'Playing now' : 'Background sound and music']], [['findus', 'link', 'Social Links', 'Socials, the website and email'], ['settings', 'gear', 'Settings', '']], window.ARCHIVE ? [['readers', 'hand', 'Unlock Professional Features', 'Tools for working readers']] : []);
     var m = document.createElement('div'); m.id = 'top-menu'; m.setAttribute('role', 'menu');
     m.innerHTML = '<div class="tm-bg" data-act="topMenuClose"></div><div class="tm-panel">' + items.map(function (x) {
       return '<button role="menuitem" data-act="' + (x[0] === 'atmos' ? 'atmOpen' : 'tab') + '" data-tab="' + x[0] + '"><span class="tm-ic">' + Icon(x[1]) + '</span><span class="tm-t">' + x[2] + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span></button>';
@@ -3710,14 +3710,13 @@
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">Shop</h1></div></div>';
     h += '<button class="door panel door-read" data-act="tab" data-tab="book"><span class="shop-read-ic" aria-hidden="true">' + Icon('me') + '</span><span class="grow"><span class="shop-kick nocaps">Readings</span><b class="door-t">Book a Reading</b><span class="small muted">Live and one to one, by voice, at a card table on your screen. 15, 30 or 60 minutes.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
     h += '<button class="door panel" data-act="tab" data-tab="merch"><span class="shop-read-ic" aria-hidden="true">' + Icon('bag') + '</span><span class="grow"><span class="shop-kick nocaps">Shop</span><b class="door-t">The Archive Shop</b><span class="small muted">Deck art on posters, stickers, magnets, pillows and more.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
-    h += '<button class="door panel door-readers" data-act="tab" data-tab="readers"><span class="shop-read-ic" aria-hidden="true">' + Icon('hand') + '</span><span class="grow"><span class="shop-kick nocaps">For Readers</span><b class="door-t">Full Reading Features</b><span class="small muted">Read live with other people at the table, and the tools coming for working readers.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
     h += '<button class="door panel door-app" data-act="tab" data-tab="getapp"><span class="shop-read-ic" aria-hidden="true">' + Icon('spark') + '</span><span class="grow"><span class="shop-kick nocaps">Your Own Copy</span><b class="door-t">Get the App</b><span class="small muted">Private and offline, with your journal, widgets and reading aloud.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
     return h;
   };
 
   /* ---------- For Readers (website only): reading live with other people, free, and the extras coming for working readers ---------- */
   screens.readers = function () {
-    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="shop" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">Full Reading Features</h1></div></div>';
+    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">Professional Features</h1></div></div>';
     h += '<p class="muted center">Everything you need to read for someone else, right here on the website.</p>';
     var row = function (t, d) { return '<div class="app-perk"><b>' + t + '</b><span class="small muted">' + d + '</span></div>'; };
     h += '<h2>Free for everyone</h2><div class="panel app-perks">' +
