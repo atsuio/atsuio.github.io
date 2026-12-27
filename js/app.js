@@ -3641,7 +3641,7 @@
     h += '<label class="merch-sel"><span class="small muted">Arcana</span><select id="merchArcSel"><option value="major"' + (arc === 'major' ? ' selected' : '') + '>Major</option><option value="minor"' + (arc === 'minor' ? ' selected' : '') + '>Minor</option></select></label>';
     h += '<label class="merch-sel"><span class="small muted">Product</span><select id="merchKindSel">' + MERCH_KINDS.map(function (k) { return '<option value="' + k[0] + '"' + (k[0] === kind ? ' selected' : '') + '>' + esc(k[1]) + '</option>'; }).join('') + '</select></label></div>';
     var tile = function (id) {
-      var c = window.TarotData.byId(id), real = cardItems(cur.id, id).filter(function (it) { return !it.kind || it.kind === kind; })[0];
+      var c = window.TarotData.byId(id), real = cardItems(cur.id, id).filter(function (it) { return !it.kind || it.kind === kind; }).sort(function (x, y) { return (x.price || 0) - (y.price || 0); })[0];   // the everyday version first (Poster before Fine Art)
       if (real) return shopTile(real);
       return '<button class="shop-tile mk-tile" data-act="shopCard" data-deck="' + cur.id + '" data-id="' + id + '"><span class="shop-img mk-img">' + merchMock(kind, shopArt(cur, id)) + '</span><span class="shop-t">' + esc(c.name) + '</span><span class="shop-p small muted">Coming soon</span></button>';
     };
