@@ -260,7 +260,7 @@
     return '<div class="stage-in card-view"><div class="cv-image"><div class="zoom" id="zoom"><div class="zoom-in">' +
       TH.cardHTML(CV.card, { faceUp: true, theme: t || undefined }) + '</div></div>' +
       '</div>' +
-      '<div class="cv-meaning" id="cv-meaning">' + fromDeck + meaningHTML(CV.card, CV.rev, CV.pos, L, S.inspectTab) +
+      '<div class="cv-meaning" id="cv-meaning">' + speakBtn('reading') + fromDeck + meaningHTML(CV.card, CV.rev, CV.pos, L, S.inspectTab) +
       shopCardLink(t || TH.current(), CV.card) +
       '<div class="btns">' + (window.ARCHIVE ? '' : '<button class="btn ghost" data-act="shareCard">Share</button>') + '<button class="btn" data-act="stageClose">Close</button></div></div></div>';
   }
@@ -709,7 +709,9 @@
   function speakOf(el) {
     var c = el.cloneNode(true);
     c.querySelectorAll('button, input, select, textarea, .btns, .chips, svg, img').forEach(function (x) { x.remove(); });
-    c.querySelectorAll('p, h1, h2, h3, h4, li, div, br, td').forEach(function (x) { x.appendChild(document.createTextNode('. ')); });
+    // a folded section is read by its title only, the way it looks on screen
+    c.querySelectorAll('details:not([open])').forEach(function (d) { [].slice.call(d.children).forEach(function (x) { if (x.tagName !== 'SUMMARY') x.remove(); }); });
+    c.querySelectorAll('p, h1, h2, h3, h4, li, div, br, td, summary').forEach(function (x) { x.appendChild(document.createTextNode('. ')); });
     if (/^(P|H[1-4]|LI|DIV)$/.test(c.tagName)) c.appendChild(document.createTextNode('. '));
     return c.textContent.replace(/[›‹→·]/g, ', ');
   }
