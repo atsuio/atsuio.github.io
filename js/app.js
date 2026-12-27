@@ -3597,7 +3597,7 @@
   var SHOPV = { cat: 'all', deck: null, card: null };
   /* ---------- shop by card: every painted deck's Major Arcana, each card on the first products. Until the print
      partner's products are in, the deck art stands in, so the shape of the shop is already right. ---------- */
-  var MERCH_KINDS = [['poster', 'Poster'], ['sticker', 'Sticker'], ['pillow', 'Throw pillow'], ['blanket', 'Throw blanket'], ['backpack', 'Backpack']];
+  var MERCH_KINDS = [['poster', 'Poster'], ['sticker', 'Sticker'], ['magnet', 'Magnet'], ['pillow', 'Pillow'], ['backpack', 'Backpack']];
   function shopDecks() { return decksInOrder().filter(function (t) { return t.images && t.images.art && !t.publicDomain; }); }
   function shopArt(t, id) { return Themes.artUrl(t, id); }
   function majorIds() { var o = []; for (var i = 0; i < 22; i++) o.push('major-' + ('0' + i).slice(-2)); return o; }
@@ -3609,7 +3609,7 @@
   function shopCardLink(t, card) {
     if (!shown('shop') || !t || !(t.images && t.images.art) || t.publicDomain || !/^major-/.test(card.id)) return '';
     return '<button class="panel row shop-card-link" data-act="shopCard" data-deck="' + t.id + '" data-id="' + card.id + '">' + merchMock('poster', shopArt(t, card.id)) +
-      '<span class="grow"><b>Get this card</b><span class="small muted">' + esc(card.name) + ' from ' + esc(t.name) + ' on prints, pillows, blankets and more</span></span><span class="accent">›</span></button>';
+      '<span class="grow"><b>Get this card</b><span class="small muted">' + esc(card.name) + ' from ' + esc(t.name) + ' on posters, stickers, pillows and more</span></span><span class="accent">›</span></button>';
   }
   function shopByCardHTML() {
     var ds = shopDecks(); if (!ds.length) return '';
@@ -3619,7 +3619,7 @@
   }
   function shopDeckHTML(t) {
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="shopBack" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + esc(t.name) + '</h1></div></div>';
-    h += '<p class="muted center">The Major Arcana. Tap a card to see it on prints, pillows, blankets and more.</p><div class="shop-cards">' + majorIds().map(function (id) {
+    h += '<p class="muted center">The Major Arcana. Tap a card to see it on posters, stickers, pillows and more.</p><div class="shop-cards">' + majorIds().map(function (id) {
       var c = window.TarotData.byId(id);
       return '<button class="shop-cardpick" data-act="shopCard" data-deck="' + t.id + '" data-id="' + id + '"><img src="' + esc(shopArt(t, id)) + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span></button>';
     }).join('') + '</div>';
@@ -3651,7 +3651,7 @@
   // until the first merch is in the shop: a placeholder in the same style as the printed decks
   function shopMerchSoon() {
     return '<div class="shop-soon deco panel"><div class="shop-ph" aria-hidden="true"><span>Merch</span></div>' +
-      '<div class="grow"><h3>Merch</h3><p class="small muted">Deck art on prints, stickers, pillows, blankets and more, made when you order it.</p>' +
+      '<div class="grow"><h3>Merch</h3><p class="small muted">Deck art on posters, stickers, magnets, pillows and more, made when you order it.</p>' +
       (window.ARCHIVE ? '<a class="small" href="about.html#letters">Hear when it’s ready ›</a>' : '') + '</div></div>';
   }
   function shopMerch() {
@@ -3686,7 +3686,7 @@
     if (!window.ARCHIVE) return shopMerch();
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">Shop</h1></div></div>';
     h += '<button class="door panel door-read" data-act="tab" data-tab="book"><span class="shop-read-ic" aria-hidden="true">' + Icon('me') + '</span><span class="grow"><span class="shop-kick nocaps">Readings</span><b class="door-t">Book a Reading</b><span class="small muted">Live and one to one, by voice, at a card table on your screen. 15, 30 or 60 minutes.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
-    h += '<button class="door panel" data-act="tab" data-tab="merch"><span class="shop-read-ic" aria-hidden="true">' + Icon('bag') + '</span><span class="grow"><span class="shop-kick nocaps">Shop</span><b class="door-t">The Archive Shop</b><span class="small muted">Deck art on prints, stickers, pillows, blankets and more.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
+    h += '<button class="door panel" data-act="tab" data-tab="merch"><span class="shop-read-ic" aria-hidden="true">' + Icon('bag') + '</span><span class="grow"><span class="shop-kick nocaps">Shop</span><b class="door-t">The Archive Shop</b><span class="small muted">Deck art on posters, stickers, magnets, pillows and more.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
     h += '<button class="door panel door-readers" data-act="tab" data-tab="readers"><span class="shop-read-ic" aria-hidden="true">' + Icon('hand') + '</span><span class="grow"><span class="shop-kick nocaps">For Readers</span><b class="door-t">Full Reading Features</b><span class="small muted">Read live with other people at the table, and the tools coming for working readers.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
     h += '<button class="door panel door-app" data-act="tab" data-tab="getapp"><span class="shop-read-ic" aria-hidden="true">' + Icon('spark') + '</span><span class="grow"><span class="shop-kick nocaps">Your Own Copy</span><b class="door-t">Get the App</b><span class="small muted">Private and offline, with your journal, widgets and reading aloud.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
     return h;

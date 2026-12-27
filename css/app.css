@@ -1778,3 +1778,5 @@ html.wide-text .bk-text { letter-spacing: .04em; word-spacing: .16em; line-heigh
 .mk-backpack::before { content: ''; position: absolute; left: 30%; right: 30%; top: -9%; height: 14%; border: 3px solid #2a2018; border-bottom: 0; border-radius: 40% 40% 0 0; z-index: 1; }
 .mk-backpack { overflow: visible; } .mk-backpack .mk-art { border-radius: inherit; }
 .mk-tile { cursor: default; }
+
+.mk-magnet { width: 46%; aspect-ratio: 100 / 160; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 2px #111, 3px 5px 10px rgba(0,0,0,.5); transform: rotate(4deg); }
