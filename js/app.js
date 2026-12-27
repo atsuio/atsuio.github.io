@@ -3443,14 +3443,14 @@
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">Shop</h1></div></div>';
     h += '<button class="door panel door-read" data-act="tab" data-tab="book"><span class="shop-read-ic" aria-hidden="true">' + Icon('me') + '</span><span class="grow"><span class="shop-kick nocaps">Readings</span><b class="door-t">Book a Reading</b><span class="small muted">Live and one to one, by voice, at a card table on your screen. 15, 30 or 60 minutes.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
     h += '<button class="door panel" data-act="tab" data-tab="merch"><span class="shop-read-ic" aria-hidden="true">' + Icon('bag') + '</span><span class="grow"><span class="shop-kick nocaps">The Archive Shop</span><b class="door-t">Cards You Can Hold</b><span class="small muted">Deck art on prints, stickers, pillows, blankets and more.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
-    h += '<button class="door panel door-app" data-act="tab" data-tab="getapp"><span class="shop-read-ic" aria-hidden="true">' + Icon('spark') + '</span><span class="grow"><span class="shop-kick nocaps">Unlock Everything</span><b class="door-t">Get the Full App</b><span class="small muted">Everything here, plus your journal, widgets and reading aloud, all offline.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
+    h += '<button class="door panel door-app" data-act="tab" data-tab="getapp"><span class="shop-read-ic" aria-hidden="true">' + Icon('spark') + '</span><span class="grow"><span class="shop-kick nocaps">Your Own Copy</span><b class="door-t">Get the App</b><span class="small muted">Private and offline, with your journal, widgets and reading aloud.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
     return h;
   };
 
-  /* ---------- Get the Full App (website only): what the app adds, and what's coming for readers ---------- */
+  /* ---------- Get the App (website only): the private, offline copy and what it adds ---------- */
   screens.getapp = function () {
-    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="shop" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">Get the Full App</h1></div></div>';
-    h += '<p class="muted center">The website is free and always will be. The app is everything here, and more.</p>';
+    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="shop" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">Get the App</h1></div></div>';
+    h += '<p class="muted center">The website is free and always will be, and it’s where you read with other people. The app is your own private copy: offline, with nothing sent anywhere.</p>';
     var row = function (t, d) { return '<div class="app-perk"><b>' + t + '</b><span class="small muted">' + d + '</span></div>'; };
     h += '<h2>What the app adds</h2><div class="panel app-perks">' +
       row('Works offline', 'Every deck, reading and book, with no signal and nothing sent anywhere.') +
@@ -3460,11 +3460,6 @@
       row('Your own app icon', 'Make any painted card the app’s icon.') +
       row('Read it to me, anywhere', 'Readings and books read aloud in your phone’s own voice, even with the screen off.') +
       row('Recording mode', 'A clean screen for filming your readings.') + '</div>';
-    h += '<h2>Coming for readers</h2><div class="panel app-perks">' +
-      row('Group tables', 'More than one person watching your live table at once.') +
-      row('Your name on the table', 'Your logo and deck shown to the people you read for.') +
-      row('Bookings and tables together', 'The live link goes out with the appointment.') +
-      row('Keep the reading', 'Save or send a live reading afterward.') + '</div>';
     h += '<div class="btns"><button class="btn block" disabled>Coming soon to Google Play</button></div>';
     h += '<p class="small muted center">Want to hear when it’s out? Follow along on Social Links.</p><div class="btns"><button class="btn ghost sm" data-act="tab" data-tab="findus">Social Links ›</button></div>';
     return h;
