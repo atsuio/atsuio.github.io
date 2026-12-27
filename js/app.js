@@ -261,6 +261,7 @@
       TH.cardHTML(CV.card, { faceUp: true, theme: t || undefined }) + '</div></div>' +
       '</div>' +
       '<div class="cv-meaning" id="cv-meaning">' + fromDeck + meaningHTML(CV.card, CV.rev, CV.pos, L, S.inspectTab) +
+      shopCardLink(t || TH.current(), CV.card) +
       '<div class="btns">' + (window.ARCHIVE ? '' : '<button class="btn ghost" data-act="shareCard">Share</button>') + '<button class="btn" data-act="stageClose">Close</button></div></div></div>';
   }
 
@@ -3593,7 +3594,48 @@
      Products come from Printify and Printful through tools/shop_sync.py, which writes data/shop.js
      (window.SHOP_DATA) and keeps small copies of the mockups in shop/img so the app can show them offline.
      Buying always happens in the browser, on the store's own page. */
-  var SHOPV = { cat: 'all' };
+  var SHOPV = { cat: 'all', deck: null, card: null };
+  /* ---------- shop by card: every painted deck's Major Arcana, each card on the first products. Until the print
+     partner's products are in, the deck art stands in, so the shape of the shop is already right. ---------- */
+  var MERCH_KINDS = [['poster', 'Poster'], ['sticker', 'Sticker'], ['pillow', 'Throw pillow'], ['blanket', 'Throw blanket'], ['backpack', 'Backpack']];
+  function shopDecks() { return decksInOrder().filter(function (t) { return t.images && t.images.art && !t.publicDomain; }); }
+  function shopArt(t, id) { return Themes.artUrl(t, id); }
+  function majorIds() { var o = []; for (var i = 0; i < 22; i++) o.push('major-' + ('0' + i).slice(-2)); return o; }
+  // real products for a card, once the shop has them (tagged with deck and card); empty until then
+  function cardItems(deck, id) { return shopData().items.filter(function (it) { return it.deck === deck && it.card === id; }); }
+  function merchMock(kind, src) {
+    return '<span class="mk mk-' + kind + '"><span class="mk-art" style="background-image:url(&quot;' + esc(src) + '&quot;)"></span></span>';
+  }
+  function shopCardLink(t, card) {
+    if (!shown('shop') || !t || !(t.images && t.images.art) || t.publicDomain || !/^major-/.test(card.id)) return '';
+    return '<button class="panel row shop-card-link" data-act="shopCard" data-deck="' + t.id + '" data-id="' + card.id + '">' + merchMock('poster', shopArt(t, card.id)) +
+      '<span class="grow"><b>Get this card</b><span class="small muted">' + esc(card.name) + ' from ' + esc(t.name) + ' on prints, pillows, blankets and more</span></span><span class="accent">›</span></button>';
+  }
+  function shopByCardHTML() {
+    var ds = shopDecks(); if (!ds.length) return '';
+    return '<section class="shop-sec"><div class="shop-sec-h"><h2>Shop by card</h2></div><div class="shop-decks">' + ds.map(function (t) {
+      return '<button class="shop-deck" data-act="shopDeck" data-id="' + t.id + '"><span class="sd-fan">' + ['major-00', 'major-01', 'major-02'].map(function (id) { return '<img src="' + esc(shopArt(t, id)) + '" alt="" loading="lazy">'; }).join('') + '</span><span class="sd-n">' + esc(t.name) + '</span></button>';
+    }).join('') + '</div></section>';
+  }
+  function shopDeckHTML(t) {
+    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="shopBack" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + esc(t.name) + '</h1></div></div>';
+    h += '<p class="muted center">The Major Arcana. Tap a card to see it on prints, pillows, blankets and more.</p><div class="shop-cards">' + majorIds().map(function (id) {
+      var c = window.TarotData.byId(id);
+      return '<button class="shop-cardpick" data-act="shopCard" data-deck="' + t.id + '" data-id="' + id + '"><img src="' + esc(shopArt(t, id)) + '" alt="" loading="lazy"><span>' + esc(c.name) + '</span></button>';
+    }).join('') + '</div>';
+    return h;
+  }
+  function shopCardHTML(t, id) {
+    var c = window.TarotData.byId(id), src = shopArt(t, id), items = cardItems(t.id, id);
+    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="shopBack" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + esc(c.name) + '</h1></div></div>';
+    h += '<p class="muted center">' + esc(t.name) + '</p>';
+    if (items.length) return h + '<div class="shop-grid">' + items.map(shopTile).join('') + '</div>';
+    h += '<div class="shop-grid mk-grid">' + MERCH_KINDS.map(function (k) {
+      return '<div class="shop-tile mk-tile"><span class="shop-img mk-img">' + merchMock(k[0], src) + '</span><span class="shop-t">' + esc(k[1]) + '</span><span class="shop-p small muted">Coming soon</span></div>';
+    }).join('') + '</div>';
+    if (window.ARCHIVE) h += '<p class="center small"><a href="about.html#letters">Hear when it’s ready ›</a></p>';
+    return h;
+  }
   function shopData() { var d = window.SHOP_DATA || {}; return { cats: d.cats || [{ id: 'decks', name: 'Decks', blurb: 'Printed tarot and oracle decks' }, { id: 'prints', name: 'Prints', blurb: 'Card art for your walls' }, { id: 'apparel', name: 'Apparel', blurb: 'Wear the cards' }], items: d.items || [] }; }
   function shopPrice(it) { if (it.price == null) return ''; var p = '$' + (it.price % 1 ? it.price.toFixed(2) : it.price); return (it.varies ? 'From ' : '') + p; }
   function shopTile(it) {
@@ -3613,6 +3655,7 @@
       (window.ARCHIVE ? '<a class="small" href="about.html#letters">Hear when it’s ready ›</a>' : '') + '</div></div>';
   }
   function shopMerch() {
+    if (SHOPV.deck) { var sdt = TH.list().filter(function (x) { return x.id === SHOPV.deck; })[0]; if (sdt) return SHOPV.card ? shopCardHTML(sdt, SHOPV.card) : shopDeckHTML(sdt); SHOPV.deck = SHOPV.card = null; }
     var onSite = !!window.ARCHIVE, D = shopData(), cats = D.cats, items = D.items;
     var has = function (id) { return items.some(function (i) { return i.cat === id; }); };
     var shownCats = cats.filter(function (c) { return c.id === 'decks' || has(c.id); });
@@ -3631,6 +3674,7 @@
     };
     if (SHOPV.cat === 'all') {
       h += shownCats.map(function (c) { return section(c, 4); }).join('');
+      h += shopByCardHTML();
     } else h += section(cats.filter(function (c) { return c.id === SHOPV.cat; })[0], 0);
     if (!onSite) h += '<p class="small muted center shop-foot">Buying opens in your browser. Don’t want a shop in your app? Hide it in Settings&nbsp;›&nbsp;Show in the app.</p>';
     else if (items.length) h += '<p class="small muted center shop-foot">Checkout happens on our print partner’s secure store.</p>';
@@ -3956,6 +4000,13 @@
     atmAdd: function () { Atmosphere.addMusic(); },
     atmRemove: function (el) { Atmosphere.removeTrack(el.getAttribute('data-id')); },
     atmStop: function () { Atmosphere.stopAll(); },
+    shopDeck: function (el) { SHOPV.deck = el.getAttribute('data-id'); SHOPV.card = null; render(); window.scrollTo(0, 0); },
+    shopCard: function (el) {
+      SHOPV.deck = el.getAttribute('data-deck'); SHOPV.card = el.getAttribute('data-id');
+      if ($('#stage')) closeStage();
+      go(window.ARCHIVE ? 'merch' : 'shop'); window.scrollTo(0, 0);
+    },
+    shopBack: function () { if (SHOPV.card) SHOPV.card = null; else SHOPV.deck = null; render(); window.scrollTo(0, 0); },
     shopCat: function (el) { SHOPV.cat = el.getAttribute('data-id'); render(); window.scrollTo(0, 0); },
     shopItem: function (el) {
       var id = el.getAttribute('data-id'), it = shopData().items.filter(function (x) { return x.id === id; })[0]; if (!it) return;
@@ -4717,6 +4768,7 @@
     if (sheetOpen) { closeSheet(); return true; }
     if (LIVE.guest && S.tab === 'room') { liveLeave(); return true; }
     if ($('#stage')) { if (!popStage()) closeStage(); return true; }
+    if ((S.tab === 'merch' || (S.tab === 'shop' && !window.ARCHIVE)) && SHOPV.deck) { actions.shopBack(); return true; }
     if (document.body.classList.contains('clean')) { document.body.classList.remove('clean'); render(); return true; }
     if (S.tab === 'tarot' && (R.draw || R.fan)) { R.draw = null; R.fan = null; render(); return true; }
     if (S.tab === 'deck') { go('library'); return true; }
