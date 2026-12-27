@@ -3729,7 +3729,7 @@
     var seen = {}, backs = shopDecks().map(function (t) { var b = TH.backTheme(t); return b.images && b.images.back ? b.base + b.images.back : ''; }).filter(function (u) { if (!u || seen[u]) return false; seen[u] = 1; return true; }).slice(0, 5);
     var fan = backs.length ? '<span class="door-fan" aria-hidden="true">' + backs.map(function (u, i) { return '<img src="' + esc(u) + '" alt="" style="--i:' + (i - (backs.length - 1) / 2) + '">'; }).join('') + '</span>' : '<span class="shop-read-ic" aria-hidden="true">' + Icon('deckstack') + '</span>';
     // the Merch door shows a product mock-up once there is one (SHOP_DATA.merchImg); until then the bag
-    var mImg = (window.SHOP_DATA || {}).merchImg;
+    var mImg = (window.SHOP_DATA || {}).merchImg || 'shop/merch-door.webp?v=2';
     var mPic = mImg ? '<span class="door-pic" aria-hidden="true"><img src="' + esc(mImg) + '" alt=""></span>' : '<span class="door-slot"><span class="shop-read-ic" aria-hidden="true">' + Icon('bag') + '</span></span>';
     h2 += '<button class="door panel door-decks" data-act="shopView" data-id="decks">' + fan + '<span class="grow"><span class="shop-kick nocaps">Cards</span><b class="door-t">Physical Decks</b><span class="small muted">The Alteria decks, as real cards you can shuffle.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
     h2 += '<button class="door panel" data-act="shopView" data-id="merch">' + mPic + '<span class="grow"><span class="shop-kick nocaps">Everything Else</span><b class="door-t">Merch</b><span class="small muted">Any card on posters, stickers, magnets, pillows and backpacks.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
