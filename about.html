@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https:; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a1020">
 <title>About · Alteria Archive</title>
@@ -37,7 +38,7 @@
   <div class="panel" id="letters">
     <h2 style="margin-top:0">Mailing list</h2>
     <p class="muted" style="margin:0">A note when there’s something new: decks, books, readings opening up. No spam, and you can leave any time.</p>
-    <form class="letters" onsubmit="return !!(window.ARCHIVE && window.ARCHIVE.mailingListAction)">
+    <form class="letters">
       <label class="hp" aria-hidden="true">Leave this empty <input type="text" tabindex="-1" autocomplete="off" name="website"></label>
       <input type="email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email">
       <button type="submit">Join</button>

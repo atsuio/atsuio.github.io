@@ -1716,3 +1716,34 @@ html.wide-text .bk-text { letter-spacing: .04em; word-spacing: .16em; line-heigh
 .shop-ph { flex: none; width: 74px; height: 104px; margin: 4px 8px 4px 4px; border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); display: flex; align-items: center; justify-content: center; }
 .shop-ph span { font-family: var(--font-display); color: var(--accent); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; }
 .shop-soon + .shop-soon { margin-top: 12px; }
+
+/* My Journal */
+.jr-new { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 14px; }
+.jr-new .btn:first-child { grid-column: 1 / -1; }
+#jrSearch { margin: 10px 0 8px; }
+.jr-kinds, .jr-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chip.sm { font-size: 12px; padding: 4px 10px; }
+.jr-month { margin: 18px 0 8px; font-size: 14px; letter-spacing: .08em; color: var(--accent); }
+.jr-ic { display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.jr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 12px; }
+.jr-stats b { display: block; font-family: var(--font-display); font-size: 26px; color: var(--accent); }
+.jr-stats span { font-size: 12px; opacity: .75; }
+.jr-cal-h { text-align: center; margin-bottom: 4px; }
+.jr-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 12px; margin-bottom: 12px; }
+.jr-cal b { opacity: .5; font-weight: normal; }
+.jr-cal span, .jr-cal button { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; opacity: .45; }
+.jr-cal span.today { outline: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); opacity: .8; }
+.jr-cal button { opacity: 1; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); border: 0; font: inherit; }
+.jr-cal button.lots { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.jr-cal button.sel { outline: 2px solid var(--accent); }
+.jr-pat { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.jr-pat > b { width: 100%; font-size: 13px; }
+.jr-pat .chip i { font-style: normal; opacity: .6; font-size: 11px; }
+.jr-open-row { cursor: pointer; }
+.linkish { background: none; border: 0; color: var(--accent); text-decoration: underline; font: inherit; padding: 0; cursor: pointer; }
+.ne-title { font-family: var(--font-display); font-size: 20px; margin-bottom: 8px; }
+.ne-prompt { margin: 4px 0 8px; }
+#neText { min-height: 220px; line-height: 1.6; }
+
+.jr-view .rd-bar { background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.clear-site p { margin: 6px 0 0; }

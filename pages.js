@@ -25,6 +25,7 @@
     f.addEventListener('submit', function (e) {
       var trap = f.querySelector('.hp input');
       if (trap && trap.value) { e.preventDefault(); return; } // filled in by a spam bot, not a person
+      if (!(window.ARCHIVE && window.ARCHIVE.mailingListAction)) { e.preventDefault(); if (note) note.textContent = 'Sign-ups open soon.'; return; } // no list yet
       if (note) note.textContent = 'Thanks! Check your inbox to confirm.';
     });
   });

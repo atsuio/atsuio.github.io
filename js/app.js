@@ -1406,6 +1406,162 @@
     return '<div class="item" data-act="openJournal" data-i="' + i + '"><div class="mini sys-mini">' + thumb + '</div><div class="grow"><div>' + esc(j.spreadName) + ' <span class="small muted">· ' + sysLabel(j.sys) + '</span></div>' +
       '<div class="small muted">' + new Date(j.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + (j.about && !privOn() ? ' · ' + esc(j.about) : '') + (j.q && !privOn() ? ' · “' + esc(j.q) + '”' : '') + '</div><div class="small accent">' + esc(names) + '</div>' + (j.note ? '<div class="small muted">✎</div>' : '') + '</div></div>';
   }
+  /* ---------- My Journal: the first book on the shelf. Readings, dreams and free entries together, with
+     patterns, search and filters. Lives in the app only (the website keeps nothing). ---------- */
+  var JV = { q: '', kind: 'all', tag: '', day: '' };
+  var JR_PROMPTS = ['What has been on your mind most this week?', 'What are you grateful for today?', 'What would you tell yourself a year ago?',
+    'What is something you keep putting off, and why?', 'Describe a moment today you want to remember.', 'What drained you lately, and what filled you back up?',
+    'What are you hoping for right now?', 'Who made a difference to you recently?', 'What did you learn about yourself this month?',
+    'What would make tomorrow a good day?', 'What are you holding on to that you could let go of?', 'Where did you feel most like yourself this week?',
+    'What question do you wish someone would ask you?', 'What is something small that went right?', 'What does rest look like for you right now?'];
+  var NOTE_MOODS = [['calm', 'Calm'], ['happy', 'Happy'], ['hopeful', 'Hopeful'], ['tired', 'Tired'], ['anxious', 'Anxious'], ['sad', 'Sad'], ['angry', 'Angry'], ['proud', 'Proud']];
+  function noteMoodName(k) { var m = NOTE_MOODS.concat(DREAM_MOODS).filter(function (x) { return x[0] === k; })[0]; return m ? m[1] : ''; }
+  function dreamTime(d) { if (d.at) return d.at; var p = (d.d || '').split('-'); return p.length === 3 ? new Date(+p[0], p[1] - 1, +p[2], 8).getTime() : 0; }
+  // every entry in one list, newest first, each with the words it can be found by
+  function jrItems() {
+    var out = [];
+    (S.journal || []).forEach(function (j, i) {
+      var kind = j.sys || 'tarot', names = [];
+      if (!j.sys) names = j.cards.map(function (c) { var k = window.TarotData.byId(c.id); return k ? k.name : ''; });
+      else if (j.sys === 'runes') names = j.runes.map(function (r) { var t = runeText(r.i); return t ? t.name : ''; });
+      else if (j.sys === 'crystals') names = j.stones.map(function (x) { return crysName(x.id); });
+      else if (j.sys === 'lenormand') names = j.len.map(function (n) { return lenCard(n).name; });
+      out.push({ kind: kind, t: j.t, tags: j.tags || [], row: function () { return jReadingRow(j, i); }, words: [j.spreadName, j.q, j.about, j.note, j.later].concat(names, j.tags || []).join(' ') });
+    });
+    (S.dreams || []).forEach(function (d) {
+      out.push({ kind: 'dream', t: dreamTime(d), tags: [d.mood ? moodName(d.mood) : '', d.lucid ? 'Lucid' : '', d.rec ? 'Recurring' : ''].filter(Boolean),
+        row: function () { return dreamRow(d).replace('data-act="dreamOpen"', 'data-act="jrDream"'); }, words: [dreamTitle(d), d.x, moodName(d.mood)].join(' ') });
+    });
+    (S.notes || []).forEach(function (n) {
+      out.push({ kind: 'note', t: n.t, tags: (n.tags || []).concat(n.mood ? [noteMoodName(n.mood)] : []), row: function () { return noteRow(n); }, words: [n.title, n.x, n.prompt, noteMoodName(n.mood)].concat(n.tags || []).join(' ') });
+    });
+    return out.sort(function (a, b) { return b.t - a.t; });
+  }
+  function noteTitle(n) { if (n.title && n.title.trim()) return n.title.trim(); var w = (n.x || '').trim().split(/\s+/); return w[0] ? w.slice(0, 7).join(' ') + (w.length > 7 ? '…' : '') : 'Untitled entry'; }
+  function noteRow(n) {
+    return '<div class="item" role="button" data-act="noteOpen" data-id="' + n.id + '"><div class="mini jr-ic">' + Icon('book') + '</div><div class="grow"><div>' + esc(noteTitle(n)) + ' <span class="small muted">· Entry</span></div>' +
+      '<div class="small muted">' + new Date(n.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + (n.mood ? ' · ' + esc(noteMoodName(n.mood)) : '') + '</div>' +
+      ((n.tags || []).length ? '<div class="small accent">' + n.tags.map(esc).join(' · ') + '</div>' : '') + '</div><div class="chev">›</div></div>';
+  }
+  function jrCountLine() {
+    var r = (S.journal || []).length, d = (S.dreams || []).length, n = (S.notes || []).length;
+    var parts = [[r, 'reading'], [d, 'dream'], [n, 'entry', 'entries']].filter(function (x) { return x[0]; }).map(function (x) { return x[0] + ' ' + (x[0] === 1 ? x[1] : x[2] || x[1] + 's'); });
+    return parts.length ? parts.join(' · ') : 'Readings, dreams and your own entries, all in one place';
+  }
+  function dayKeyOf(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  // days in a row (ending today or yesterday) with at least one entry
+  function jrStreak(days) {
+    var n = 0, d = new Date(); d.setHours(12, 0, 0, 0);
+    if (!days[dayKeyOf(d.getTime())]) d.setDate(d.getDate() - 1);
+    while (days[dayKeyOf(d.getTime())]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function jrCalendar(days) {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth(), first = new Date(y, m, 1).getDay(), len = new Date(y, m + 1, 0).getDate();
+    var h = '<div class="jr-cal-h small muted">' + now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + '</div><div class="jr-cal">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(function (x) { return '<b>' + x + '</b>'; }).join('');
+    for (var i = 0; i < first; i++) h += '<span></span>';
+    for (var dd = 1; dd <= len; dd++) {
+      var k = y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + dd).slice(-2), n = days[k] || 0;
+      h += n ? '<button class="on' + (JV.day === k ? ' sel' : '') + (n > 2 ? ' lots' : '') + '" data-act="jrDay" data-id="' + k + '">' + dd + '</button>' : '<span' + (dd === now.getDate() ? ' class="today"' : '') + '>' + dd + '</span>';
+    }
+    return h + '</div>';
+  }
+  // what keeps coming back: cards, runes, stones, dream symbols and moods
+  function jrPatterns(items) {
+    var days = {}; items.forEach(function (it) { var k = dayKeyOf(it.t); days[k] = (days[k] || 0) + 1; });
+    var count = function (arr) { var c = {}; arr.forEach(function (x) { if (x) c[x] = (c[x] || 0) + 1; }); return Object.keys(c).map(function (k) { return [k, c[k]]; }).filter(function (x) { return x[1] > 1; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 5); };
+    var cards = [], runes = [], stones = [], len = [], syms = [], moods = [];
+    (S.pulls || []).forEach(function (p) { var c = window.TarotData.byId(p.id); if (c) cards.push(c.name); });
+    if (!cards.length) (S.journal || []).forEach(function (j) { if (!j.sys) j.cards.forEach(function (c) { var k = window.TarotData.byId(c.id); if (k) cards.push(k.name); }); });
+    (S.journal || []).forEach(function (j) {
+      if (j.sys === 'runes') j.runes.forEach(function (r) { var t = runeText(r.i); if (t) runes.push(t.name); });
+      if (j.sys === 'crystals') j.stones.forEach(function (x) { stones.push(crysName(x.id)); });
+      if (j.sys === 'lenormand' && j.len.length <= 9) j.len.forEach(function (n) { len.push(lenCard(n).name); });
+    });
+    (S.dreams || []).forEach(function (d) { dreamSymbols(d.x).forEach(function (i) { syms.push(window.DreamText[i].name); }); if (d.mood) moods.push(moodName(d.mood)); });
+    (S.notes || []).forEach(function (n) { if (n.mood) moods.push(noteMoodName(n.mood)); });
+    var streak = jrStreak(days), month = Object.keys(days).filter(function (k) { return k.slice(0, 7) === dayKeyOf(Date.now()).slice(0, 7); }).reduce(function (a, k) { return a + days[k]; }, 0);
+    var h = '<div class="jr-stats"><div><b>' + streak + '</b><span>day' + (streak === 1 ? '' : 's') + ' in a row</span></div><div><b>' + month + '</b><span>this month</span></div><div><b>' + items.length + '</b><span>in all</span></div></div>';
+    h += jrCalendar(days);
+    var line = function (label, list) { return list.length ? '<p class="jr-pat"><b>' + label + '</b> ' + list.map(function (x) { return '<button class="chip" data-act="jrFind" data-id="' + esc(x[0]) + '">' + esc(x[0]) + ' <i>×' + x[1] + '</i></button>'; }).join('') + '</p>' : ''; };
+    var pats = line('Cards that keep coming up', count(cards)) + line('Runes', count(runes)) + line('Stones', count(stones)) + line('Lenormand', count(len)) + line('In your dreams', count(syms)) + line('Moods', count(moods));
+    h += pats || '<p class="small muted">Patterns show up here once a card, symbol or mood comes back more than once.</p>';
+    return h;
+  }
+  function jrListHTML() {
+    var items = jrItems(), q = JV.q.trim().toLowerCase();
+    var shown = items.filter(function (it) {
+      if (JV.kind === 'readings' && !/^(tarot|runes|crystals|lenormand)$/.test(it.kind)) return false;
+      if (JV.kind !== 'all' && JV.kind !== 'readings' && it.kind !== JV.kind) return false;
+      if (JV.tag && it.tags.indexOf(JV.tag) < 0) return false;
+      if (JV.day && dayKeyOf(it.t) !== JV.day) return false;
+      if (q && (it.words || '').toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    if (!items.length) return '<p class="small muted center">Nothing here yet. Save a reading, write down a dream, or start an entry, and it lands here.</p>';
+    if (!shown.length) return '<p class="small muted center">Nothing matches that. <button class="linkish" data-act="jrClear">Show everything</button></p>';
+    var h = '', month = '';
+    shown.forEach(function (it) {
+      var m = new Date(it.t).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      if (m !== month) { if (month) h += '</div>'; month = m; h += '<h3 class="jr-month">' + esc(m) + '</h3><div class="panel reading-list">'; }
+      h += it.row();
+    });
+    return h + '</div>' + (JV.q || JV.kind !== 'all' || JV.tag || JV.day ? '<p class="center small muted">' + shown.length + ' of ' + items.length + ' · <button class="linkish" data-act="jrClear">Show everything</button></p>' : '');
+  }
+  function journalHTML() {
+    var h = '<div class="stage-in book-view jr-view"><div class="rd-bar"><button class="iconbtn back" data-act="stageClose" aria-label="Back to the library">' + BACK_SVG + '</button><span class="rd-where small muted">My Journal</span></div>';
+    h += '<h1 class="rd-title center">My Journal</h1>';
+    if (locked()) return h + lockHTML() + '</div>';
+    if (privOn()) return h + '<div class="panel center small muted">Your journal is hidden while private mode is on.</div></div>';
+    h += '<div class="jr-new"><button class="btn" data-act="noteNew">New entry</button><button class="btn ghost" data-act="jrGo" data-id="dreams">Write down a dream</button><button class="btn ghost" data-act="jrGo" data-id="tarot">Do a reading</button></div>';
+    var items = jrItems();
+    if (items.length) {
+      h += foldHTML('jr-patterns', 'Patterns', 'What keeps coming back', '<div class="panel">' + jrPatterns(items) + '</div>', true);
+      var tags = {}; items.forEach(function (it) { it.tags.forEach(function (t) { tags[t] = 1; }); });
+      h += '<input id="jrSearch" type="search" autocomplete="off" placeholder="Search a card, a word, a dream…" value="' + esc(JV.q) + '">';
+      h += '<div class="chips jr-kinds">' + [['all', 'All'], ['readings', 'Readings'], ['tarot', 'Tarot'], ['runes', 'Runes'], ['crystals', 'Crystals'], ['lenormand', 'Lenormand'], ['dream', 'Dreams'], ['note', 'Entries']].filter(function (k) {
+        return k[0] === 'all' || k[0] === 'readings' || items.some(function (it) { return it.kind === k[0]; });
+      }).map(function (k) { return '<button class="chip' + (JV.kind === k[0] ? ' on' : '') + '" data-act="jrKind" data-id="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>';
+      var tl = Object.keys(tags).sort();
+      if (tl.length) h += '<div class="chips jr-tags">' + tl.map(function (t) { return '<button class="chip sm' + (JV.tag === t ? ' on' : '') + '" data-act="jrTag" data-id="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+      if (JV.day) h += '<p class="small center">Showing ' + esc(new Date(JV.day + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })) + ' · <button class="linkish" data-act="jrDay" data-id="' + JV.day + '">all days</button></p>';
+    }
+    h += '<div id="jrList">' + jrListHTML() + '</div>';
+    h += '<h2>Keep it safe</h2><div class="panel jr-safe">' +
+      '<div class="toggle"><div>PIN lock<div class="small muted">' + (S.pin ? 'On: your journal and details ask for your PIN' : 'Keep your journal behind a PIN') + '</div></div><div class="switch' + (S.pin ? ' on' : '') + '" data-act="pinStart"></div></div>' +
+      '<div class="btns"><button class="btn ghost sm" data-act="backupStart">Back up everything</button><button class="btn ghost sm" data-act="exportPdf">Print or save as PDF</button></div>' +
+      '<p class="small muted">Your journal stays on this phone and is never sent anywhere. A backup is a locked file you can keep somewhere safe and restore on a new phone.</p></div>';
+    return h + '</div>';
+  }
+  function jrRefresh(keepScroll) { var st = $('#stage'); if (!st || !st.querySelector('.jr-view')) return; var y = st.scrollTop; stage(journalHTML()); if (keepScroll !== false) st.scrollTop = y; }
+  // a free entry: write without a reading, with a mood, tags and a prompt if you want one
+  var NE = null;
+  function noteEditHTML() {
+    var n = NE, isNew = !n.id;
+    var h = '<div class="stage-in book-view jr-view"><div class="rd-bar"><button class="iconbtn back" data-act="noteBack" aria-label="Back to the journal">' + BACK_SVG + '</button><span class="rd-where small muted">' + (isNew ? 'New entry' : new Date(n.t).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })) + '</span></div>';
+    h += '<input id="neTitle" class="ne-title" placeholder="Title (optional)" value="' + esc(n.title || '') + '">';
+    h += '<div class="ne-prompt"><span class="small accent">' + esc(n.prompt || 'Write anything. Or tap for a prompt.') + '</span> <button class="linkish small" data-act="notePrompt">' + (n.prompt ? 'Another' : 'Give me a prompt') + '</button></div>';
+    h += '<textarea id="neText" rows="10" placeholder="Start writing…">' + esc(n.x || '') + '</textarea>';
+    h += '<div class="small muted">How are you feeling?</div><div class="chips">' + NOTE_MOODS.map(function (m) { return '<button class="chip' + (n.mood === m[0] ? ' on' : '') + '" data-act="noteMood" data-id="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>';
+    h += '<div class="small muted">What’s it about? (tap any)</div><div class="chips tags">' + JOURNAL_TAGS.map(function (t) { var on = (n.tags || []).indexOf(t) >= 0; return '<button class="chip' + (on ? ' on' : '') + '" data-act="noteTag" data-id="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+    h += '<div class="btns">' + (isNew ? '' : '<button class="btn ghost" data-act="noteDelete">Delete</button>') + '<button class="btn" data-act="noteSave">Save</button></div>';
+    return h + '</div>';
+  }
+  function noteKeep() { if (!NE) return; var t = $('#neTitle'), x = $('#neText'); if (t) NE.title = t.value; if (x) NE.x = x.value; }
+
+  // the website keeps your details in this browser only: on a shared or library computer, wipe them before you go
+  function clearSiteHTML() {
+    return '<div class="panel clear-site"><b>On a shared computer?</b><p class="small muted">Your birth details and settings are kept in this browser only, never sent anywhere. Clear them before you leave a library or borrowed computer.</p>' +
+      '<div class="btns"><button class="btn ghost sm" data-act="clearSite">Clear my details from this browser</button></div></div>';
+  }
+  function jReadingRow(j, i) {
+    if (j.sys) return sysJournalRow(j, i);
+      var first = window.TarotData.byId(j.cards[0].id);
+      return '<div class="item" data-act="openJournal" data-i="' + i + '"><div class="mini">' + TH.cardHTML(first, { theme: themeOf(j.cards[0]), faceUp: true, reversed: j.cards[0].rev }) + '</div><div class="grow"><div>' + esc(j.spreadName) + '</div>' +
+        '<div class="small muted">' + new Date(j.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + (j.q && !privOn() ? ' · “' + esc(j.q) + '”' : '') + '</div>' +
+        '<div class="small accent">' + j.cards.map(function (c) { return esc(window.TarotData.byId(c.id).name); }).join(' · ') + '</div>' +
+        (j.real || (j.tags && j.tags.length) || j.note ? '<div class="small muted">' + [j.real ? '✋︎ own deck' : ''].concat(j.tags || []).filter(Boolean).map(esc).join(' · ') + (j.note ? ' · ✎' : '') + (j.later ? ' · looked back' : '') + '</div>' : '') + '</div></div>';
+  }
   function sysLabel(k) { return k === 'runes' ? 'Runes' : k === 'crystals' ? 'Crystals' : 'Lenormand'; }
   function sysJournalHTML(saved) {
     if (window.ARCHIVE) return '';
@@ -2802,18 +2958,13 @@
     }).join('') + '</select><p class="small muted">Filled in automatically from the city and date, including daylight saving. Double-check it for older birth dates.</p></div>';
     }
 
+    if (window.ARCHIVE) h += clearSiteHTML();
     h += heatbarHTML();
     if (!window.ARCHIVE) h += '<h2>Journal</h2>'; // no reading journal on the website
     if (window.ARCHIVE) { }
     else if (!S.journal.length) h += '<p class="small muted">Saved readings show up here.</p>';
-    else h += '<div class="panel reading-list">' + S.journal.map(function (j, i) {
-      if (j.sys) return sysJournalRow(j, i);
-      var first = window.TarotData.byId(j.cards[0].id);
-      return '<div class="item" data-act="openJournal" data-i="' + i + '"><div class="mini">' + TH.cardHTML(first, { theme: themeOf(j.cards[0]), faceUp: true, reversed: j.cards[0].rev }) + '</div><div class="grow"><div>' + esc(j.spreadName) + '</div>' +
-        '<div class="small muted">' + new Date(j.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + (j.q && !privOn() ? ' · “' + esc(j.q) + '”' : '') + '</div>' +
-        '<div class="small accent">' + j.cards.map(function (c) { return esc(window.TarotData.byId(c.id).name); }).join(' · ') + '</div>' +
-        (j.real || (j.tags && j.tags.length) || j.note ? '<div class="small muted">' + [j.real ? '✋︎ own deck' : ''].concat(j.tags || []).filter(Boolean).map(esc).join(' · ') + (j.note ? ' · ✎' : '') + (j.later ? ' · looked back' : '') + '</div>' : '') + '</div></div>';
-    }).join('') + '</div>';
+    else h += '<div class="panel jr-open-row" data-act="openMyJournal" role="button"><div class="grow"><b>My Journal</b><div class="small muted">' + jrCountLine() + '</div></div><span class="accent">Open ›</span></div>';
+
     h += '<p class="fine" data-act="showDisclaimer" role="button">For reflection and entertainment · <span class="accent">more</span></p>';
     return h;
   };
@@ -2937,6 +3088,7 @@
       '<div class="toggle"><div>Living cards<div class="small muted">Fire and glowing eyes flicker, card art moves with your phone (and plays its animation where one exists)</div></div><div class="switch' + (S.still ? '' : ' on') + '" data-act="toggleStill"></div></div>' +
       '<div class="toggle"><div>Sounds<div class="small muted">Shuffles and card turns, made on the phone</div></div><div class="switch' + (S.sound !== false ? ' on' : '') + '" data-act="toggleSound"></div></div>' +
       '<div class="toggle"><div>Vibration<div class="small muted">Majors land heavier, reversed cards drag</div></div><div class="switch' + (S.buzz !== false ? ' on' : '') + '" data-act="toggleBuzz"></div></div>' + '</div>';
+    if (window.ARCHIVE) h += '<h2>This browser</h2>' + clearSiteHTML();
     h += '<h2>Recording mode</h2><div class="panel">' + '<div class="toggle" data-act="recStart" role="button"><div>Recording mode<div class="small muted">Hides buttons and hints so the screen looks clean on video. Press back to leave it.</div></div><div class="small accent">Start ›</div></div>' + '</div>';
 
     h += '<h2>About</h2><p class="tagline">' + TAGLINE + '</p>' + disclaimerHTML() + (window.ARCHIVE_WEB ? ARCHIVE_WEB.linksHTML() : '') + '<p class="fine">Planet positions are calculated on your device.</p>';
@@ -3005,7 +3157,7 @@
       });
     } else {
       h += '<p class="small muted">The Arcane Atlas by Nyx Ashby: one book for each system in Alteria, plus dreams and crystals. Readable offline.</p>';
-      h += '<div class="book-shelf">' + (window.ArcanaBooks || []).map(function (b) {
+      h += '<div class="book-shelf">' + (window.ARCHIVE ? '' : '<div class="bk-item"><button class="book-cover" data-act="openMyJournal" aria-label="My Journal">' + bookCoverSVG({ id: 'journal', title: 'My Journal', sub: 'Yours alone' }) + '</button><div class="bc-cap"><div class="small muted">' + esc(jrCountLine().split(' · ')[0]) + '</div></div></div>') + (window.ArcanaBooks || []).map(function (b) {
         return '<div class="bk-item"><button class="book-cover" data-act="openBook" data-id="' + b.id + '" aria-label="' + esc(b.title + ': ' + b.sub) + '">' + bookCoverSVG(b) + '</button><div class="bc-cap"><div class="small muted">' + esc(b.sub) + '</div></div></div>';
       }).join('') + '</div>';
     }
@@ -3021,6 +3173,7 @@
     astrology: { leather: '#2f2152', dark: '#110a22' },
     numerology: { leather: '#4a3618', dark: '#1d1306' },
     dreams: { leather: '#173c4a', dark: '#061319' },
+    journal: { leather: '#4a2a3a', dark: '#1a0c14' },
     crystals: { leather: '#2b2b33', dark: '#0d0d12' }
   };
   function bookEmblem(id) {
@@ -3061,6 +3214,13 @@
       }
       out += '<circle cx="150" cy="210" r="11" ' + f + '/>';
       for (i = 0; i < 8; i++) { var a4 = i / 8 * Math.PI * 2; out += '<line x1="' + (150 + Math.cos(a4) * 15).toFixed(1) + '" y1="' + (210 + Math.sin(a4) * 15).toFixed(1) + '" x2="' + (150 + Math.cos(a4) * 24).toFixed(1) + '" y2="' + (210 + Math.sin(a4) * 24).toFixed(1) + '" ' + g + ' stroke-width="1.6"/>'; }
+    } else if (id === 'journal') {
+      // an open book with a quill resting across it, under a small crescent
+      out += '<circle cx="150" cy="210" r="66" ' + g + ' stroke-width="1.2"/><circle cx="150" cy="210" r="58" ' + g + ' stroke-width=".8" stroke-dasharray="2 5"/>';
+      out += '<path d="M104 222q23 -12 46 2q23 -14 46 -2v34q-23 -12 -46 2q-23 -14 -46 -2z" ' + g + '/><line x1="150" y1="224" x2="150" y2="258" ' + g + ' stroke-width="1.4"/>';
+      [0, 8, 16].forEach(function (d) { out += '<path d="M112 ' + (232 + d) + 'q14 -6 30 0M158 ' + (232 + d) + 'q14 -6 30 0" ' + g + ' stroke-width=".9" opacity=".7"/>'; });
+      out += '<path d="M118 248L196 168q8 -4 6 6L124 252z" ' + f + ' opacity=".95"/><path d="M118 248l-6 10" ' + g + ' stroke-width="1.6"/>';
+      out += '<path d="M152 160a14 14 0 1 0 10 22a11 11 0 1 1 -10 -22z" ' + f + '/>';
     } else if (id === 'dreams') {
       // a crescent moon over a closed, sleeping eye, with a few stars
       out += '<circle cx="150" cy="210" r="66" ' + g + ' stroke-width="1.2"/><circle cx="150" cy="210" r="58" ' + g + ' stroke-width=".8" stroke-dasharray="2 5"/>';
@@ -3098,12 +3258,12 @@
       '<g filter="url(#' + id + 'E)">' +
       '<rect x="44" y="18" width="238" height="414" rx="3" fill="none" stroke="url(#bkGold)" stroke-width="1.6"/><rect x="51" y="25" width="224" height="400" fill="none" stroke="url(#bkGold)" stroke-width=".8" opacity=".8"/>' +
       corner(56, 30, 1, 1) + corner(270, 30, -1, 1) + corner(56, 420, 1, -1) + corner(270, 420, -1, -1) +
-      '<text x="163" y="76" text-anchor="middle" font-family="Georgia, serif" font-size="11" letter-spacing="4" fill="url(#bkGold)">THE ARCANE ATLAS</text>' +
+      '<text x="163" y="76" text-anchor="middle" font-family="Georgia, serif" font-size="11" letter-spacing="4" fill="url(#bkGold)">' + (b.id === 'journal' ? 'ALTERIA' : 'THE ARCANE ATLAS') + '</text>' +
       '<line x1="118" y1="88" x2="208" y2="88" stroke="url(#bkGold)" stroke-width=".8"/>' +
       '<g transform="translate(13 0)">' + bookEmblem(b.id) + '</g>' +
       '<text x="163" y="336" text-anchor="middle" font-family="var(--font-display, Georgia), Georgia, serif" font-size="' + (b.title.length >= 9 ? 26 : 32) + '" letter-spacing="' + (b.title.length >= 9 ? 1 : 2) + '" fill="url(#bkGold)">' + esc(b.title.toUpperCase()) + '</text>' +
       '<path d="M128 352h70M158 352l5-4 5 4-5 4z" stroke="url(#bkGold)" stroke-width="1" fill="url(#bkGold)"/>' +
-      '<text x="163" y="396" text-anchor="middle" font-family="Georgia, serif" font-size="10" letter-spacing="3" fill="url(#bkGold)" opacity=".9">NYX ASHBY</text>' +
+      '<text x="163" y="396" text-anchor="middle" font-family="Georgia, serif" font-size="10" letter-spacing="3" fill="url(#bkGold)" opacity=".9">' + (b.id === 'journal' ? esc(((S.profile && S.profile.name) || '').split(' ')[0].toUpperCase() || 'YOURS ALONE') : 'NYX ASHBY') + '</text>' +
       '</g>' +
       '</svg>').replace(/bkGold/g, 'bkGold' + bkSeq); // ids stay unique when the same cover is on screen twice
   }
@@ -3818,11 +3978,11 @@
     privacyOff: function () { if (S.pin && !unlocked) return; S.privacy = false; save(); render(); },
     unlock: function () {
       var v = ($('#pin') || {}).value || '';
-      if (pinHash(v) === S.pin) { unlocked = true; render(); }
+      if (pinHash(v) === S.pin) { unlocked = true; render(); jrRefresh(false); }
       else { var m = $('#pinmsg'); if (m) m.textContent = 'That’s not it. Try again.'; haptic && haptic('rev'); }
     },
     pinStart: function () {
-      if (S.pin) { if (!unlocked) return; S.pin = null; save(); render(); return; }
+      if (S.pin) { if (!unlocked) return; S.pin = null; save(); render(); jrRefresh(); return; }
       openSheet('<h1 class="center">Set a PIN</h1><p class="center small muted">4 to 8 digits. If you forget it, you’ll need to clear the app’s data, so pick one you’ll remember.</p>' +
         '<input id="pin1" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN"><input id="pin2" type="password" inputmode="numeric" maxlength="8" placeholder="Type it again" style="margin-top:8px">' +
         '<p id="pinmsg" class="small muted center"></p><div class="btns"><button class="btn ghost" data-act="closeSheet">Cancel</button><button class="btn" data-act="pinSave">Set PIN</button></div>');
@@ -3831,7 +3991,7 @@
       var a = ($('#pin1') || {}).value || '', b = ($('#pin2') || {}).value || '', m = $('#pinmsg');
       if (!/^\d{4,8}$/.test(a)) { m.textContent = 'Use 4 to 8 digits.'; return; }
       if (a !== b) { m.textContent = 'Those don’t match.'; return; }
-      S.pin = pinHash(a); unlocked = true; save(); closeSheet(); render();
+      S.pin = pinHash(a); unlocked = true; save(); closeSheet(); render(); jrRefresh();
     },
     flipDaily: function (el) {
       var dk = dateKey(), dc = todayCard(dk);
@@ -3909,7 +4069,41 @@
       var saved = DE; DE = null; save(); render(); stage(dreamViewHTML(saved)); haptic('pick'); appToast('Dream saved');
     },
     dreamOpen: function (el) { var d = dreamById(el.getAttribute('data-id')); if (d) stage(dreamViewHTML(d)); },
-    dreamClose: function () { closeStage(); render(); },
+    dreamClose: function () { if (!popStage()) closeStage(); render(); },
+    clearSite: function () {
+      openSheet('<h1 class="center">Clear this browser?</h1><p class="center small muted">Your name, birth details and settings will be removed from this browser. Nothing is stored anywhere else, so this can’t be undone.</p>' +
+        '<div class="btns"><button class="btn ghost" data-act="closeSheet">Cancel</button><button class="btn" data-act="clearSiteGo">Clear it</button></div>');
+    },
+    clearSiteGo: function () {
+      try { localStorage.clear(); sessionStorage.clear(); } catch (e) {}
+      var done = function () { location.replace(location.pathname); };
+      try { if (window.caches && caches.keys) caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).then(done, done); else done(); } catch (e) { done(); }
+    },
+    openMyJournal: function () { stage(journalHTML()); var st = $('#stage'); if (st) st.scrollTop = 0; },
+    jrGo: function (el) { closeStage(); var t = el.getAttribute('data-id'); if (t === 'dreams') { S.sys = 'dreams'; go('tarot'); } else { if (S.sys === 'dreams') S.sys = 'tarot'; go('tarot'); } },
+    jrKind: function (el) { JV.kind = el.getAttribute('data-id'); jrRefresh(); },
+    jrTag: function (el) { var t = el.getAttribute('data-id'); JV.tag = JV.tag === t ? '' : t; jrRefresh(); },
+    jrDay: function (el) { var d = el.getAttribute('data-id'); JV.day = JV.day === d ? '' : d; jrRefresh(); },
+    jrFind: function (el) { JV.q = el.getAttribute('data-id'); JV.kind = 'all'; JV.tag = ''; JV.day = ''; jrRefresh(); var l = $('#jrList'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    jrClear: function () { JV = { q: '', kind: 'all', tag: '', day: '' }; jrRefresh(); },
+    jrDream: function (el) { var st = $('#stage'); STK.push({ fn: journalHTML, scroll: st ? st.scrollTop : 0 }); actions.dreamOpen(el); },
+    noteNew: function () { var st = $('#stage'); STK.push({ fn: journalHTML, scroll: st ? st.scrollTop : 0 }); NE = { tags: [] }; stage(noteEditHTML()); $('#stage').scrollTop = 0; },
+    noteOpen: function (el) {
+      var id = el.getAttribute('data-id'), n = (S.notes || []).filter(function (x) { return x.id === id; })[0]; if (!n) return;
+      var st = $('#stage'); STK.push({ fn: journalHTML, scroll: st ? st.scrollTop : 0 }); NE = JSON.parse(JSON.stringify(n)); stage(noteEditHTML()); $('#stage').scrollTop = 0;
+    },
+    notePrompt: function () { noteKeep(); var p; do { p = JR_PROMPTS[T.int(JR_PROMPTS.length)]; } while (p === NE.prompt && JR_PROMPTS.length > 1); NE.prompt = p; stage(noteEditHTML()); },
+    noteMood: function (el) { noteKeep(); var m = el.getAttribute('data-id'); NE.mood = NE.mood === m ? '' : m; haptic('tick'); stage(noteEditHTML()); },
+    noteTag: function (el) { noteKeep(); var t = el.getAttribute('data-id'), k = (NE.tags = NE.tags || []).indexOf(t); if (k >= 0) NE.tags.splice(k, 1); else NE.tags.push(t); haptic('tick'); stage(noteEditHTML()); },
+    noteSave: function () {
+      noteKeep(); if (!(NE.x || '').trim() && !(NE.title || '').trim()) { appToast('Write something first'); return; }
+      S.notes = S.notes || [];
+      if (NE.id) S.notes = S.notes.map(function (x) { return x.id === NE.id ? NE : x; });
+      else { NE.id = 'n' + Date.now().toString(36); NE.t = Date.now(); S.notes.push(NE); }
+      NE = null; save(); haptic('pick'); appToast('Saved to your journal'); if (!popStage()) stage(journalHTML());
+    },
+    noteDelete: function () { if (!NE || !NE.id) return; var id = NE.id; S.notes = (S.notes || []).filter(function (x) { return x.id !== id; }); NE = null; save(); appToast('Entry deleted'); if (!popStage()) stage(journalHTML()); },
+    noteBack: function () { noteKeep(); var dirty = NE && ((NE.x || '').trim() || (NE.title || '').trim()); if (dirty && !NE.id) { actions.noteSave(); return; } NE = null; if (!popStage()) stage(journalHTML()); },
     dreamSym: function (el) { dreamSymSheet(+el.getAttribute('data-i')); },
     dreamPull: function (el) {
       var d = dreamById(el.getAttribute('data-id')); if (!d) return;
@@ -4291,7 +4485,7 @@
       h += '<div class="btns"><button class="btn ghost" data-act="deleteJournal" data-i="' + i + '">Delete</button><button class="btn" data-act="closeSheet">Close</button></div>';
       openSheet(h);
     },
-    deleteJournal: function (el) { S.journal.splice(+el.getAttribute('data-i'), 1); save(); closeSheet(); render(); },
+    deleteJournal: function (el) { S.journal.splice(+el.getAttribute('data-i'), 1); save(); closeSheet(); render(); jrRefresh(); },
     starsTab: function (el) { S.starsTab = el.getAttribute('data-id'); save(); render(); },
     pickSign: function (el) { S.horoSign = +el.getAttribute('data-i'); save(); render(); },
     signInfo: function (el) {
@@ -4406,6 +4600,7 @@
     e.preventDefault(); e.stopPropagation(); haptic('tick'); openSelect(b._sel);
   }, true);
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'bookNote') BV.note = e.target.value; });
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'jrSearch') { JV.q = e.target.value; var l = $('#jrList'); if (l) l.innerHTML = jrListHTML(); } });
   // numerology tools answer as you type, without redrawing the page (so the keyboard stays up)
   document.addEventListener('input', function (e) {
     var t = e.target; if (!t) return;

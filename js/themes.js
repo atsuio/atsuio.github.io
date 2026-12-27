@@ -4,6 +4,15 @@
  * Any art file a theme provides replaces the generated look for that one item; anything
  * missing falls back to the generated version, so a pack can be partial.
  */
+// one listener for every card image that fails to load (no inline handlers, so the website's security rule can forbid them)
+(function () {
+  window.addEventListener('error', function (e) {
+    var t = e.target; if (!t || t.tagName !== 'IMG' || !t.dataset) return;
+    if (t.dataset.onerr === 'remove') t.remove();
+    else if (t.dataset.fallback && window.Themes && Themes.faceFallback) (t.dataset.fallbackUp && t.parentNode ? t.parentNode : t).outerHTML = Themes.faceFallback(t.dataset.fallback);
+  }, true);
+})();
+
 (function (global) {
   'use strict';
   var registry = {}, order = [], current = null;
@@ -493,8 +502,8 @@
     var s = '', base = t.base, d = (hash(card.id) % 17) / 10;
     if (hasFX(t, card.id, 'glow')) {
       var g = base + 'glow/' + card.id + '.webp';
-      s += '<img class="layer art window glow bloom" src="' + g + '" alt="" style="animation-delay:-' + d + 's" onerror="this.remove()">' +
-        '<img class="layer art window glow" src="' + g + '" alt="" style="animation-delay:-' + d + 's" onerror="this.remove()">';
+      s += '<img class="layer art window glow bloom" src="' + g + '" alt="" style="animation-delay:-' + d + 's" data-onerr="remove">' +
+        '<img class="layer art window glow" src="' + g + '" alt="" style="animation-delay:-' + d + 's" data-onerr="remove">';
     }
     if (hasFX(t, card.id, 'loops')) s += '<video class="layer art window loop" muted loop playsinline preload="none" poster="' + art + '" data-src="' + base + 'loops/' + card.id + '.mp4"></video>';
     return s;
@@ -524,10 +533,10 @@
     var t = opts.theme || current, art = Themes.artUrl(t, card.id), win = !!art && t.artFit === 'window';
     // a scanned historical card is the whole card: its own border and title, nothing drawn over it
     var face = art && t.artFit === 'scan'
-      ? '<img class="layer art scan" src="' + art + '" alt="" onerror="this.outerHTML=Themes.faceFallback(\'' + card.id + '\')">'
+      ? '<img class="layer art scan" src="' + art + '" alt="" data-fallback="' + card.id + '">'
       : win
-      ? '<div class="layer win-face">' + windowFace(card, t) + '<img class="layer art window" src="' + art + '" alt="" onerror="this.parentNode.outerHTML=Themes.faceFallback(\'' + card.id + '\')">' + livingLayers(card, t, art) + '</div>' + frameSVG(t.frame, t)
-      : generatedFace(card, t) + (art ? '<img class="layer art" src="' + art + '" alt="" onerror="this.remove()">' : '') + frameSVG(t.frame, t);
+      ? '<div class="layer win-face">' + windowFace(card, t) + '<img class="layer art window" src="' + art + '" alt="" data-fallback="' + card.id + '" data-fallback-up="1">' + livingLayers(card, t, art) + '</div>' + frameSVG(t.frame, t)
+      : generatedFace(card, t) + (art ? '<img class="layer art" src="' + art + '" alt="" data-onerr="remove">' : '') + frameSVG(t.frame, t);
     return '<div class="card' + (opts.faceUp ? ' up' : '') + (opts.reversed ? ' rev' : '') + (t.motion && art ? ' alive' : '') + (opts.cls ? ' ' + opts.cls : '') + '"' + (opts.attrs || '') + '>' +
       '<div class="card-inner"><div class="card-side card-back">' + backSVG(opts.backOf ? registry[opts.backOf] || t : opts.backTheme || t, !!opts.backOf) + '</div>' +
       '<div class="card-side card-face"><div class="face-rot">' + face + '</div>' + (art && hasPlate(t) ? namePlate(card, t) : '') + (t.motion && t.motion.motes && art ? motionFX(card, t) : '') + '</div></div></div>';
@@ -600,7 +609,7 @@
     s += inner ? inner : glyphEl(50, 75, bs * 0.85, o.big, t);
     s += '</svg>';
     return '<div class="card up symbol' + (o.cls ? ' ' + o.cls : '') + '"' + (o.attrs || '') + '><div class="card-inner"><div class="card-side card-face">' +
-      s + (art ? '<img class="layer art" src="' + art + '" alt="" onerror="this.remove()">' : '') + frameSVG(t.frame, t) + '</div></div></div>';
+      s + (art ? '<img class="layer art" src="' + art + '" alt="" data-onerr="remove">' : '') + frameSVG(t.frame, t) + '</div></div></div>';
   };
 
   /* Element cards (data/elements.js): the classical alchemical symbols, gilded, in the deck's own style. */
