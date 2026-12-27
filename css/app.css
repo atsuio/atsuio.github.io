@@ -1706,3 +1706,8 @@ body.tab-read #app h2 { text-align: center; }
 /* wider letter and word spacing, for readers with dyslexia (Settings › Text & reading, or Aa in a book) */
 html.wide-text body { letter-spacing: .035em; word-spacing: .14em; }
 html.wide-text .bk-text { letter-spacing: .04em; word-spacing: .16em; line-height: 1.85; }
+
+/* Get the Full App */
+.app-perks { display: grid; gap: 12px; }
+.app-perk { display: grid; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }
+.app-perk:last-child { border-bottom: 0; padding-bottom: 0; }
