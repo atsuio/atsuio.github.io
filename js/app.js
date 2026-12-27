@@ -3617,7 +3617,7 @@
   var SHOPV = { cat: 'all', deck: null, card: null };
   /* ---------- shop by card: every painted deck's Major Arcana, each card on the first products. Until the print
      partner's products are in, the deck art stands in, so the shape of the shop is already right. ---------- */
-  var MERCH_KINDS = [['poster', 'Poster'], ['sticker', 'Sticker'], ['magnet', 'Magnet'], ['pillow', 'Pillow'], ['backpack', 'Backpack']];
+  var MERCH_KINDS = [['poster', 'Poster'], ['sticker', 'Sticker'], ['magnet', 'Magnet'], ['pillow', 'Pillow']];
   function shopDecks() { return decksInOrder().filter(function (t) { return t.images && t.images.art && !t.publicDomain; }); }
   function shopArt(t, id) { return Themes.artUrl(t, id); }
   function majorIds() { var o = []; for (var i = 0; i < 22; i++) o.push('major-' + ('0' + i).slice(-2)); return o; }
@@ -3740,7 +3740,7 @@
     var mImg = (window.SHOP_DATA || {}).merchImg || 'shop/merch-door.webp?v=2';
     var mPic = mImg ? '<span class="door-pic" aria-hidden="true"><img src="' + esc(mImg) + '" alt=""></span>' : '<span class="door-slot"><span class="shop-read-ic" aria-hidden="true">' + Icon('bag') + '</span></span>';
     h2 += '<button class="door panel door-decks" data-act="shopView" data-id="decks">' + fan + '<span class="grow"><span class="shop-kick nocaps">Cards</span><b class="door-t">Physical Decks</b><span class="small muted">The Alteria decks, as real cards you can shuffle.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
-    h2 += '<button class="door panel" data-act="shopView" data-id="merch">' + mPic + '<span class="grow"><span class="shop-kick nocaps">Everything Else</span><b class="door-t">Merch</b><span class="small muted">Any card on posters, stickers, magnets, pillows and backpacks.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
+    h2 += '<button class="door panel" data-act="shopView" data-id="merch">' + mPic + '<span class="grow"><span class="shop-kick nocaps">Everything Else</span><b class="door-t">Merch</b><span class="small muted">Any card on posters, stickers, magnets and pillows.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
     return h2 + foot;
   }
   /* In the app the Shop is the merch shop. On the website it is a doorway: readings on top, the shop under. */
