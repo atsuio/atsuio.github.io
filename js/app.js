@@ -3398,7 +3398,7 @@
   ];
   screens.findus = function () {
     var onSite = !!window.ARCHIVE, h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Social Links</h1></div></div>';
-    h += '<p class="muted center">New decks, readings and behind-the-scenes, wherever you like to scroll. Tap any of these to open it.</p><div class="panel findus">';
+    h += '<div class="panel findus">';
     var row = function (name, sub, url, ic) { return '<a class="fu-row" href="' + url + '" target="_blank" rel="noopener"><span class="tm-ic">' + Icon(ic || 'link') + '</span><span class="grow"><b>' + esc(name) + '</b><span class="small muted">' + esc(sub) + '</span></span><span class="muted">›</span></a>'; };
     h += FIND_US.map(function (x) { return row(x[0], x[1], x[2]); }).join('');
     if (!onSite) h += row('Website', 'alteriaarchive.com', 'https://alteriaarchive.com/about.html');
