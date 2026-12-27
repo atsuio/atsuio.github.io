@@ -159,6 +159,24 @@
     sheetOpen = false;
   }
 
+  // Swipe the card of the day sideways to turn it over (a tap still works too)
+  (function () {
+    var x0 = null, y0 = 0, done = false, swiped = 0;
+    document.addEventListener('pointerdown', function (e) { var c = e.target.closest && e.target.closest('#daily'); x0 = c && !c.classList.contains('up') ? e.clientX : null; y0 = e.clientY; done = false; });
+    document.addEventListener('pointermove', function (e) {
+      if (x0 == null || done) return;
+      var dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        done = true; x0 = null; swiped = Date.now(); var c = $('#daily'); if (c && !c.classList.contains('up')) actions.flipDaily(c);
+      }
+    });
+    document.addEventListener('pointerup', function () { x0 = null; });
+    document.addEventListener('pointercancel', function () { x0 = null; });
+    // the finger lifting after a swipe isn't a tap: don't open the card straight away
+    document.addEventListener('click', function (e) { if (Date.now() - swiped < 600 && e.target.closest && e.target.closest('#daily')) { e.stopPropagation(); e.preventDefault(); } }, true);
+    document.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('#daily')) e.preventDefault(); });
+  })();
+
   // Swipe a sheet down to close it (from its top, or anywhere once it's scrolled to the top). The page behind never moves.
   (function () {
     var sh = null, y0 = 0, x0 = 0, t0 = 0, dy = 0, drag = false, live = false;

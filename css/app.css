@@ -1813,3 +1813,6 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 .door-pic { width: 92px; }
 
 .phys-sel { margin-bottom: 14px; }
+
+#daily { touch-action: pan-y; }
+#daily img { -webkit-user-drag: none; user-select: none; }
