@@ -3616,8 +3616,8 @@
     var cur = ds.filter(function (t) { return t.id === SHOPV.mDeck; })[0] || ds.filter(function (t) { return t.id === TH.current().id; })[0] || ds[0];
     var kind = SHOPV.mKind || 'poster';
     var h = '<section class="shop-sec merch-sec"><div class="shop-sec-h"><h2>Merch</h2></div>';
-    h += '<div class="chips merch-chips merch-decks">' + ds.map(function (t) { return '<button class="chip' + (t.id === cur.id ? ' on' : '') + '" data-act="merchDeck" data-id="' + t.id + '">' + esc(t.name) + '</button>'; }).join('') + '</div>';
-    h += '<div class="chips merch-chips">' + MERCH_KINDS.map(function (k) { return '<button class="chip' + (k[0] === kind ? ' on' : '') + '" data-act="merchKind" data-id="' + k[0] + '">' + esc(k[1]) + '</button>'; }).join('') + '</div>';
+    h += '<div class="merch-sels"><label class="merch-sel"><span class="small muted">Deck</span><select id="merchDeckSel">' + ds.map(function (t) { return '<option value="' + t.id + '"' + (t.id === cur.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></label>';
+    h += '<label class="merch-sel"><span class="small muted">Product</span><select id="merchKindSel">' + MERCH_KINDS.map(function (k) { return '<option value="' + k[0] + '"' + (k[0] === kind ? ' selected' : '') + '>' + esc(k[1]) + '</option>'; }).join('') + '</select></label></div>';
     h += '<div class="shop-grid mk-grid merch-grid">' + majorIds().map(function (id) {
       var c = window.TarotData.byId(id), real = cardItems(cur.id, id).filter(function (it) { return !it.kind || it.kind === kind; })[0];
       if (real) return shopTile(real);
@@ -4752,6 +4752,8 @@
     if (e.target.id === 'topicSel' && e.target.value === 'edit') { actions.topicOwn(); return; }
     if (e.target.id === 'topicSel' && e.target.value === 'own') { R.topic = 'own'; render(); return; }
     if (e.target.id === 'topicSel') { var tp = topicById(e.target.value); if (tp) { var fake = document.createElement('i'); fake.setAttribute('data-id', tp.id); actions.topicPick(fake); } else { R.topic = null; render(); } return; }
+    if (e.target.id === 'merchDeckSel') { SHOPV.mDeck = e.target.value; render(); return; }
+    if (e.target.id === 'merchKindSel') { SHOPV.mKind = e.target.value; render(); return; }
     if (e.target.id === 'runeSpreadSel') { S.runeSpread = e.target.value; save(); render(); return; }
     if (e.target.id === 'crysSpreadSel') { S.crysSpread = e.target.value; save(); render(); return; }
     if (e.target.id === 'lenSpreadSel') { S.lenSpread = e.target.value; save(); render(); return; }

@@ -1786,3 +1786,6 @@ html.wide-text .bk-text { letter-spacing: .04em; word-spacing: .16em; line-heigh
 .merch-chips::-webkit-scrollbar { display: none; }
 .merch-chips .chip { flex: none; }
 .merch-grid .mk-tile { cursor: pointer; }
+
+.merch-sels { display: flex; gap: 10px; margin-bottom: 12px; }
+.merch-sel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
