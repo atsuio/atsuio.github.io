@@ -946,7 +946,34 @@
       { label: 'Above', hint: 'Guidance', x: 1, y: 0 }, { label: 'Below', hint: 'What lies hidden', x: 1, y: 2 }] },
     { id: 'cast', name: 'Casting Nine', blurb: 'Nine runes cast on the cloth. Read the ones that land face up.', cast: 9, positions: [] }
   ];
-  var RR = { spread: 'norns', draw: null, q: '' };
+  var RR = { spread: 'norns', draw: null, q: '', fan: null, picked: [] };
+  // a rune stone for the table: the stone picture, turned upside down when it fell merkstave
+  function runeFace(set, d) {
+    var k = 'r|' + set + '|' + d.i + '|' + (d.merk ? 1 : 0);
+    return sysFaceCache[k] || (sysFaceCache[k] = loadImg(Runes.stone(set, d.i)).then(function (im) {
+      if (!im) return null; var c = canvasOf(im.width, im.height), x = c.getContext('2d');
+      if (d.merk) { x.translate(im.width, im.height); x.rotate(Math.PI); }
+      x.drawImage(im, 0, 0); return c;
+    }));
+  }
+  function runeCfg() {
+    var sp = runeSpread(), set = runeSet().id, all = []; for (var i = 0; i < 24; i++) all.push(i);
+    var n = sp.cast || sp.positions.length;
+    // a cast is decided before the stones are stirred, so the table can lay out where each one lands
+    var plan = sp.cast ? (RR.draw || RR.castPlan || (RR.castPlan = drawRunes())) : null;
+    return { sys: 'runes', noun: 'stone', look: set, n: n, deckN: 24, cardW: .05, cardH: .06, stones: true, dealAll: !!sp.cast, dealtOpen: !!sp.cast,
+      layout: sp.cast ? plan.map(function (d) { return { x: d.x * 5, y: d.y * 3.4, label: '' }; })
+        : sp.positions.map(function (p) { return { x: p.x, y: p.y, label: p.label }; }),
+      labels: sp.cast ? [] : sp.positions.map(function (p) { return p.label; }),
+      items: function () { return all; },
+      // a cast throws the stones where they fall (and some land face down); a spread lays out the ones you chose
+      make: function (ids) { if (sp.cast) { RR.castPlan = null; return plan; } return ids.map(function (idx) { return { i: idx, merk: !!S.reversals && Runes.canFlip(idx) && T.random() < .5, rot: 0 }; }); },
+      up: function (i) { var d = RR.draw[i]; return d.face !== false && !!RR.revealed[i]; },
+      back: function () { return imgCanvas(Runes.stone(set, -1), 400, 480); },
+      face: function (i) { return runeFace(set, RR.draw[i]); },
+      open: function (i) { actions.runeInfo({ getAttribute: function () { return String(i); } }); },
+      mount: function () { sysMount(RR, runeCfg()); } };
+  }
   function runeSpread() { var id = S.runeSpread || 'norns'; return RUNE_SPREADS.filter(function (x) { return x.id === id; })[0] || RUNE_SPREADS[1]; }
   function runeSet() { return Runes.setById(S.runeSet || 'river'); }
   function runeText(i) { return (window.RuneText || [])[i] || { name: Runes.NAMES[i], gloss: '', up: '', merk: null }; }
@@ -999,17 +1026,23 @@
     var h = '<div class="topbar"><h1>Runes</h1><div class="row" style="gap:6px">' + '</div></div>';
     h += sysSeg();
     if (!RR.draw) {
+      if (RR.fan && use3d()) return h + (RR.q ? '<p class="center"><i>“' + esc(RR.q) + '”</i></p>' : '') + sysFanHTML(RR, runeCfg(), 'rune3d');
       h += '<div class="panel rune-pick"><label class="small muted" for="runeSpreadSel">Spread</label><select id="runeSpreadSel" class="spread-sel">' + RUNE_SPREADS.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sp.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select><p class="small muted" style="margin:8px 0 0">' + esc(sp.blurb) + '</p></div>';
       h += '<label for="rq">Your question (optional)</label><input id="rq" placeholder="What do I need to know about…" value="' + esc(RR.q) + '">';
-      h += '<div class="table-stage rune-bag-stage"><button class="rune-bag" data-act="runeDraw" aria-label="Draw from the bag">' +
+      h += no3dNote();
+      if (use3d()) h += t3dHost(sp.cast ? 'Tap the stones to stir them, then they’re cast' : 'Tap the stones to stir them', false, runeCfg().mount); else h += '<div class="table-stage rune-bag-stage"><button class="rune-bag" data-act="runeDraw" aria-label="Draw from the bag">' +
         [3, 11, 16, 23, 0].map(function (i, k) { return '<img src="' + Runes.stone(set.id, i) + '" style="--k:' + k + '" alt="">'; }).join('') +
         '</button><div class="mat-hint">' + (sp.cast ? 'Tap the stones to cast' : 'Tap the stones to draw') + '</div></div>';
-      h += '<button class="btn block" data-act="runeDraw">' + (sp.cast ? 'Cast the runes' : 'Draw from the bag') + '</button>';
+      h += '<button class="btn block" data-act="runeDraw">' + (use3d() ? (sp.cast ? 'Stir and cast' : 'Stir the stones') : sp.cast ? 'Cast the runes' : 'Draw from the bag') + '</button>';
       h += '<div class="panel row rune-set-row" data-act="runeSets" role="button"><img src="' + Runes.stone(set.id, 0, true) + '" alt=""><div class="grow"><div>' + esc(set.name) + '</div><div class="small muted">' + esc(set.note) + '</div></div><span class="muted">Change ›</span></div>';
       h += '<p class="link-row"><button class="btn ghost sm" data-act="openBook" data-id="runes">Read about the runes ›</button></p>';
       return h;
     }
     if (RR.q) h += '<p class="center"><i>“' + esc(RR.q) + '”</i></p>';
+    if (use3d() && RR.revealed) {
+      h += t3dHost('Tap a stone to turn it · tap again to lean in · pinch to zoom', true, runeCfg().mount);
+      var turn = RR.draw.some(function (d, k) { return d.face !== false && !RR.revealed[k]; }) ? sysTurnHTML(RR, 'rune3d', 'stone') : ''; if (turn) return h + turn;
+    } else {
     h += '<div class="table-stage rune-stage' + (sp.cast ? ' cast' : '') + '"><div class="rune-field" style="' + runeFieldSize(sp) + '">';
     RR.draw.forEach(function (d, k) {
       var x = sp.cast ? d.x : sp.positions[k].x, y = sp.cast ? d.y : sp.positions[k].y;
@@ -1017,6 +1050,7 @@
         (sp.cast ? (d.face === false ? '<span class="lbl down-lbl">face down</span>' : '') : '<span class="lbl">' + esc(sp.positions[k].label) + '</span>') + '</button>';
     });
     h += '</div></div>';
+    }
     var shown = RR.draw.map(function (d, k) { return { d: d, k: k }; }).filter(function (x) { return x.d.face !== false; });
     if (sp.cast) {
       shown.sort(function (a, b) { return a.d.dist - b.d.dist; });
@@ -1956,7 +1990,7 @@
     var phase = sysPhase(X), n = cfg.n;
     var o = {
       key: X.tableKey + '|' + cfg.sys + '|' + cfg.look + '|' + n, phase: phase, room: Room.settings(S), quality: 'high',
-      back: cfg.back(), n: n, deckN: cfg.deckN, cardW: cfg.cardW, cardH: cfg.cardH, layout: cfg.layout,
+      back: cfg.back(), n: n, deckN: cfg.deckN, cardW: cfg.cardW, cardH: cfg.cardH, layout: cfg.layout, stones: !!cfg.stones,
       picked: phase === 'fan' ? X.picked.slice() : (X.lastPicked || []),
       onDeckTap: function () { sysShuffle(X, cfg); },
       onCandleTap: function () { actions.roomSheet(); },
@@ -1969,7 +2003,7 @@
     };
     if (phase === 'reading') {
       o.deal = !!X.justDealt;
-      o.cards = X.draw.map(function (d, i) { return { spin: false, up: !!X.revealed[i], face: cfg.face(i) }; });
+      o.cards = X.draw.map(function (d, i) { return { spin: false, up: cfg.up ? cfg.up(i) : !!X.revealed[i], face: cfg.face(i) }; });
       X.justDealt = false;
     }
     var ok = false;
@@ -1996,12 +2030,12 @@
     X.picked.push(i); haptic('pick');
     var slot = document.querySelectorAll('.fan-tray .slot-mini')[X.picked.length - 1]; if (slot) slot.classList.add('filled');
     var head = document.querySelector('.fan-head .small');
-    if (head) head.textContent = X.picked.length < cfg.n ? 'Choose card ' + (X.picked.length + 1) + ' of ' + cfg.n + (cfg.labels[X.picked.length] ? ' · ' + cfg.labels[X.picked.length] : '') : 'Laying them out…';
+    if (head) head.textContent = X.picked.length < cfg.n ? 'Choose ' + (cfg.noun || 'card') + ' ' + (X.picked.length + 1) + ' of ' + cfg.n + (cfg.labels[X.picked.length] ? ' · ' + cfg.labels[X.picked.length] : '') : 'Laying them out…';
     if (X.picked.length >= cfg.n) setTimeout(function () { sysFinish(X, cfg); }, 500);
   }
   function sysFinish(X, cfg) {
     X.draw = cfg.make(X.picked.map(function (i) { return X.fan[i]; }));
-    X.lastPicked = X.picked.slice(); X.fan = null; X.picked = []; X.revealed = X.draw.map(function () { return false; });
+    X.lastPicked = X.picked.slice(); X.fan = null; X.picked = []; X.revealed = X.draw.map(function () { return !!cfg.dealtOpen; });
     X.saved = false; X.justDealt = true; haptic('deal'); render();
   }
   function sysPickForMe(X, cfg) {
@@ -2010,21 +2044,22 @@
     while (X.picked.length < cfg.n) X.picked.push(left.splice(T.int(left.length), 1)[0]);
     sysFinish(X, cfg);
   }
-  function sysReset(X) { X.draw = null; X.fan = null; X.picked = []; X.revealed = null; X.lastPicked = null; X.tableKey = null; X.shuffling = false; }
+  function sysReset(X) { X.castPlan = null; X.draw = null; X.fan = null; X.picked = []; X.revealed = null; X.lastPicked = null; X.tableKey = null; X.shuffling = false; }
   // the choosing screen: whose turn, the table, the slots filling up
   function sysFanHTML(X, cfg, act) {
     var got = X.picked.length, n = cfg.n;
-    var h = '<div class="fan-head center"><div class="small muted">' + (got < n ? 'Choose card ' + (got + 1) + ' of ' + n + (cfg.labels[got] ? ' · ' + esc(cfg.labels[got]) : '') : 'Laying them out…') + '</div></div>';
-    h += t3dHost('Slide along the cards · lift your finger on the one that calls to you', true, cfg.mount);
+    var h = '<div class="fan-head center"><div class="small muted">' + (got < n ? 'Choose ' + (cfg.noun || 'card') + ' ' + (got + 1) + ' of ' + n + (cfg.labels[got] ? ' · ' + esc(cfg.labels[got]) : '') : 'Laying them out…') + '</div></div>';
+    h += t3dHost('Slide along the ' + (cfg.noun || 'card') + 's · lift your finger on the one that calls to you', true, cfg.mount);
     if (n <= 9) h += '<div class="fan-tray">' + cfg.labels.slice(0, n).map(function (l, i) { return '<div class="slot-mini' + (i < got ? ' filled' : '') + '"><b>' + (i + 1) + '</b><span>' + esc(l || 'Card ' + (i + 1)) + '</span></div>'; }).join('') + '</div>';
     h += '<div class="btns"><button class="btn ghost sm" data-act="' + act + '" data-do="back">Back</button><button class="btn ghost sm" data-act="' + act + '" data-do="pick">Choose for me</button></div>';
     return h;
   }
   // after the deal: until every card is turned, only the table and the ways to turn them
-  function sysTurnHTML(X, act) {
+  function sysTurnHTML(X, act, noun) {
+    noun = noun || 'card';
     var left = X.revealed.filter(function (x) { return !x; }).length;
     if (!left) return '';
-    return '<p class="center muted small">' + (X.draw.length === 1 ? 'Tap the card to turn it over' : 'Tap a card to turn it' + (left > 1 ? ', or:' : '')) + '</p>' +
+    return '<p class="center muted small">' + (X.draw.length === 1 ? 'Tap the ' + noun + ' to turn it over' : 'Tap a ' + noun + ' to turn it' + (left > 1 ? ', or:' : '')) + '</p>' +
       (left > 1 ? '<div class="btns"><button class="btn ghost" data-act="' + act + '" data-do="all">Reveal all</button></div>' : '') +
       '<div class="btns"><button class="btn ghost" data-act="' + act + '" data-do="over">Start over</button></div>';
   }
@@ -3157,7 +3192,7 @@
       });
     } else {
       h += '<p class="small muted">The Arcane Atlas by Nyx Ashby: one book for each system in Alteria, plus dreams and crystals. Readable offline.</p>';
-      h += '<div class="book-shelf">' + (window.ARCHIVE ? '' : '<div class="bk-item"><button class="book-cover" data-act="openMyJournal" aria-label="My Journal">' + bookCoverSVG({ id: 'journal', title: 'My Journal', sub: 'Yours alone' }) + '</button><div class="bc-cap"><div class="small muted">' + esc(jrCountLine().split(' · ')[0]) + '</div></div></div>') + (window.ArcanaBooks || []).map(function (b) {
+      h += '<div class="book-shelf">' + (window.ARCHIVE ? '' : '<div class="bk-item"><button class="book-cover" data-act="openMyJournal" aria-label="My Journal">' + bookCoverSVG({ id: 'journal', title: 'Journal', sub: 'Yours alone' }) + '</button><div class="bc-cap"><div class="small muted">' + esc(jrCountLine().split(' · ')[0]) + '</div></div></div>') + (window.ArcanaBooks || []).map(function (b) {
         return '<div class="bk-item"><button class="book-cover" data-act="openBook" data-id="' + b.id + '" aria-label="' + esc(b.title + ': ' + b.sub) + '">' + bookCoverSVG(b) + '</button><div class="bc-cap"><div class="small muted">' + esc(b.sub) + '</div></div></div>';
       }).join('') + '</div>';
     }
@@ -3263,7 +3298,7 @@
       '<g transform="translate(13 0)">' + bookEmblem(b.id) + '</g>' +
       '<text x="163" y="336" text-anchor="middle" font-family="var(--font-display, Georgia), Georgia, serif" font-size="' + (b.title.length >= 9 ? 26 : 32) + '" letter-spacing="' + (b.title.length >= 9 ? 1 : 2) + '" fill="url(#bkGold)">' + esc(b.title.toUpperCase()) + '</text>' +
       '<path d="M128 352h70M158 352l5-4 5 4-5 4z" stroke="url(#bkGold)" stroke-width="1" fill="url(#bkGold)"/>' +
-      '<text x="163" y="396" text-anchor="middle" font-family="Georgia, serif" font-size="10" letter-spacing="3" fill="url(#bkGold)" opacity=".9">' + (b.id === 'journal' ? esc(((S.profile && S.profile.name) || '').split(' ')[0].toUpperCase() || 'YOURS ALONE') : 'NYX ASHBY') + '</text>' +
+      '<text x="163" y="396" text-anchor="middle" font-family="Georgia, serif" font-size="10" letter-spacing="3" fill="url(#bkGold)" opacity=".9">' + (b.id === 'journal' ? '' : 'NYX ASHBY') + '</text>' +
       '</g>' +
       '</svg>').replace(/bkGold/g, 'bkGold' + bkSeq); // ids stay unique when the same cover is on screen twice
   }
@@ -3755,7 +3790,9 @@
   var LIVE_RELAY = 'https://ntfy.sh/';
   var LIVE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8 8a5.6 5.6 0 0 0 0 8M16 8a5.6 5.6 0 0 1 0 8M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/></svg>';
   function liveBtn() { return window.ARCHIVE && !LIVE.guest ? '<button class="iconbtn' + (LIVE.host ? ' live-on' : '') + '" data-act="liveSheet" aria-label="Live table">' + LIVE_ICON + '</button>' : ''; }
-  function liveBar() { return LIVE.host ? '<div class="live-bar"><i class="live-dot"></i><span class="grow">' + (LIVE.err >= 3 ? 'Trouble reaching your viewer…' : 'Live table on') + '</span><button class="btn ghost sm" data-act="liveSheet">Link</button><button class="btn ghost sm" data-act="liveEnd">End</button></div>' : ''; }
+  function liveCountText() { var n = Object.keys(LIVE.watchers || {}).length; return n ? 'Live · ' + n + ' watching' : 'Live table on · waiting for someone to join'; }
+  function liveBarSync() { document.querySelectorAll('.live-bar .grow').forEach(function (el) { if (!(LIVE.err >= 3)) el.textContent = liveCountText(); }); }
+  function liveBar() { return LIVE.host ? '<div class="live-bar"><i class="live-dot"></i><span class="grow">' + (LIVE.err >= 3 ? 'Trouble reaching your viewers…' : liveCountText()) + '</span><button class="btn ghost sm" data-act="liveSheet">Link</button><button class="btn ghost sm" data-act="liveEnd">End</button></div>' : ''; }
   function b64u(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
   function liveKey(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
@@ -3806,7 +3843,11 @@
     LIVE.keyStr = b64u(raw); LIVE.topic = 'alteria-' + b64u(id);
     return liveKey(raw).then(function (k) {
       LIVE.key = k; LIVE.host = true; LIVE.last = '';
-      liveListen(function (m) { if (m.t === 'hi') { appToast('Someone joined your table'); liveTick(true); } });
+      LIVE.watchers = {};
+      liveListen(function (m) {
+        if (m.t === 'hi') { var fresh = !m.g || !LIVE.watchers[m.g]; if (m.g) LIVE.watchers[m.g] = 1; if (fresh) appToast('Someone joined your table'); liveTick(true); liveBarSync(); }
+        else if (m.t === 'left' && m.g && LIVE.watchers[m.g]) { delete LIVE.watchers[m.g]; appToast('Someone left your table'); liveBarSync(); }
+      });
       LIVE.poll = setInterval(function () { liveTick(false); }, 300);
       if (!R.tableKey) R.tableKey = String(Date.now());
     });
@@ -3829,7 +3870,7 @@
     return liveKey(unb64u(keyStr)).then(function (k) {
       LIVE.key = k;
       liveListen(function (m) {
-        if (m.t === 'open') { if (LIVE.status === 'connecting' || LIVE.status === 'slow' || LIVE.status === 'reconnecting') LIVE.status = LIVE.snap ? 'live' : 'waiting'; livePost({ t: 'hi' }); render(); }
+        if (m.t === 'open') { if (LIVE.status === 'connecting' || LIVE.status === 'slow' || LIVE.status === 'reconnecting') LIVE.status = LIVE.snap ? 'live' : 'waiting'; LIVE.me = LIVE.me || Math.random().toString(36).slice(2, 10); livePost({ t: 'hi', g: LIVE.me }); render(); }
         else if (m.t === 'lost') { if (LIVE.status !== 'ended') { LIVE.status = 'reconnecting'; render(); } }
         else if (m.t === 'bye') { LIVE.status = 'ended'; render(); }
         else if (m.t === 's') liveApply(m);
@@ -3854,6 +3895,7 @@
     if (newTable && m.ph === 'reading') setTimeout(render, 60);
   }
   function liveLeave() {
+    if (LIVE.me) try { livePost({ t: 'left', g: LIVE.me }); } catch (e) {}
     liveStop(); var sv = LIVE.saved; LIVE.guest = false; LIVE.snap = null; LIVE.status = '';
     if (sv) { R = sv.R; TH.apply(sv.theme); faceCache = {}; backCache = {}; }
     R.roomSp = null; history.replaceState(null, '', location.pathname); go('today');
@@ -4261,11 +4303,13 @@
     runeSpread: function (el) { S.runeSpread = el.getAttribute('data-id'); save(); render(); },
     runeDraw: function () {
       if (RR.busy) return; var q = $('#rq'); RR.q = q ? q.value.trim() : '';
+      if (use3d()) { sysShuffle(RR, runeCfg()); return; }
       var bagEl = null, go = function () { RR.busy = false; RR.draw = drawRunes(); RR.saved = false; render(); window.scrollTo(0, 0); };
       haptic('flip'); if (S.sound !== false && window.ArcanaSound) ArcanaSound.play('tick');
       if (bagEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) { RR.busy = true; bagEl.classList.add('shake'); setTimeout(go, 650); } else go();
     },
-    runeAgain: function () { RR.draw = null; render(); window.scrollTo(0, 0); },
+    runeAgain: function () { sysReset(RR); render(); window.scrollTo(0, 0); },
+    rune3d: function (el) { sysAct(RR, runeCfg(), el); },
     runeInfo: function (el) { var d = RR.draw && RR.draw[+el.getAttribute('data-k')]; if (!d) return; if (d.face === false) { appToast('This one landed face down. It sits out this reading.'); return; } openSheet(runeInfoHTML(d)); },
     runeSets: function () { openSheet(runeSetsHTML()); },
     crysDraw: function () {

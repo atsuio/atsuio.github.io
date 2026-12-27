@@ -421,7 +421,7 @@
   /* ---------- building the table for a reading ----------
    * One scene lasts from the closed deck, through the shuffle and the fan you pick from, to the laid-out reading.
    * phase: 'deck' (deck closed on the cloth), 'fan' (spread out to choose from), 'reading' (cards in their positions). */
-  var DECK_N = 78, DH = .016;
+  var DECK_N = 78, DH = .016, STONES = false;
   function build(o) {
     var s = { o: o, cards: [], ready: false, t0: performance.now(), phase: 'deck', pack: [], pile: [], deckCount: DECK_N, shuffle: null, hover: -1 };
     var lay = o.layout, maxX = 0, maxY = 0; lay.forEach(function (c) { maxX = Math.max(maxX, c.x); maxY = Math.max(maxY, c.y); });
@@ -640,6 +640,15 @@
     // the deck: its back on top, pale card edges on the sides (or the pieces of a shuffle in progress)
     function deckBox(x, z, h, yaw, base) {
       if (h <= .0002) return; base = base || 0;
+      if (STONES) {
+        // a small mound of blank stones: the middle ones sit on top of the outer ones
+        var n = Math.max(1, Math.round(h / DH * DECK_N)), rmax = .011 * Math.sqrt(n);
+        for (var k = n - 1; k >= 0; k--) {
+          var a = k * 2.399 + yaw, r = .011 * Math.sqrt(k);
+          back(x + Math.cos(a) * r, base + .0012 + (rmax - r) * .22 + (k % 3) * .0004, z + Math.sin(a) * r * .9, a * 1.7);
+        }
+        return;
+      }
       draw(prog, s.meshes.deck, M4.mul(M4.tr(x, base + h, z), M4.mul(M4.ry(yaw), M4.sc(1, h / DH, 1))), { tex: edgeTexture(true), uvs: [1, 1 / DH], shin: 10, spec: .08, noSh: true }, shadowPass);
       draw(prog, s.meshes.card, M4.mul(M4.tr(x, base + h + .0003, z), M4.ry(yaw)), { tex: s.back, cut: .5, shin: 14, spec: .1, noSh: true, trueColor: .85 }, shadowPass);
     }
@@ -913,6 +922,7 @@
       // the deck's size and its cards' shape (tarot unless told otherwise: crystals and Lenormand bring their own)
       var cw = o.cardW || .07, ch = o.cardH || .12, dn = o.deckN || 78;
       if (cw !== CW || ch !== CH || dn !== DECK_N) { CW = cw; CH = ch; DECK_N = dn; GAPX = CW + .018; GAPZ = CH + .032; mounted = null; }
+      STONES = !!o.stones;   // rune stones: the deck is a heap of blank stones, and a shuffle is a stir
       var want = quality === 'low' ? 512 : 1024;
       if (!shadowFB || SHADOW !== want) { SHADOW = want; makeShadowTarget(); }
       if (canvas.parentNode !== host) host.appendChild(canvas);
@@ -934,6 +944,7 @@
     // play a shuffle on the deck; `done` runs when it's finished. The cards were already shuffled by the app.
     shuffle: function (style, done) {
       var s = scene; if (!s || s.phase !== 'deck') { if (done) done(); return; }
+      if (STONES) style = 'wash';   // stones are stirred on the cloth, never riffled
       s.shuffle = { style: style || 'riffle', t0: performance.now(), done: function () { if (done) done(); } };
       if (style !== 'wash') goTo({ yaw: cam.yaw * .5, pitch: 1.3, dist: .3, tx: s.deck.x - .02, tz: s.deck.z + .03 }, 600);
       else goTo(home(), 500);
