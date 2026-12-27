@@ -1669,8 +1669,9 @@ body.live-guest nav.tabs { display: none; }
 /* the gold section headings on the reading pages sit centered */
 body.tab-read #app h2 { text-align: center; }
 
-/* Crystals and Runes books: a faint line between entries, in the deck's own heading color */
-.bk-entries h4 ~ h4 { border-top: 1px solid color-mix(in srgb, var(--rd-head, var(--accent)) 55%, transparent); padding-top: 1.2em; }
+/* every book: a faint line between list entries, in the deck's own heading color */
+.bk-text h4.sep { border-top: 1px solid color-mix(in srgb, var(--rd-head, var(--accent)) 55%, transparent); padding-top: 1.2em; }
+.bk-text p.li-sep { border-top: 1px solid color-mix(in srgb, var(--rd-head, var(--accent)) 40%, transparent); padding-top: .9em; }
 
 /* the note on readings about another person */
 .other-note { border-left: 3px solid color-mix(in srgb, var(--accent) 70%, transparent); }

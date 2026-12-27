@@ -3092,11 +3092,27 @@
       return c && Crystals.hasPhoto(c.id) ? m + '<img class="bk-crys" src="' + Crystals.img(c.id) + '" alt="' + esc(c.name) + '" loading="lazy" decoding="async">' : m;
     });
   }
+  // faint lines between the entries of a list, so long runs don't clump together: between headed entries (h4),
+  // and between paragraphs that each start with their own bold name (Aries…, Everyday dreams…). Bold labels that
+  // repeat through a chapter (Keywords., Upright., Care.) are parts of one entry, so they get no line.
+  function bookLines(html) {
+    var freq = {};
+    html.replace(/<p><b>([^<]*)<\/b>/g, function (m, t) { t = t.trim(); freq[t] = (freq[t] || 0) + 1; return m; });
+    var parts = html.split(/(?=<(?:p|h[1-6]|table|ul|ol|div|img|figure)[\s>])/), prevItem = false, sawH4 = false;
+    return parts.map(function (t) {
+      if (/^<h[1-3][\s>]/.test(t)) { sawH4 = false; prevItem = false; return t; }
+      if (/^<h4[\s>]/.test(t)) { prevItem = false; var x = sawH4 ? t.replace(/^<h4/, '<h4 class="sep"') : t; sawH4 = true; return x; }
+      var m = /^<p><b>([^<]*)<\/b>/.exec(t);
+      if (m && (freq[m[1].trim()] || 0) < 3 && m[1].trim().split(/\s+/).length <= 12) { var y = prevItem ? t.replace(/^<p>/, '<p class="li-sep">') : t; prevItem = true; return y; }
+      if (/^<p[\s>]/.test(t)) prevItem = false;
+      return t;
+    }).join('');
+  }
   function bookChapter(b, i) {
     var c = b.chapters[i];
     return '<div class="stage-in book-view' + readerClass() + '"' + readerStyle() + '><div class="rd-bar"><button class="iconbtn back" data-act="stageBack" data-id="' + b.id + '" aria-label="Back">' + BACK_SVG + '</button><div class="grow rd-where">' + esc(b.title) + ' · ' + (i + 1) + ' of ' + b.chapters.length + '</div><button class="iconbtn rd-aa" data-act="readOpts" aria-label="Reading settings">Aa</button><div class="rd-progress"><i></i></div></div>' +
       '<h1 class="rd-title">' + esc(c.title) + '</h1>' +
-      '<article class="bk-text' + (b.id === 'crystals' || b.id === 'runes' ? ' bk-entries' : '') + '">' + (b.id === 'crystals' ? crysBookPics(c.html) : c.html) + '</article>' +
+      '<article class="bk-text">' + bookLines(b.id === 'crystals' ? crysBookPics(c.html) : c.html) + '</article>' +
       '<div class="rd-nav">' + (i < b.chapters.length - 1 ? '<button class="btn block" data-act="bookCh" data-id="' + b.id + '" data-i="' + (i + 1) + '"><span class="rd-nl">Next chapter</span>' + esc(b.chapters[i + 1].title) + '</button>' : '<button class="btn block" data-act="openBook" data-id="' + b.id + '">Back to contents</button>') +
       (i > 0 ? '<button class="btn ghost sm" data-act="bookCh" data-id="' + b.id + '" data-i="' + (i - 1) + '">Previous: ' + esc(b.chapters[i - 1].title) + '</button>' : '') + '</div></div>';
   }
