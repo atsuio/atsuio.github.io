@@ -3669,8 +3669,9 @@
     var c = window.TarotData.byId(id), src = shopArt(t, id), items = cardItems(t.id, id);
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="shopBack" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + esc(c.name) + '</h1></div></div>';
     h += '<p class="muted center">' + esc(t.name) + '</p>';
-    if (items.length) return h + '<div class="shop-grid">' + items.map(shopTile).join('') + '</div>';
-    h += '<div class="shop-grid mk-grid">' + MERCH_KINDS.map(function (k) {
+    // the real products first, then a drawn mock-up for every kind that isn't made yet
+    var made = {}; items.forEach(function (it) { made[it.kind] = 1; });
+    h += '<div class="shop-grid mk-grid">' + items.map(shopTile).join('') + MERCH_KINDS.filter(function (k) { return !made[k[0]]; }).map(function (k) {
       return '<div class="shop-tile mk-tile"><span class="shop-img mk-img">' + merchMock(k[0], src) + '</span><span class="shop-t">' + esc(k[1]) + '</span><span class="shop-p small muted">Coming soon</span></div>';
     }).join('') + '</div>';
     if (window.ARCHIVE) h += '<p class="center small"><a href="about.html#letters">Hear when it’s ready ›</a></p>';
@@ -3678,8 +3679,15 @@
   }
   function shopData() { var d = window.SHOP_DATA || {}; return { cats: d.cats || [{ id: 'decks', name: 'Decks', blurb: 'Printed tarot and oracle decks' }, { id: 'prints', name: 'Prints', blurb: 'Card art for your walls' }, { id: 'apparel', name: 'Apparel', blurb: 'Wear the cards' }], items: d.items || [] }; }
   function shopPrice(it) { if (it.price == null) return ''; var p = '$' + (it.price % 1 ? it.price.toFixed(2) : it.price); return (it.varies ? 'From ' : '') + p; }
+  // a product's picture: its own photo, or for card merch with no photo yet, the card on a drawn mock-up
+  function itemTheme(it) { return it.deck ? TH.list().filter(function (t) { return t.id === it.deck; })[0] : null; }
+  function itemPic(it) {
+    if (it.img && it.img.length) return '<img src="' + esc(it.img[0]) + '" alt="" loading="lazy" decoding="async">';
+    var t = itemTheme(it);
+    return t && it.card ? merchMock(it.kind || 'poster', shopArt(t, it.card)) : '';
+  }
   function shopTile(it) {
-    return '<button class="shop-tile" data-act="shopItem" data-id="' + esc(it.id) + '"><span class="shop-img"><img src="' + esc(it.img[0]) + '" alt="" loading="lazy" decoding="async"></span>' +
+    return '<button class="shop-tile" data-act="shopItem" data-id="' + esc(it.id) + '"><span class="shop-img' + (it.img && it.img.length ? '' : ' mk-img') + '">' + itemPic(it) + '</span>' +
       '<span class="shop-t">' + esc(it.title) + '</span><span class="shop-p">' + esc(shopPrice(it)) + '</span></button>';
   }
   function shopDecksSoon() {
@@ -3852,7 +3860,9 @@
     return h;
   };
   function shopItemHTML(it) {
-    var g = it.img.map(function (src, k) { return '<img src="' + esc(src) + '" alt="' + (k ? '' : esc(it.title)) + '" decoding="async">'; }).join('');
+    var g = (it.img || []).map(function (src, k) { return '<img src="' + esc(src) + '" alt="' + (k ? '' : esc(it.title)) + '" decoding="async">'; }).join('');
+    if (!g && it.card) g = '<span class="shop-img mk-img shop-gal-mock">' + itemPic(it) + '</span>';
+    it.img = it.img || [];
     var h = '<div class="shop-gal" id="shopGal">' + g + '</div>' + (it.img.length > 1 ? '<div class="shop-dots">' + it.img.map(function (x, k) { return '<i class="' + (k ? '' : 'on') + '"></i>'; }).join('') + '</div>' : '');
     h += '<h1 class="center shop-name">' + esc(it.title) + '</h1><p class="center shop-price">' + esc(shopPrice(it)) + '</p>';
     if (it.options && it.options.length) h += '<p class="center small muted">Choose ' + esc(it.options.join(' and ').toLowerCase()) + ' at checkout</p>';

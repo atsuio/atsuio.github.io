@@ -1818,3 +1818,7 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 #daily img { -webkit-user-drag: none; user-select: none; }
 .door-pic { height: 92px; border-radius: 10px; background: #f3f3f3; }
 .door-pic img { object-fit: contain; }
+
+.shop-gal-mock { display: block; aspect-ratio: 1; max-width: 360px; margin: 0 auto; }
+.shop-gal > .shop-gal-mock { flex: 0 0 100%; width: 100%; max-width: none; height: 320px; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; }
+.shop-gal > .shop-gal-mock .mk { height: 88%; }
