@@ -3613,9 +3613,18 @@
   }
   function shopByCardHTML() {
     var ds = shopDecks(); if (!ds.length) return '';
-    return '<section class="shop-sec"><div class="shop-sec-h"><h2>Shop by card</h2></div><div class="shop-decks">' + ds.map(function (t) {
-      return '<button class="shop-deck" data-act="shopDeck" data-id="' + t.id + '"><span class="sd-fan">' + ['major-00', 'major-01', 'major-02'].map(function (id) { return '<img src="' + esc(shopArt(t, id)) + '" alt="" loading="lazy">'; }).join('') + '</span><span class="sd-n">' + esc(t.name) + '</span></button>';
-    }).join('') + '</div></section>';
+    var cur = ds.filter(function (t) { return t.id === SHOPV.mDeck; })[0] || ds.filter(function (t) { return t.id === TH.current().id; })[0] || ds[0];
+    var kind = SHOPV.mKind || 'poster';
+    var h = '<section class="shop-sec merch-sec"><div class="shop-sec-h"><h2>Merch</h2></div>';
+    h += '<div class="chips merch-chips merch-decks">' + ds.map(function (t) { return '<button class="chip' + (t.id === cur.id ? ' on' : '') + '" data-act="merchDeck" data-id="' + t.id + '">' + esc(t.name) + '</button>'; }).join('') + '</div>';
+    h += '<div class="chips merch-chips">' + MERCH_KINDS.map(function (k) { return '<button class="chip' + (k[0] === kind ? ' on' : '') + '" data-act="merchKind" data-id="' + k[0] + '">' + esc(k[1]) + '</button>'; }).join('') + '</div>';
+    h += '<div class="shop-grid mk-grid merch-grid">' + majorIds().map(function (id) {
+      var c = window.TarotData.byId(id), real = cardItems(cur.id, id).filter(function (it) { return !it.kind || it.kind === kind; })[0];
+      if (real) return shopTile(real);
+      return '<button class="shop-tile mk-tile" data-act="shopCard" data-deck="' + cur.id + '" data-id="' + id + '"><span class="shop-img mk-img">' + merchMock(kind, shopArt(cur, id)) + '</span><span class="shop-t">' + esc(c.name) + '</span><span class="shop-p small muted">Coming soon</span></button>';
+    }).join('') + '</div>';
+    if (window.ARCHIVE) h += '<p class="center small"><a href="about.html#letters">Hear when it’s ready ›</a></p>';
+    return h + '</section>';
   }
   function shopDeckHTML(t) {
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="shopBack" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + esc(t.name) + '</h1></div></div>';
@@ -3666,7 +3675,7 @@
     var section = function (c, limit) {
       var list = items.filter(function (i) { return i.cat === c.id; });
       var out = '<section class="shop-sec"><div class="shop-sec-h"><h2>' + esc(c.name) + '</h2></div>';
-      if (c.id === 'decks' && !list.length) return out + shopDecksSoon() + (items.length ? '' : shopMerchSoon()) + '</section>';
+      if (c.id === 'decks' && !list.length) return out + shopDecksSoon() + '</section>';
       var more = limit && list.length > limit;
       out += '<div class="shop-grid">' + list.slice(0, more ? limit : list.length).map(shopTile).join('') + '</div>';
       if (more) out += '<button class="btn ghost sm block shop-more" data-act="shopCat" data-id="' + c.id + '">See all ' + list.length + ' ›</button>';
@@ -4000,13 +4009,15 @@
     atmAdd: function () { Atmosphere.addMusic(); },
     atmRemove: function (el) { Atmosphere.removeTrack(el.getAttribute('data-id')); },
     atmStop: function () { Atmosphere.stopAll(); },
+    merchDeck: function (el) { SHOPV.mDeck = el.getAttribute('data-id'); render(); },
+    merchKind: function (el) { SHOPV.mKind = el.getAttribute('data-id'); render(); },
     shopDeck: function (el) { SHOPV.deck = el.getAttribute('data-id'); SHOPV.card = null; render(); window.scrollTo(0, 0); },
     shopCard: function (el) {
       SHOPV.deck = el.getAttribute('data-deck'); SHOPV.card = el.getAttribute('data-id');
       if ($('#stage')) closeStage();
       go(window.ARCHIVE ? 'merch' : 'shop'); window.scrollTo(0, 0);
     },
-    shopBack: function () { if (SHOPV.card) SHOPV.card = null; else SHOPV.deck = null; render(); window.scrollTo(0, 0); },
+    shopBack: function () { SHOPV.card = null; SHOPV.deck = null; render(); },
     shopCat: function (el) { SHOPV.cat = el.getAttribute('data-id'); render(); window.scrollTo(0, 0); },
     shopItem: function (el) {
       var id = el.getAttribute('data-id'), it = shopData().items.filter(function (x) { return x.id === id; })[0]; if (!it) return;

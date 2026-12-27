@@ -1780,3 +1780,9 @@ html.wide-text .bk-text { letter-spacing: .04em; word-spacing: .16em; line-heigh
 .mk-tile { cursor: default; }
 
 .mk-magnet { width: 46%; aspect-ratio: 100 / 160; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 2px #111, 3px 5px 10px rgba(0,0,0,.5); transform: rotate(4deg); }
+
+/* merch: deck and product chips over one grid */
+.merch-chips { display: flex; gap: 6px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 6px; margin-bottom: 6px; scrollbar-width: none; }
+.merch-chips::-webkit-scrollbar { display: none; }
+.merch-chips .chip { flex: none; }
+.merch-grid .mk-tile { cursor: pointer; }
