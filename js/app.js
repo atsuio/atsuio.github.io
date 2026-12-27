@@ -3408,7 +3408,7 @@
   function shopDecksSoon() {
     var b = backCssSmall().replace(/"/g, '&quot;');
     return '<div class="shop-soon deco panel"><div class="shop-stack" aria-hidden="true"><i style="background:' + b + '"></i><i style="background:' + b + '"></i><i style="background:' + b + '"></i></div>' +
-      '<div class="grow"><h3>Printed decks</h3><p class="small muted">The Alteria decks, as real cards you can shuffle. Proofs are being made and checked first.</p>' +
+      '<div class="grow"><h3>Printed decks</h3><p class="small muted">The Alteria decks, as real cards you can shuffle.</p>' +
       (window.ARCHIVE ? '<a class="small" href="about.html#letters">Hear when they’re ready ›</a>' : '') + '</div></div>';
   }
   // until the first merch is in the shop: a placeholder in the same style as the printed decks
