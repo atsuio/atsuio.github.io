@@ -2628,6 +2628,50 @@
       '<h3>' + esc(M.lessonsTitle) + '</h3>' + (les.length ? '<p class="small muted">' + esc(M.lessonsIntro) + '</p>' + les.map(function (n) { return '<p><b>' + n + ':</b> ' + esc(NT.lesson[n]) + '</p>'; }).join('') : '<p class="small muted">' + esc(M.noLessons) + '</p>') + '</div>';
     return h;
   }
+  /* ---------- Numerology tools: angel numbers, a name tester, the birth grid ---------- */
+  var AN = window.AngelNumbers;
+  function angelResultHTML(q) {
+    var r = AN && AN.read(q);
+    if (!r) return '<p class="small muted center">Type a number you keep seeing, or tap one above.</p>';
+    return '<div class="angel-res"><div class="angel-n">' + esc(r.n) + '</div><div class="accent">' + esc(r.title) + '</div><p>' + (r.built ? r.meaning : esc(r.meaning)) + '</p><p class="small"><b>A question to ask:</b> ' + esc(r.ask) + '</p></div>';
+  }
+  function nameResultHTML(name) {
+    name = String(name || '').trim();
+    if (!/[a-z]/i.test(name)) return '<p class="small muted center">Try a nickname, a pen name, a business name or a handle.</p>';
+    var t = function (n) { return esc((NT.numbers[n] || {}).title || ''); };
+    var rows = [['Expression', N.expression(name), 'every letter: how the name comes across'], ['Soul Urge', N.soulUrge(name), 'the vowels: what it wants'], ['Personality', N.personality(name), 'the consonants: the first impression']];
+    var h = '<div class="name-res">' + rows.map(function (r) { return '<div class="name-num"><b>' + r[1] + '</b><span>' + r[0] + '</span><i>' + t(r[1]) + '</i></div>'; }).join('') + '</div>';
+    try { var c = N.chaldean.namank(name); if (c && c.number) h += '<p class="small muted center">Chaldean name number: <b>' + c.number + '</b> · ' + t(c.number) + '</p>'; } catch (e) {}
+    return h + '<p class="small muted center">' + rows.map(function (r) { return r[0] + ' is ' + r[2]; }).join('. ') + '.</p>';
+  }
+  function birthGridHTML(date) {
+    var c = AN.birthGrid(date), h = '<div class="lo-shu">';
+    AN.grid.forEach(function (row) { row.forEach(function (d) {
+      h += '<div class="sq' + (c[d] ? ' on' : '') + (c[d] > 2 ? ' lots' : '') + '"><small>' + d + '</small><b>' + (c[d] ? new Array(c[d] + 1).join(String(d)) : '') + '</b></div>';
+    }); });
+    h += '</div>';
+    var has = [], none = [];
+    for (var d = 1; d <= 9; d++) (c[d] ? has : none).push(d);
+    h += '<div class="panel">';
+    AN.planes.forEach(function (p) {
+      var row = AN.grid[p.row], n = row.filter(function (d) { return c[d]; }).length;
+      if (n === 3) h += '<p><b>' + p.name + ' row full (' + row.join('-') + '):</b> ' + esc(p.full) + '.</p>';
+      else if (!n) h += '<p><b>' + p.name + ' row empty (' + row.join('-') + '):</b> ' + esc(p.empty) + '.</p>';
+    });
+    h += '<p><b>What you have:</b> ' + has.map(function (d) { return d + ' (' + esc(AN.gridDigit[d].has) + (c[d] > 1 ? ', ×' + c[d] : '') + ')'; }).join('; ') + '.</p>';
+    if (none.length) h += '<p><b>Missing:</b> ' + none.map(function (d) { return d + ' (' + esc(AN.gridDigit[d].none) + ')'; }).join('; ') + '.</p>';
+    return h + '<p class="small muted">Your birth date’s digits placed on the Lo Shu square. Zeros have no square. An empty square is something you build on purpose, not a flaw.</p></div>';
+  }
+  function numToolsHTML(withGrid) {
+    if (!AN) return '';
+    var h = '<h2>Angel numbers</h2><div class="panel"><input id="angelIn" inputmode="numeric" maxlength="8" placeholder="111, 444, 1212…" value="' + esc(S.angelQ || '') + '">' +
+      '<div class="chips angel-chips">' + ['111', '222', '444', '777', '1111', '1212'].map(function (n) { return '<button class="chip" data-act="angelPick" data-n="' + n + '">' + n + '</button>'; }).join('') + '</div>' +
+      '<div id="angelOut">' + angelResultHTML(S.angelQ) + '</div></div>';
+    h += '<h2>Try a name</h2><div class="panel"><input id="nameIn" autocomplete="off" placeholder="Any name" value="' + esc(S.nameQ || '') + '"><div id="nameOut">' + nameResultHTML(S.nameQ) + '</div></div>';
+    if (withGrid && !privOn()) h += '<h2>Your birth grid</h2>' + birthGridHTML(S.profile.birthDate);
+    return h;
+  }
+
   screens.numbers = function () {
     var p = S.profile, now = new Date();
     var h = '<div class="topbar"><h1>Numerology</h1></div>';
@@ -2637,11 +2681,11 @@
         '<label>Full birth name</label><input data-field="name" value="' + esc(p.name) + '" placeholder="First Middle Last">' +
         '<label>Birth date</label><input type="date" data-field="birthDate" value="' + esc(p.birthDate) + '">' +
         '<div class="btns"><button class="btn" data-act="rerender">Show my numbers</button></div></div>';
-      return h;
+      return h + numToolsHTML(false);
     }
     h += '<div class="seg">' + [['pythagorean', 'Western (Pythagorean)'], ['chaldean', 'Indian (Chaldean)']].map(function (t) { return '<button class="' + (S.numSystem === t[0] ? 'on' : '') + '" data-act="numSystem" data-id="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     h += guideHint();
-    if (S.numSystem === 'chaldean') return h + chaldeanNumbers();
+    if (S.numSystem === 'chaldean') return h + chaldeanNumbers() + numToolsHTML(true);
     var core = { lifePath: N.lifePath(p.birthDate), expression: N.expression(p.name), soulUrge: N.soulUrge(p.name), personality: N.personality(p.name), birthday: N.birthday(p.birthDate) };
     var lp = core.lifePath;
     h += '<div class="hero-card" style="width:44%" data-act="numInfo" data-k="lifePath">' + TH.symbolCardHTML({ top: 'Life Path', big: String(lp), bigSize: 46, bottom: NT.numbers[lp].title, artKey: 'num-' + lp }) + '</div>';
@@ -2655,6 +2699,7 @@
       '<p><b>Personal Year ' + py + ':</b> ' + esc(NT.personalYear[py]) + '</p>' +
       '<p><b>Personal Month ' + pm + ':</b> ' + esc(NT.personalYear[pm].replace('year', 'month')) + '</p>' +
       '<p><b>Personal Day ' + pd + ':</b> ' + esc(NT.personalDay[pd]) + '</p></div>';
+    h += numToolsHTML(true);
     h += numMoreHTML(p, new Date());
     if (!privOn()) h += '<h2>The math</h2><div class="panel"><p class="small muted">Each letter has a value from 1 to 9. Vowels (outlined) make your Soul Urge, and consonants make your Personality.</p><div class="letters">' +
       N.breakdown(p.name).map(function (l) { return '<span class="' + (l.vowel ? 'v' : '') + '">' + l.letter + '<b>' + l.value + '</b></span>'; }).join('') + '</div>' +
@@ -3868,6 +3913,7 @@
     },
     lenAgain: function () { sysReset(LR); render(); window.scrollTo(0, 0); },
     len3d: function (el) { sysAct(LR, lenCfg(), el); },
+    angelPick: function (el) { S.angelQ = el.getAttribute('data-n'); var i = $('#angelIn'); if (i) i.value = S.angelQ; var o = $('#angelOut'); if (o) o.innerHTML = angelResultHTML(S.angelQ); haptic('tick'); save(); },
     gtPick: function (el) { S.gtPick = el.getAttribute('data-n') === '1'; save(); render(); },
     lenInfo: function (el) { var c = lenCard(+el.getAttribute('data-n')), k = el.getAttribute('data-k'), hs = lenSpread().gt && k != null ? lenCard(+k + 1) : null; openSheet('<div class="len-big">' + Lenormand.card(c, lenStyle()) + '</div><h2 class="center">' + c.n + ' · ' + esc(c.name) + '</h2><p class="center small muted">Playing card ' + esc(c.inset) + (hs ? ' · in the house of the ' + esc(hs.name) : '') + '</p>' + (hs ? '<p class="small center">The house of the ' + esc(hs.name) + ' is about ' + esc(lenShort(hs)).toLowerCase() + '.</p>' : '') + '<div class="panel center"><p>' + esc(lenText(c)) + '</p></div>' + bookLink('lenormand', c.name, 'Read the ' + c.name + ' in the Lenormand book') + '<div class="btns"><button class="btn" data-act="closeSheet">Close</button></div>'); },
     lenStyles: function () { openSheet(lenStylesHTML()); },
@@ -4223,6 +4269,12 @@
     e.preventDefault(); e.stopPropagation(); haptic('tick'); openSelect(b._sel);
   }, true);
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'bookNote') BV.note = e.target.value; });
+  // numerology tools answer as you type, without redrawing the page (so the keyboard stays up)
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t) return;
+    if (t.id === 'angelIn') { S.angelQ = t.value.replace(/[^0-9]/g, '').slice(0, 8); var o = $('#angelOut'); if (o) o.innerHTML = angelResultHTML(S.angelQ); save(); }
+    else if (t.id === 'nameIn') { S.nameQ = t.value.slice(0, 60); var n = $('#nameOut'); if (n) n.innerHTML = nameResultHTML(S.nameQ); save(); }
+  });
   document.addEventListener('change', function (e) {
     var sel = e.target; if (sel && sel._btn) { sel._btn.firstChild.textContent = selText(sel); }
   }, true);

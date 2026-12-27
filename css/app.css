@@ -1675,3 +1675,22 @@ body.tab-read #app h2 { text-align: center; }
 /* the note on readings about another person */
 .other-note { border-left: 3px solid color-mix(in srgb, var(--accent) 70%, transparent); }
 .other-note p { margin: 0; font-size: 14px; line-height: 1.5; }
+
+/* Numerology tools */
+.angel-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 6px; }
+.angel-res { text-align: center; margin-top: 10px; }
+.angel-res .angel-n { font-family: var(--serif, Georgia, serif); font-size: 44px; letter-spacing: .08em; color: var(--accent); line-height: 1.1; }
+.angel-res p { text-align: left; }
+.name-res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 8px; }
+.name-num { text-align: center; padding: 10px 4px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+.name-num b { display: block; font-family: var(--serif, Georgia, serif); font-size: 32px; color: var(--accent); line-height: 1.1; }
+.name-num span { display: block; font-size: 12px; }
+.name-num i { display: block; font-size: 11px; opacity: .7; font-style: normal; }
+.lo-shu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 300px; margin: 6px auto 14px; }
+.lo-shu .sq { position: relative; aspect-ratio: 1; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); display: flex; align-items: center; justify-content: center; opacity: .45; }
+.lo-shu .sq.on { opacity: 1; background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.lo-shu .sq small { position: absolute; top: 5px; left: 8px; font-size: 11px; opacity: .6; }
+.lo-shu .sq b { font-family: var(--serif, Georgia, serif); font-size: 26px; color: var(--accent); letter-spacing: .05em; word-break: break-all; text-align: center; padding: 0 4px; }
+.lo-shu .sq.lots b { font-size: 20px; }
+.lo-shu-tbl { margin: 8px auto; border-collapse: collapse; }
+.lo-shu-tbl td { width: 44px; height: 44px; text-align: center; border: 1px solid color-mix(in srgb, var(--rd-head, var(--accent)) 45%, transparent); font-size: 20px; }
