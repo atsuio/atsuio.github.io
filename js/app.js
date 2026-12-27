@@ -681,7 +681,76 @@
     slides.push({ kicker: window.LenormandPlain ? LenormandPlain.t.title : 'Putting it together', body: storyEnd('<div class="len-plain">' + lenPlainHTML(sp, LR.draw, sp.gt ? LR.draw.indexOf(lenQ()) : -1) + '</div>') });
     return slides;
   }
-  function storyBtn(act, what) { return '<button class="btn block story-btn" data-act="' + act + '">Read it ' + (what || 'card') + ' by ' + (what || 'card') + '</button>'; }
+  /* ---------- Read it to me: the phone's own voice (Android) or the browser's (website), offline ---------- */
+  var SPK = { on: false };
+  var SPK_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  var SPK_STOP = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+  function speakOK() { return !!(window.ArcanaSpeak || window.speechSynthesis); }
+  function speakRate() { return S.speakRate || 1; }
+  function speakBtn(scope) {
+    if (!speakOK()) return '';
+    return '<button class="btn ghost block speak-btn' + (SPK.on ? ' on' : '') + '" data-act="speak" data-scope="' + scope + '">' + (SPK.on ? SPK_STOP + ' Stop reading' : SPK_ICON + ' Read it to me') + '</button>';
+  }
+  function speakSync() { document.querySelectorAll('.speak-btn').forEach(function (b) { b.classList.toggle('on', SPK.on); b.innerHTML = SPK.on ? SPK_STOP + ' Stop reading' : SPK_ICON + ' Read it to me'; }); }
+  // sentences joined into pieces of a safe length for the speech engine
+  function speakParts(text) {
+    var out = [], cur = '';
+    (text.replace(/\s+/g, ' ').trim().match(/[^.!?…]+[.!?…]*["”’)]*\s*/g) || []).forEach(function (sn) {
+      if ((cur + sn).length > 380 && cur) { out.push(cur.trim()); cur = ''; }
+      cur += sn;
+    });
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+  // what to read: a book page's title and text, or a reading from its "Read it to me" button down
+  // an element's words as they'd be read: buttons and fields left out, a pause after each heading, line and paragraph
+  // (and the written case, not the CSS capitals: "In plain words", not "IN PLAIN WORDS")
+  function speakOf(el) {
+    var c = el.cloneNode(true);
+    c.querySelectorAll('button, input, select, textarea, .btns, .chips, svg, img').forEach(function (x) { x.remove(); });
+    c.querySelectorAll('p, h1, h2, h3, h4, li, div, br, td').forEach(function (x) { x.appendChild(document.createTextNode('. ')); });
+    if (/^(P|H[1-4]|LI|DIV)$/.test(c.tagName)) c.appendChild(document.createTextNode('. '));
+    return c.textContent.replace(/[›‹→·]/g, ', ');
+  }
+  function speakText(btn) {
+    var bits = [];
+    if (btn.getAttribute('data-scope') === 'book') {
+      var v = btn.closest('.book-view') || document;
+      var t = v.querySelector('.rd-title'), a = v.querySelector('.bk-text');
+      if (t) bits.push(speakOf(t)); if (a) bits.push(speakOf(a));
+    } else {
+      for (var el = btn.nextElementSibling; el; el = el.nextElementSibling) {
+        if (el.querySelector('textarea, input') || el.matches('textarea, input')) { if (bits.length && /^H[1-4]$/.test(el.previousElementSibling && el.previousElementSibling.tagName)) bits.pop(); break; }   // the journal box: the reading is over
+        if (el.matches('.btns, button, .t3d-wrap, #t3d-host, select, .chips, .link-row, .speak-btn')) continue;
+        var tx = speakOf(el).trim(); if (tx) bits.push(tx);
+      }
+    }
+    return bits.join(' ').replace(/(\s*[.,]\s*){2,}/g, function (m) { return /\./.test(m) ? '. ' : ', '; }).replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim();
+  }
+  function speakStart(text) {
+    var parts = speakParts(text); if (!parts.length) return;
+    SPK.on = true; speakSync();
+    if (window.ArcanaSpeak) { try { ArcanaSpeak.speak(JSON.stringify(parts), speakRate()); return; } catch (e) {} }
+    var ss = window.speechSynthesis; ss.cancel();
+    parts.forEach(function (p, i) {
+      var u = new SpeechSynthesisUtterance(p); u.rate = speakRate();
+      if (i === parts.length - 1) { u.onend = function () { window.ArcanaSpeakEvent('done'); }; }
+      u.onerror = function () { window.ArcanaSpeakEvent('done'); };
+      ss.speak(u);
+    });
+  }
+  function speakStop() {
+    if (!SPK.on) return; SPK.on = false; speakSync();
+    try { if (window.ArcanaSpeak) ArcanaSpeak.stop(); else if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  }
+  window.ArcanaSpeakEvent = function (w) {
+    SPK.on = false; speakSync();
+    if (w === 'fail') appToast('Your phone’s voice isn’t set up. Look for “Text-to-speech” in your phone’s settings.');
+  };
+  // leaving the page (no "Read it to me" button left on screen) stops the voice
+  new MutationObserver(function () { if (SPK.on && !document.querySelector('.speak-btn')) speakStop(); }).observe(document.body, { childList: true, subtree: true });
+
+  function storyBtn(act, what) { return '<button class="btn block story-btn" data-act="' + act + '">Read it ' + (what || 'card') + ' by ' + (what || 'card') + '</button>' + speakBtn('reading'); }
 
   /* ---------- guided ask: what it's about, what's going on, how it feels. Alteria picks the spread and words
      the question. Nothing here leaves the phone. ---------- */
@@ -1119,6 +1188,7 @@
     if (sp.cast) { var outN = CR.draw.filter(function (d) { return d.zone === 'out'; }).length; h += '<p class="center small muted">' + (7 - outN) + ' of 7 landed in the circle' + (outN ? '. The ' + (outN === 1 ? 'one' : outN) + ' outside (dimmed) ' + (outN === 1 ? 'sits' : 'sit') + ' this one out' : '') + '. Tap a stone to read it.</p>'; }
     else if (!use3d()) h += '<p class="center small muted">Tap a card to read it.</p>';
     else h += '<p class="center small muted">Tap a card to lean in · tap it again to read it.</p>';
+    h += speakBtn('reading');
     if (aboutOther(CR.q)) h += otherNote();
     h += '<h2>What the stones say</h2><div class="panel len-read len-plain">' + crysPlainHTML(sp, CR.draw) + '</div>';
     var rows = CR.draw.map(function (d, k) { return { d: d, k: k }; });
@@ -2860,6 +2930,8 @@
     var fo = function (v, label, note) { return '<button class="font-opt' + (fontPick() === v ? ' on' : '') + ' fo-' + v + '" data-act="setFont" data-v="' + v + '"><span class="fo-name">' + label + '</span><span class="fo-note">' + note + '</span></button>'; };
     h += '<h2>Text &amp; reading</h2><div class="panel"><div class="small muted">Text font, used across the app and in the books</div><div class="font-opts">' +
       fo('atkinson', 'Atkinson Hyperlegible', 'The default. Made for low vision: letters that are hard to mix up') + fo('standard', 'Standard', 'The phone’s system font') + fo('dyslexic', 'OpenDyslexic', 'Weighted letters some readers with dyslexia prefer') + '</div>' +
+      '<div class="toggle"><div>Wider letter spacing<div class="small muted">More room between letters and words, easier for many readers with dyslexia</div></div><div class="switch' + (S.wideText ? ' on' : '') + '" data-act="wideText"></div></div>' +
+      (speakOK() ? '<div class="small muted" style="margin-top:10px">Read-aloud speed (for “Read it to me” on readings and book pages)</div><div class="chips">' + [[0.8, 'Slower'], [1, 'Normal'], [1.2, 'Faster']].map(function (x) { return '<button class="chip' + (speakRate() === x[0] ? ' on' : '') + '" data-act="speakRate" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') +
       '<p class="small muted" style="margin:10px 0 0">Books have their own text size, spacing and page colour: tap Aa while reading.</p></div>';
     h += '<h2>Sound &amp; motion</h2><div class="panel">' +
       '<div class="toggle"><div>Living cards<div class="small muted">Fire and glowing eyes flicker, card art moves with your phone (and plays its animation where one exists)</div></div><div class="switch' + (S.still ? '' : ' on') + '" data-act="toggleStill"></div></div>' +
@@ -3059,7 +3131,7 @@
   }
   // Atkinson Hyperlegible is the default text font; Standard and OpenDyslexic are choices in Settings
   function fontPick() { return S.font || 'atkinson'; }
-  function applyFont() { var c = document.documentElement.classList, f = fontPick(); c.toggle('font-atk', f === 'atkinson'); c.toggle('font-od', f === 'dyslexic'); }
+  function applyFont() { var c = document.documentElement.classList, f = fontPick(); c.toggle('font-atk', f === 'atkinson'); c.toggle('font-od', f === 'dyslexic'); c.toggle('wide-text', !!S.wideText); }
   var BACK_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   // reading settings for the books: text size, typeface, line spacing, page colour
   var RD_SIZES = [15, 16, 17, 18, 20, 22];
@@ -3073,6 +3145,8 @@
       '<label>Typeface</label><div class="chips">' + opt('font', 'serif', 'Book serif') + opt('font', 'sans', 'Clean sans') + opt('font', 'atk', 'Atkinson Hyperlegible') + opt('font', 'od', 'OpenDyslexic') + '</div>' +
       '<label>Line spacing</label><div class="chips">' + opt('space', 'tight', 'Compact') + opt('space', 'comfy', 'Comfortable') + opt('space', 'airy', 'Airy') + '</div>' +
       '<label>Page</label><div class="chips">' + opt('page', 'night', 'Dim') + opt('page', 'sepia', 'Sepia') + opt('page', 'paper', 'Paper') + '</div>' +
+      '<div class="toggle"><div>Wider letter spacing<div class="small muted">More room between letters and words. Easier for many readers with dyslexia. Works across the app.</div></div><div class="switch' + (S.wideText ? ' on' : '') + '" data-act="wideText"></div></div>' +
+      (speakOK() ? '<label>Read-aloud speed</label><div class="chips">' + [[0.8, 'Slower'], [1, 'Normal'], [1.2, 'Faster']].map(function (x) { return '<button class="chip' + (speakRate() === x[0] ? ' on' : '') + '" data-act="speakRate" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') +
       '<div class="btns"><button class="btn" data-act="closeSheet">Done</button></div>';
   }
   function readerApply() {
@@ -3111,7 +3185,7 @@
   function bookChapter(b, i) {
     var c = b.chapters[i];
     return '<div class="stage-in book-view' + readerClass() + '"' + readerStyle() + '><div class="rd-bar"><button class="iconbtn back" data-act="stageBack" data-id="' + b.id + '" aria-label="Back">' + BACK_SVG + '</button><div class="grow rd-where">' + esc(b.title) + ' · ' + (i + 1) + ' of ' + b.chapters.length + '</div><button class="iconbtn rd-aa" data-act="readOpts" aria-label="Reading settings">Aa</button><div class="rd-progress"><i></i></div></div>' +
-      '<h1 class="rd-title">' + esc(c.title) + '</h1>' +
+      '<h1 class="rd-title">' + esc(c.title) + '</h1>' + speakBtn('book') +
       '<article class="bk-text">' + bookLines(b.id === 'crystals' ? crysBookPics(c.html) : c.html) + '</article>' +
       '<div class="rd-nav">' + (i < b.chapters.length - 1 ? '<button class="btn block" data-act="bookCh" data-id="' + b.id + '" data-i="' + (i + 1) + '"><span class="rd-nl">Next chapter</span>' + esc(b.chapters[i + 1].title) + '</button>' : '<button class="btn block" data-act="openBook" data-id="' + b.id + '">Back to contents</button>') +
       (i > 0 ? '<button class="btn ghost sm" data-act="bookCh" data-id="' + b.id + '" data-i="' + (i - 1) + '">Previous: ' + esc(b.chapters[i - 1].title) + '</button>' : '') + '</div></div>';
@@ -3929,6 +4003,9 @@
     },
     lenAgain: function () { sysReset(LR); render(); window.scrollTo(0, 0); },
     len3d: function (el) { sysAct(LR, lenCfg(), el); },
+    speak: function (el) { if (SPK.on) speakStop(); else speakStart(speakText(el)); haptic('tick'); },
+    speakRate: function (el) { S.speakRate = +el.getAttribute('data-v'); save(); readerApply(); render(); if (SPK.on) speakStop(); },
+    wideText: function () { S.wideText = !S.wideText; save(); applyFont(); readerApply(); render(); },
     angelPick: function (el) { S.angelQ = el.getAttribute('data-n'); var i = $('#angelIn'); if (i) i.value = S.angelQ; var o = $('#angelOut'); if (o) o.innerHTML = angelResultHTML(S.angelQ); haptic('tick'); save(); },
     gtPick: function (el) { S.gtPick = el.getAttribute('data-n') === '1'; save(); render(); },
     lenInfo: function (el) { var c = lenCard(+el.getAttribute('data-n')), k = el.getAttribute('data-k'), hs = lenSpread().gt && k != null ? lenCard(+k + 1) : null; openSheet('<div class="len-big">' + Lenormand.card(c, lenStyle()) + '</div><h2 class="center">' + c.n + ' · ' + esc(c.name) + '</h2><p class="center small muted">Playing card ' + esc(c.inset) + (hs ? ' · in the house of the ' + esc(hs.name) : '') + '</p>' + (hs ? '<p class="small center">The house of the ' + esc(hs.name) + ' is about ' + esc(lenShort(hs)).toLowerCase() + '.</p>' : '') + '<div class="panel center"><p>' + esc(lenText(c)) + '</p></div>' + bookLink('lenormand', c.name, 'Read the ' + c.name + ' in the Lenormand book') + '<div class="btns"><button class="btn" data-act="closeSheet">Close</button></div>'); },

@@ -1698,3 +1698,11 @@ body.tab-read #app h2 { text-align: center; }
 
 /* the bold label that starts a paragraph in a book (Keywords., Upright., Aries…) takes the deck color too */
 .bk-text p > b:first-child { color: color-mix(in srgb, var(--rd-head, var(--accent)) 85%, var(--rd-ink, var(--text))); }
+
+/* Read it to me */
+.speak-btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+.speak-btn.on { border-color: var(--accent); color: var(--accent); }
+.rd-title + .speak-btn { margin: 0 0 18px; }
+/* wider letter and word spacing, for readers with dyslexia (Settings › Text & reading, or Aa in a book) */
+html.wide-text body { letter-spacing: .035em; word-spacing: .14em; }
+html.wide-text .bk-text { letter-spacing: .04em; word-spacing: .16em; line-height: 1.85; }
