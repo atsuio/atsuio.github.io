@@ -1811,3 +1811,5 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 .door-pic img { width: 100%; height: 100%; object-fit: cover; }
 .door-slot { flex: none; width: 92px; display: flex; justify-content: center; }
 .door-pic { width: 92px; }
+
+.phys-sel { margin-bottom: 14px; }

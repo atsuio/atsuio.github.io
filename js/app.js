@@ -275,7 +275,7 @@
   }
   function markSeen(dk, dc) { S.dailySeen = { d: dk, id: dc.card.id, rev: !!dc.reversed }; }
   /* what the person has chosen to show: any practice can be switched off in Settings */
-  function shown(k) { return !(S.off && S.off[k]); }
+  function shown(k) { return k === 'shop' || !(S.off && S.off[k]); }
   function readSystems() { return SYSTEMS.filter(function (x) { return shown(x[0]); }); }
   // the element of the day is the element of the card of the day (its suit, or a Major's sign; planet cards are Spirit),
   // shown once the card is turned over so it doesn't give the card away. With tarot switched off it falls back to a daily pick.
@@ -3107,7 +3107,7 @@
     if (ic) h += '<h2>Look</h2><div class="panel row" data-act="iconPicker" role="button"><div class="icon-tile">' + iconTile(ic.current) + '</div>' +
       '<div class="grow"><div>App icon: ' + esc(iconName(ic.current)) + '</div><div class="small muted">Eye, crescent, or a plain one that keeps the app low-key</div></div><button class="iconbtn" data-act="iconPicker">Change</button></div>';
 
-    var OFFS = [['tarot', 'Tarot', 'Card readings and the card of the day'], ['runes', 'Runes', 'Rune stones'], ['crystals', 'Crystals', 'Crystal card readings'], ['lenormand', 'Lenormand', '36-card readings'], ['dreams', 'Dreams', 'Dream journal and symbols'], ['stars', 'Stars', 'Horoscopes, charts and the sky'], ['numbers', 'Numbers', 'Numerology'], ['shop', 'Shop', 'The shop in the top menu']];
+    var OFFS = [['tarot', 'Tarot', 'Card readings and the card of the day'], ['runes', 'Runes', 'Rune stones'], ['crystals', 'Crystals', 'Crystal card readings'], ['lenormand', 'Lenormand', '36-card readings'], ['dreams', 'Dreams', 'Dream journal and symbols'], ['stars', 'Stars', 'Horoscopes, charts and the sky'], ['numbers', 'Numbers', 'Numerology']];
     OFFS = OFFS.filter(function (o) { return o[0] !== 'crystals' || CRYS_ON; });
     h += '<h2>Show in the app</h2><div class="panel"><p class="small muted" style="margin-top:0">Turn off anything you don’t use, for a calmer app. Nothing is deleted, and you can turn it back on any time.</p>' + OFFS.map(function (o) {
       return '<div class="toggle"><div>' + o[1] + '<div class="small muted">' + o[2] + '</div></div><div class="switch' + (shown(o[0]) ? ' on' : '') + '" data-act="toggleShow" data-id="' + o[0] + '" role="switch" aria-checked="' + shown(o[0]) + '"></div></div>'; }).join('') + '</div>';
@@ -3510,7 +3510,7 @@
   function closeTopMenu() { var m = document.getElementById('top-menu'); if (m) m.remove(); }
   function openTopMenu(btn) {
     if (document.getElementById('top-menu')) { closeTopMenu(); return; }
-    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal']].concat(shown('shop') ? [['shop', 'bag', 'Shop', window.ARCHIVE ? 'Readings, prints and merch' : 'Prints and merch']] : [], window.ARCHIVE ? [] : [['atmos', 'wave', 'Atmosphere', window.Atmosphere && Atmosphere.playing() ? 'Playing now' : 'Background sound and music']], [['findus', 'link', 'Social Links', 'Socials, the website and email'], ['settings', 'gear', 'Settings', '']], window.ARCHIVE ? [['readers', 'hand', 'Unlock Professional Features', 'Tools for working readers']] : []);
+    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal']].concat(shown('shop') ? [['shop', 'bag', 'Shop', window.ARCHIVE ? 'Readings, prints and merch' : 'Decks and merch, on alteriaarchive.com']] : [], window.ARCHIVE ? [] : [['atmos', 'wave', 'Atmosphere', window.Atmosphere && Atmosphere.playing() ? 'Playing now' : 'Background sound and music']], [['findus', 'link', 'Social Links', 'Socials, the website and email'], ['settings', 'gear', 'Settings', '']], window.ARCHIVE ? [['readers', 'hand', 'Unlock Professional Features', 'Tools for working readers']] : []);
     var m = document.createElement('div'); m.id = 'top-menu'; m.setAttribute('role', 'menu');
     m.innerHTML = '<div class="tm-bg" data-act="topMenuClose"></div><div class="tm-panel">' + items.map(function (x) {
       return '<button role="menuitem" data-act="' + (x[0] === 'atmos' ? 'atmOpen' : 'tab') + '" data-tab="' + x[0] + '"><span class="tm-ic">' + Icon(x[1]) + '</span><span class="tm-t">' + x[2] + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span></button>';
@@ -3674,16 +3674,28 @@
       '<div class="grow"><h3>Merch</h3><p class="small muted">Deck art on posters, stickers, magnets, pillows and more, made when you order it.</p>' +
       (window.ARCHIVE ? '<a class="small" href="about.html#letters">Hear when it’s ready ›</a>' : '') + '</div></div>';
   }
+  /* Physical Decks: the app's deck viewer, with a deck dropdown on top. Pick a deck, see its box, then any suit of its cards. */
+  function shopPhysHTML() {
+    var ds = shopDecks(); if (!ds.length) return shopDecksSoon();
+    var t = ds.filter(function (x) { return x.id === SHOPV.pDeck; })[0] || ds.filter(function (x) { return x.id === TH.current().id; })[0] || ds[0];
+    var suit = SHOPV.pSuit || 'major', real = shopData().items.filter(function (i) { return i.cat === 'decks' && i.deck === t.id; })[0];
+    var h = '<label class="merch-sel phys-sel"><span class="small muted">Deck</span><select id="physDeckSel">' + ds.map(function (x) { return '<option value="' + x.id + '"' + (x.id === t.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>';
+    h += '<div class="deck-hero"><div class="deck-hero-box">' + deckBoxHTML(t, false).replace(' data-act="openDeck"', ' tabindex="-1"') + '</div><div class="grow">' +
+      (t.description ? '<p class="small">' + esc(t.description) + '</p>' : '') + '<p class="small muted">78 cards</p>' +
+      (real ? '<button class="btn" data-act="shopItem" data-id="' + esc(real.id) + '">' + esc(shopPrice(real)) + ' · Get the deck</button>' : '<p class="accent small">Coming soon</p>' + (window.ARCHIVE ? '<a class="small" href="about.html#letters">Hear when it’s ready ›</a>' : '')) + '</div></div>';
+    h += '<label class="deck-suit-pick"><span class="small muted">Showing</span><select id="physSuitSel" aria-label="Which cards to show">' + DECK_SUITS.map(function (x) { return '<option value="' + x[0] + '"' + (suit === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>';
+    var cards = window.TarotData.DECK.filter(function (c) { return suit === 'major' ? c.arcana === 'major' : c.suit === suit; });
+    return h + '<div class="grid g3 deck-gallery">' + cards.map(function (c) {
+      return '<button class="deck-card" data-act="deckCard" data-deck="' + t.id + '" data-id="' + c.id + '">' + TH.cardHTML(c, { theme: t, faceUp: true }) + '<span class="cap small">' + esc(c.name) + '</span></button>';
+    }).join('') + '</div>';
+  }
   /* The Archive Shop: two shops, one cart. Printed Decks sells the cards; Merch sells everything else. */
   function shopMerch() {
     if (SHOPV.deck) { var sdt = TH.list().filter(function (x) { return x.id === SHOPV.deck; })[0]; if (sdt) return SHOPV.card ? shopCardHTML(sdt, SHOPV.card) : shopDeckHTML(sdt); SHOPV.deck = SHOPV.card = null; }
     var onSite = !!window.ARCHIVE, D = shopData(), items = D.items;
-    var foot = !onSite ? '<p class="small muted center shop-foot">Buying opens in your browser. Don’t want a shop in your app? Hide it in Settings&nbsp;›&nbsp;Show in the app.</p>' : '';
+    var foot = !onSite ? '<p class="small muted center shop-foot">Buying opens in your browser.</p>' : '';
     var top = function (title, act, tab) { return '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="' + act + '"' + (tab ? ' data-tab="' + tab + '"' : '') + ' aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + title + '</h1></div></div>'; };
-    if (SHOPV.view === 'decks') {
-      var dl = items.filter(function (i) { return i.cat === 'decks'; });
-      return top('Physical Decks', 'shopHome') + (dl.length ? '<div class="shop-grid">' + dl.map(shopTile).join('') + '</div>' : shopDecksSoon()) + foot;
-    }
+    if (SHOPV.view === 'decks') return top('Physical Decks', 'shopHome') + shopPhysHTML() + foot;
     if (SHOPV.view === 'merch') {
       var h = top('Merch', 'shopHome');
       D.cats.filter(function (c) { return c.id !== 'decks'; }).forEach(function (c) {
@@ -3987,7 +3999,10 @@
   // real stone photos finish loading after the first draw: redraw the stones then
   window.addEventListener('runes-tex', function () { if (S.tab === 'tarot' || S.tab === 'library') render(); });
   var TABH = [], TAB_BACK = false;
-  function go(tab) { if (!TAB_BACK && tab !== S.tab && S.tab) { TABH.push(S.tab); if (TABH.length > 30) TABH.shift(); } if (!SUB[S.tab] && !TOP_MENU_SKIP[S.tab] && TOP_MENU_SKIP[tab]) S.lastSec = S.tab; if (tab === 'settings' && S.tab !== 'settings' && SUB[S.tab] !== 'settings') S.setFrom = S.tab; S.tab = tab; save(); render(); window.scrollTo(0, 0); }
+  var SITE_SHOP = 'https://alteriaarchive.com/';
+  function openSiteShop(deck, card) { location.href = SITE_SHOP + '?shop=' + (card ? 'card&deck=' + encodeURIComponent(deck) + '&card=' + encodeURIComponent(card) : 'home'); }
+  function go(tab) {
+    if (!window.ARCHIVE && (tab === 'shop' || tab === 'merch')) { openSiteShop(); return; } if (!TAB_BACK && tab !== S.tab && S.tab) { TABH.push(S.tab); if (TABH.length > 30) TABH.shift(); } if (!SUB[S.tab] && !TOP_MENU_SKIP[S.tab] && TOP_MENU_SKIP[tab]) S.lastSec = S.tab; if (tab === 'settings' && S.tab !== 'settings' && SUB[S.tab] !== 'settings') S.setFrom = S.tab; S.tab = tab; save(); render(); window.scrollTo(0, 0); }
 
   var actions = {
     liveSheet: function () { closeTopMenu && closeTopMenu(); openSheet(liveSheetHTML()); },
@@ -4026,6 +4041,7 @@
     merchKind: function (el) { SHOPV.mKind = el.getAttribute('data-id'); render(); },
     shopDeck: function (el) { SHOPV.deck = el.getAttribute('data-id'); SHOPV.card = null; render(); window.scrollTo(0, 0); },
     shopCard: function (el) {
+      if (!window.ARCHIVE) { openSiteShop(el.getAttribute('data-deck'), el.getAttribute('data-id')); return; }
       SHOPV.deck = el.getAttribute('data-deck'); SHOPV.card = el.getAttribute('data-id');
       if ($('#stage')) closeStage();
       go(window.ARCHIVE ? 'merch' : 'shop'); window.scrollTo(0, 0);
@@ -4777,6 +4793,8 @@
     if (e.target.id === 'runeSpreadSel') { S.runeSpread = e.target.value; save(); render(); return; }
     if (e.target.id === 'crysSpreadSel') { S.crysSpread = e.target.value; save(); render(); return; }
     if (e.target.id === 'lenSpreadSel') { S.lenSpread = e.target.value; save(); render(); return; }
+    if (e.target.id === 'physDeckSel') { SHOPV.pDeck = e.target.value; render(); return; }
+    if (e.target.id === 'physSuitSel') { SHOPV.pSuit = e.target.value; render(); return; }
     if (e.target.id === 'deckSuitSel') { S.deckSuit = e.target.value; save(); render(); return; }
     var f = e.target.getAttribute && e.target.getAttribute('data-field'); if (!f) return;
     S.profile[f] = e.target.value;
@@ -4839,6 +4857,14 @@
 
   TH.loadAll().then(function () { TH.backId = S.back || null; if (!screens[S.tab]) S.tab = 'today'; TH.apply(S.theme); warmBack(); widgetFlipSync();
     var liveRoom = window.ARCHIVE && (location.search.match(/[?&]room=([\w-]+)/) || [])[1];
+    if (!window.ARCHIVE && (S.tab === 'shop' || S.tab === 'merch')) S.tab = 'today';
+    var qs = window.ARCHIVE && location.search.match(/[?&]shop=(\w+)/);
+    if (qs) {
+      var qv = function (k) { var m = location.search.match(new RegExp('[?&]' + k + '=([\\w-]+)')); return m ? m[1] : null; };
+      S.tab = 'merch'; SHOPV.view = null;
+      if (qs[1] === 'card' && qv('deck') && qv('card')) { SHOPV.view = 'merch'; SHOPV.deck = qv('deck'); SHOPV.card = qv('card'); }
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+    }
     if (liveRoom) liveJoin(liveRoom, location.hash.slice(1)); else if (S.tab === 'room') S.tab = 'today';
     render();
     if (!S.disclaimerOk) setTimeout(function () { openSheet('<h1 class="center">Welcome to ' + esc(APP_NAME) + '</h1>' + disclaimerHTML() + '<div class="btns"><button class="btn" data-act="ackDisclaimer">I understand</button></div>'); }, 400);
