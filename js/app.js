@@ -3166,7 +3166,7 @@
     placeDrawer(prevDr);
     // off the 3D table: free its graphics memory and the big card pictures drawn for it
     if (window.Table3D && Table3D.release && !$('#t3d-host')) { Table3D.release(); faceCache = {}; backCache = {}; }
-    // one menu in the top corner of every section: Me, Find us and Settings
+    // one menu in the top corner of every section: Me, Social Links and Settings
     var tb = $('#app .topbar');
     if (tb && !TOP_MENU_HIDE[sec]) {
       var b = document.createElement('button'); b.className = 'me-btn hide-clean top-menu-btn'; b.setAttribute('data-act', 'topMenu'); b.setAttribute('aria-label', 'Menu'); b.setAttribute('aria-haspopup', 'true');
@@ -3179,7 +3179,7 @@
   function closeTopMenu() { var m = document.getElementById('top-menu'); if (m) m.remove(); }
   function openTopMenu(btn) {
     if (document.getElementById('top-menu')) { closeTopMenu(); return; }
-    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal']].concat(shown('shop') ? [['shop', 'bag', 'Shop', window.ARCHIVE ? 'Readings, prints and merch' : 'Prints and merch']] : [], window.ARCHIVE ? [] : [['atmos', 'wave', 'Atmosphere', window.Atmosphere && Atmosphere.playing() ? 'Playing now' : 'Background sound and music']], [['findus', 'link', 'Find us', 'Socials and the website'], ['settings', 'gear', 'Settings', '']]);
+    var items = [['me', S.pin && !unlocked ? 'lock' : 'me', 'Me', 'Profile and journal']].concat(shown('shop') ? [['shop', 'bag', 'Shop', window.ARCHIVE ? 'Readings, prints and merch' : 'Prints and merch']] : [], window.ARCHIVE ? [] : [['atmos', 'wave', 'Atmosphere', window.Atmosphere && Atmosphere.playing() ? 'Playing now' : 'Background sound and music']], [['findus', 'link', 'Social Links', 'Socials, the website and email'], ['settings', 'gear', 'Settings', '']]);
     var m = document.createElement('div'); m.id = 'top-menu'; m.setAttribute('role', 'menu');
     m.innerHTML = '<div class="tm-bg" data-act="topMenuClose"></div><div class="tm-panel">' + items.map(function (x) {
       return '<button role="menuitem" data-act="' + (x[0] === 'atmos' ? 'atmOpen' : 'tab') + '" data-tab="' + x[0] + '"><span class="tm-ic">' + Icon(x[1]) + '</span><span class="tm-t">' + x[2] + (x[3] ? '<small>' + x[3] + '</small>' : '') + '</span></button>';
@@ -3388,7 +3388,7 @@
     h += '<div class="btns">' + (it.url ? '<a class="btn" href="' + esc(it.url) + '" target="_blank" rel="noopener">Buy it' + (window.ARCHIVE ? '' : ' in your browser') + '</a>' : '<button class="btn" disabled>Coming soon</button>') + '<button class="btn ghost" data-act="closeSheet">Back</button></div>';
     return h;
   }
-  /* Find us: socials, the website and email. Add or change a line here and it shows everywhere. */
+  /* Social Links: socials, the website and email. Add or change a line here and it shows everywhere. */
   var FIND_US = [
     ['TikTok', 'alteriaarchive', 'https://www.tiktok.com/@alteriaarchive'],
     ['Instagram', 'alteriaarchive', 'https://www.instagram.com/alteriaarchive'],
@@ -3397,7 +3397,7 @@
     ['YouTube', 'AlteriaArchive', 'https://www.youtube.com/@AlteriaArchive']
   ];
   screens.findus = function () {
-    var onSite = !!window.ARCHIVE, h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Find us</h1></div></div>';
+    var onSite = !!window.ARCHIVE, h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (S.lastSec || 'today') + '" aria-label="Back">' + BACK_SVG + '</button><h1>Social Links</h1></div></div>';
     h += '<p class="muted center">New decks, readings and behind-the-scenes, wherever you like to scroll. Tap any of these to open it.</p><div class="panel findus">';
     var row = function (name, sub, url, ic) { return '<a class="fu-row" href="' + url + '" target="_blank" rel="noopener"><span class="tm-ic">' + Icon(ic || 'link') + '</span><span class="grow"><b>' + esc(name) + '</b><span class="small muted">' + esc(sub) + '</span></span><span class="muted">›</span></a>'; };
     h += FIND_US.map(function (x) { return row(x[0], x[1], x[2]); }).join('');
