@@ -3607,7 +3607,7 @@
     return '<span class="mk mk-' + kind + '"><span class="mk-art" style="background-image:url(&quot;' + esc(src) + '&quot;)"></span></span>';
   }
   function shopCardLink(t, card) {
-    if (!shown('shop') || !t || !(t.images && t.images.art) || t.publicDomain || !/^major-/.test(card.id)) return '';
+    if (!shown('shop') || !t || !(t.images && t.images.art) || t.publicDomain) return '';
     return '<button class="panel row shop-card-link" data-act="shopCard" data-deck="' + t.id + '" data-id="' + card.id + '">' + merchMock('poster', shopArt(t, card.id)) +
       '<span class="grow"><b>Get this card</b><span class="small muted">' + esc(card.name) + ' from ' + esc(t.name) + ' on posters, stickers, pillows and more</span></span><span class="accent">›</span></button>';
   }
@@ -3615,14 +3615,25 @@
     var ds = shopDecks(); if (!ds.length) return '';
     var cur = ds.filter(function (t) { return t.id === SHOPV.mDeck; })[0] || ds.filter(function (t) { return t.id === TH.current().id; })[0] || ds[0];
     var kind = SHOPV.mKind || 'poster';
-    var h = '<section class="shop-sec merch-sec"><div class="shop-sec-h"><h2>Merch</h2></div>';
+    var h = '<section class="shop-sec merch-sec">';
     h += '<div class="merch-sels"><label class="merch-sel"><span class="small muted">Deck</span><select id="merchDeckSel">' + ds.map(function (t) { return '<option value="' + t.id + '"' + (t.id === cur.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></label>';
+    var arc = SHOPV.mArc === 'minor' ? 'minor' : 'major';
+    h += '<label class="merch-sel"><span class="small muted">Arcana</span><select id="merchArcSel"><option value="major"' + (arc === 'major' ? ' selected' : '') + '>Major</option><option value="minor"' + (arc === 'minor' ? ' selected' : '') + '>Minor</option></select></label>';
     h += '<label class="merch-sel"><span class="small muted">Product</span><select id="merchKindSel">' + MERCH_KINDS.map(function (k) { return '<option value="' + k[0] + '"' + (k[0] === kind ? ' selected' : '') + '>' + esc(k[1]) + '</option>'; }).join('') + '</select></label></div>';
-    h += '<div class="shop-grid mk-grid merch-grid">' + majorIds().map(function (id) {
+    var tile = function (id) {
       var c = window.TarotData.byId(id), real = cardItems(cur.id, id).filter(function (it) { return !it.kind || it.kind === kind; })[0];
       if (real) return shopTile(real);
       return '<button class="shop-tile mk-tile" data-act="shopCard" data-deck="' + cur.id + '" data-id="' + id + '"><span class="shop-img mk-img">' + merchMock(kind, shopArt(cur, id)) + '</span><span class="shop-t">' + esc(c.name) + '</span><span class="shop-p small muted">Coming soon</span></button>';
-    }).join('') + '</div>';
+    };
+    if (arc === 'major') h += '<div class="shop-grid mk-grid merch-grid">' + majorIds().map(tile).join('') + '</div>';
+    else {
+      var open = SHOPV.mOpen || (SHOPV.mOpen = { cups: true });
+      ['cups', 'pentacles', 'swords', 'wands'].forEach(function (su) {
+        var ids = window.TarotData.DECK.filter(function (c) { return c.suit === su; }).map(function (c) { return c.id; });
+        h += '<details class="merch-suit" data-suit="' + su + '"' + (open[su] ? ' open' : '') + '><summary><span>' + esc(window.TarotData.SUITS[su].name) + '</span><span class="small muted">' + ids.length + ' cards</span></summary>' +
+          '<div class="shop-grid mk-grid merch-grid">' + ids.map(tile).join('') + '</div></details>';
+      });
+    }
     if (window.ARCHIVE) h += '<p class="center small"><a href="about.html#letters">Hear when it’s ready ›</a></p>';
     return h + '</section>';
   }
@@ -3654,7 +3665,7 @@
   function shopDecksSoon() {
     var b = backCssSmall().replace(/"/g, '&quot;');
     return '<div class="shop-soon deco panel"><div class="shop-stack" aria-hidden="true"><i style="background:' + b + '"></i><i style="background:' + b + '"></i><i style="background:' + b + '"></i></div>' +
-      '<div class="grow"><h3>Printed decks</h3><p class="small muted">The Alteria decks, as real cards you can shuffle.</p>' +
+      '<div class="grow"><h3>Physical decks</h3><p class="small muted">The Alteria decks, as real cards you can shuffle.</p>' +
       (window.ARCHIVE ? '<a class="small" href="about.html#letters">Hear when they’re ready ›</a>' : '') + '</div></div>';
   }
   // until the first merch is in the shop: a placeholder in the same style as the printed decks
@@ -3663,31 +3674,34 @@
       '<div class="grow"><h3>Merch</h3><p class="small muted">Deck art on posters, stickers, magnets, pillows and more, made when you order it.</p>' +
       (window.ARCHIVE ? '<a class="small" href="about.html#letters">Hear when it’s ready ›</a>' : '') + '</div></div>';
   }
+  /* The Archive Shop: two shops, one cart. Printed Decks sells the cards; Merch sells everything else. */
   function shopMerch() {
     if (SHOPV.deck) { var sdt = TH.list().filter(function (x) { return x.id === SHOPV.deck; })[0]; if (sdt) return SHOPV.card ? shopCardHTML(sdt, SHOPV.card) : shopDeckHTML(sdt); SHOPV.deck = SHOPV.card = null; }
-    var onSite = !!window.ARCHIVE, D = shopData(), cats = D.cats, items = D.items;
-    var has = function (id) { return items.some(function (i) { return i.cat === id; }); };
-    var shownCats = cats.filter(function (c) { return c.id === 'decks' || has(c.id); });
-    if (SHOPV.cat !== 'all' && !shownCats.some(function (c) { return c.id === SHOPV.cat; })) SHOPV.cat = 'all';
-    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (onSite ? 'shop' : (S.lastSec || 'today')) + '" aria-label="Back">' + BACK_SVG + '</button><h1>Shop</h1></div></div>';
-    h += '<div class="shop-hero deco panel"><div class="shop-kick">Alteria Archive</div><h2 class="nocaps">The Archive Shop</h2></div>';
-    if (shownCats.length > 1) h += '<div class="chips shop-chips" role="tablist">' + [{ id: 'all', name: 'All' }].concat(shownCats).map(function (c) { return '<button role="tab" aria-selected="' + (SHOPV.cat === c.id) + '" class="chip' + (SHOPV.cat === c.id ? ' on' : '') + '" data-act="shopCat" data-id="' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
-    var section = function (c, limit) {
-      var list = items.filter(function (i) { return i.cat === c.id; });
-      var out = '<section class="shop-sec"><div class="shop-sec-h"><h2>' + esc(c.name) + '</h2></div>';
-      if (c.id === 'decks' && !list.length) return out + shopDecksSoon() + '</section>';
-      var more = limit && list.length > limit;
-      out += '<div class="shop-grid">' + list.slice(0, more ? limit : list.length).map(shopTile).join('') + '</div>';
-      if (more) out += '<button class="btn ghost sm block shop-more" data-act="shopCat" data-id="' + c.id + '">See all ' + list.length + ' ›</button>';
-      return out + '</section>';
-    };
-    if (SHOPV.cat === 'all') {
-      h += shownCats.map(function (c) { return section(c, 4); }).join('');
-      h += shopByCardHTML();
-    } else h += section(cats.filter(function (c) { return c.id === SHOPV.cat; })[0], 0);
-    if (!onSite) h += '<p class="small muted center shop-foot">Buying opens in your browser. Don’t want a shop in your app? Hide it in Settings&nbsp;›&nbsp;Show in the app.</p>';
-    else if (items.length) h += '<p class="small muted center shop-foot">Checkout happens on our print partner’s secure store.</p>';
-    return h;
+    var onSite = !!window.ARCHIVE, D = shopData(), items = D.items;
+    var foot = !onSite ? '<p class="small muted center shop-foot">Buying opens in your browser. Don’t want a shop in your app? Hide it in Settings&nbsp;›&nbsp;Show in the app.</p>' : '';
+    var top = function (title, act, tab) { return '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="' + act + '"' + (tab ? ' data-tab="' + tab + '"' : '') + ' aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + title + '</h1></div></div>'; };
+    if (SHOPV.view === 'decks') {
+      var dl = items.filter(function (i) { return i.cat === 'decks'; });
+      return top('Physical Decks', 'shopHome') + (dl.length ? '<div class="shop-grid">' + dl.map(shopTile).join('') + '</div>' : shopDecksSoon()) + foot;
+    }
+    if (SHOPV.view === 'merch') {
+      var h = top('Merch', 'shopHome');
+      D.cats.filter(function (c) { return c.id !== 'decks'; }).forEach(function (c) {
+        var list = items.filter(function (i) { return i.cat === c.id && !i.card; });
+        if (list.length) h += '<section class="shop-sec"><div class="shop-sec-h"><h2>' + esc(c.name) + '</h2></div><div class="shop-grid">' + list.map(shopTile).join('') + '</div></section>';
+      });
+      return h + shopByCardHTML() + foot;
+    }
+    var h2 = top('Shop', 'tab', onSite ? 'shop' : (S.lastSec || 'today'));
+    h2 += '<div class="shop-hero deco panel"><div class="shop-kick">Alteria Archive</div><h2 class="nocaps">The Archive Shop</h2></div>';
+    var seen = {}, backs = shopDecks().map(function (t) { var b = TH.backTheme(t); return b.images && b.images.back ? b.base + b.images.back : ''; }).filter(function (u) { if (!u || seen[u]) return false; seen[u] = 1; return true; }).slice(0, 5);
+    var fan = backs.length ? '<span class="door-fan" aria-hidden="true">' + backs.map(function (u, i) { return '<img src="' + esc(u) + '" alt="" style="--i:' + (i - (backs.length - 1) / 2) + '">'; }).join('') + '</span>' : '<span class="shop-read-ic" aria-hidden="true">' + Icon('deckstack') + '</span>';
+    // the Merch door shows a product mock-up once there is one (SHOP_DATA.merchImg); until then the bag
+    var mImg = (window.SHOP_DATA || {}).merchImg;
+    var mPic = mImg ? '<span class="door-pic" aria-hidden="true"><img src="' + esc(mImg) + '" alt=""></span>' : '<span class="door-slot"><span class="shop-read-ic" aria-hidden="true">' + Icon('bag') + '</span></span>';
+    h2 += '<button class="door panel door-decks" data-act="shopView" data-id="decks">' + fan + '<span class="grow"><span class="shop-kick nocaps">Cards</span><b class="door-t">Physical Decks</b><span class="small muted">The Alteria decks, as real cards you can shuffle.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
+    h2 += '<button class="door panel" data-act="shopView" data-id="merch">' + mPic + '<span class="grow"><span class="shop-kick nocaps">Everything Else</span><b class="door-t">Merch</b><span class="small muted">Any card on posters, stickers, magnets, pillows and backpacks.</span></span><span class="door-chev" aria-hidden="true">›</span></button>';
+    return h2 + foot;
   }
   /* In the app the Shop is the merch shop. On the website it is a doorway: readings on top, the shop under. */
   screens.merch = shopMerch;
@@ -4017,6 +4031,8 @@
       if ($('#stage')) closeStage();
       go(window.ARCHIVE ? 'merch' : 'shop'); window.scrollTo(0, 0);
     },
+    shopView: function (el) { SHOPV.view = el.getAttribute('data-id'); render(); window.scrollTo(0, 0); },
+    shopHome: function () { SHOPV.view = null; render(); window.scrollTo(0, 0); },
     shopBack: function () { SHOPV.card = null; SHOPV.deck = null; render(); },
     shopCat: function (el) { SHOPV.cat = el.getAttribute('data-id'); render(); window.scrollTo(0, 0); },
     shopItem: function (el) {
@@ -4746,6 +4762,10 @@
     if (e.target.id === 'atmQ') { ATMV.q = e.target.value; ATMV.open = null; var L = document.getElementById('atmLib'); if (L) L.innerHTML = atmLibHTML(); return; }
     if (e.target.id === 'dreamQ') { var r = $('#dreamRes'); if (r) r.innerHTML = dreamResults(e.target.value); }
   });
+  document.addEventListener('toggle', function (e) {
+    var d = e.target; if (!d.classList || !d.classList.contains('merch-suit')) return;
+    (SHOPV.mOpen || (SHOPV.mOpen = {}))[d.getAttribute('data-suit')] = d.open;
+  }, true);
   document.addEventListener('change', function (e) {
     if (e.target.id === 'sysSel') { S.sys = e.target.value; save(); render(); window.scrollTo(0, 0); return; }
     if (e.target.id === 'saSel') { var f = document.createElement('i'); f.setAttribute('data-id', e.target.value); actions.spreadAboutGo(f); return; }
@@ -4753,6 +4773,7 @@
     if (e.target.id === 'topicSel' && e.target.value === 'own') { R.topic = 'own'; render(); return; }
     if (e.target.id === 'topicSel') { var tp = topicById(e.target.value); if (tp) { var fake = document.createElement('i'); fake.setAttribute('data-id', tp.id); actions.topicPick(fake); } else { R.topic = null; render(); } return; }
     if (e.target.id === 'merchDeckSel') { SHOPV.mDeck = e.target.value; render(); return; }
+    if (e.target.id === 'merchArcSel') { SHOPV.mArc = e.target.value; render(); return; }
     if (e.target.id === 'merchKindSel') { SHOPV.mKind = e.target.value; render(); return; }
     if (e.target.id === 'runeSpreadSel') { S.runeSpread = e.target.value; save(); render(); return; }
     if (e.target.id === 'crysSpreadSel') { S.crysSpread = e.target.value; save(); render(); return; }
@@ -4782,6 +4803,7 @@
     if (LIVE.guest && S.tab === 'room') { liveLeave(); return true; }
     if ($('#stage')) { if (!popStage()) closeStage(); return true; }
     if ((S.tab === 'merch' || (S.tab === 'shop' && !window.ARCHIVE)) && SHOPV.deck) { actions.shopBack(); return true; }
+    if ((S.tab === 'merch' || (S.tab === 'shop' && !window.ARCHIVE)) && SHOPV.view) { actions.shopHome(); return true; }
     if (document.body.classList.contains('clean')) { document.body.classList.remove('clean'); render(); return true; }
     if (S.tab === 'tarot' && (R.draw || R.fan)) { R.draw = null; R.fan = null; render(); return true; }
     if (S.tab === 'deck') { go('library'); return true; }

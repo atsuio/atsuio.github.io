@@ -12,6 +12,7 @@
     info: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor"/>',
     expand: '<path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/>',
     hand: '<rect x="6.5" y="3.5" width="11" height="17" rx="1.8"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/>',
+    deckstack: '<rect x="8" y="4.5" width="10" height="15" rx="1.6"/><path d="M5.6 7.2 5 17.6a1.6 1.6 0 0 0 1.5 1.7"/><path d="M13 9.5l1.2 2.5L13 14.5 11.8 12z"/>',
     bag: '<path d="M5.5 8h13l-1.1 11a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.6a3 3 0 0 1 6 0V8"/>',
     wave: '<path d="M3.5 12h2l2-5 3 10 3-13 3 11 2-3h2"/>',
     menu: '<path d="M5 7.5h14M5 12h14M5 16.5h14"/>',
