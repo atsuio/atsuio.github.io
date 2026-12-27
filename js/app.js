@@ -3408,8 +3408,14 @@
   function shopDecksSoon() {
     var b = backCssSmall().replace(/"/g, '&quot;');
     return '<div class="shop-soon deco panel"><div class="shop-stack" aria-hidden="true"><i style="background:' + b + '"></i><i style="background:' + b + '"></i><i style="background:' + b + '"></i></div>' +
-      '<div class="grow"><div class="shop-kick">In the works</div><h3>Printed decks</h3><p class="small muted">The Alteria decks, as real cards you can shuffle. Proofs are being made and checked first.</p>' +
+      '<div class="grow"><h3>Printed decks</h3><p class="small muted">The Alteria decks, as real cards you can shuffle. Proofs are being made and checked first.</p>' +
       (window.ARCHIVE ? '<a class="small" href="about.html#letters">Hear when they’re ready ›</a>' : '') + '</div></div>';
+  }
+  // until the first merch is in the shop: a placeholder in the same style as the printed decks
+  function shopMerchSoon() {
+    return '<div class="shop-soon deco panel"><div class="shop-ph" aria-hidden="true"><span>Merch</span></div>' +
+      '<div class="grow"><h3>Merch</h3><p class="small muted">Deck art on prints, stickers, pillows, blankets and more, made when you order it.</p>' +
+      (window.ARCHIVE ? '<a class="small" href="about.html#letters">Hear when it’s ready ›</a>' : '') + '</div></div>';
   }
   function shopMerch() {
     var onSite = !!window.ARCHIVE, D = shopData(), cats = D.cats, items = D.items;
@@ -3417,19 +3423,18 @@
     var shownCats = cats.filter(function (c) { return c.id === 'decks' || has(c.id); });
     if (SHOPV.cat !== 'all' && !shownCats.some(function (c) { return c.id === SHOPV.cat; })) SHOPV.cat = 'all';
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="' + (onSite ? 'shop' : (S.lastSec || 'today')) + '" aria-label="Back">' + BACK_SVG + '</button><h1>Shop</h1></div></div>';
-    h += '<div class="shop-hero deco panel"><div class="shop-kick">Alteria Archive</div><h2>The Archive Shop</h2><p class="small muted">Deck art on prints, cloth and more. Each piece is made when you order it and shipped to your door.</p></div>';
+    h += '<div class="shop-hero deco panel"><div class="shop-kick">Alteria Archive</div><h2 class="nocaps">The Archive Shop</h2></div>';
     if (shownCats.length > 1) h += '<div class="chips shop-chips" role="tablist">' + [{ id: 'all', name: 'All' }].concat(shownCats).map(function (c) { return '<button role="tab" aria-selected="' + (SHOPV.cat === c.id) + '" class="chip' + (SHOPV.cat === c.id ? ' on' : '') + '" data-act="shopCat" data-id="' + c.id + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
     var section = function (c, limit) {
       var list = items.filter(function (i) { return i.cat === c.id; });
-      var out = '<section class="shop-sec"><div class="shop-sec-h"><h2>' + esc(c.name) + '</h2><span class="small muted">' + esc(c.blurb || '') + '</span></div>';
-      if (c.id === 'decks' && !list.length) return out + shopDecksSoon() + '</section>';
+      var out = '<section class="shop-sec"><div class="shop-sec-h"><h2>' + esc(c.name) + '</h2></div>';
+      if (c.id === 'decks' && !list.length) return out + shopDecksSoon() + (items.length ? '' : shopMerchSoon()) + '</section>';
       var more = limit && list.length > limit;
       out += '<div class="shop-grid">' + list.slice(0, more ? limit : list.length).map(shopTile).join('') + '</div>';
       if (more) out += '<button class="btn ghost sm block shop-more" data-act="shopCat" data-id="' + c.id + '">See all ' + list.length + ' ›</button>';
       return out + '</section>';
     };
     if (SHOPV.cat === 'all') {
-      if (!items.length) h += '<p class="center small muted shop-empty">The first pieces are being made. Check back soon.</p>';
       h += shownCats.map(function (c) { return section(c, 4); }).join('');
     } else h += section(cats.filter(function (c) { return c.id === SHOPV.cat; })[0], 0);
     if (!onSite) h += '<p class="small muted center shop-foot">Buying opens in your browser. Don’t want a shop in your app? Hide it in Settings&nbsp;›&nbsp;Show in the app.</p>';

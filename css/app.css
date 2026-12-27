@@ -1711,3 +1711,8 @@ html.wide-text .bk-text { letter-spacing: .04em; word-spacing: .16em; line-heigh
 .app-perks { display: grid; gap: 12px; }
 .app-perk { display: grid; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }
 .app-perk:last-child { border-bottom: 0; padding-bottom: 0; }
+
+/* shop: placeholder picture for merch that isn't in yet */
+.shop-ph { flex: none; width: 74px; height: 104px; margin: 4px 8px 4px 4px; border-radius: 10px; border: 1px dashed color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); display: flex; align-items: center; justify-content: center; }
+.shop-ph span { font-family: var(--font-display); color: var(--accent); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; }
+.shop-soon + .shop-soon { margin-top: 12px; }
