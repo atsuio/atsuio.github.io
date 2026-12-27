@@ -3617,7 +3617,7 @@
   var SHOPV = { cat: 'all', deck: null, card: null };
   /* ---------- shop by card: every painted deck's Major Arcana, each card on the first products. Until the print
      partner's products are in, the deck art stands in, so the shape of the shop is already right. ---------- */
-  var MERCH_KINDS = [['poster', 'Poster'], ['sticker', 'Sticker'], ['magnet', 'Magnet'], ['pillow', 'Pillow']];
+  var MERCH_KINDS = [['poster', 'Poster'], ['sticker', 'Sticker'], ['magnet', 'Magnet'], ['pillow', 'Pillow'], ['rug', 'Area Rug']];
   function shopDecks() { return decksInOrder().filter(function (t) { return t.images && t.images.art && !t.publicDomain; }); }
   function shopArt(t, id) { return Themes.artUrl(t, id); }
   function majorIds() { var o = []; for (var i = 0; i < 22; i++) o.push('major-' + ('0' + i).slice(-2)); return o; }
