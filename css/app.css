@@ -1695,3 +1695,6 @@ body.tab-read #app h2 { text-align: center; }
 .lo-shu .sq.lots b { font-size: 20px; }
 .lo-shu-tbl { margin: 8px auto; border-collapse: collapse; }
 .lo-shu-tbl td { width: 44px; height: 44px; text-align: center; border: 1px solid color-mix(in srgb, var(--rd-head, var(--accent)) 45%, transparent); font-size: 20px; }
+
+/* the bold label that starts a paragraph in a book (Keywords., Upright., Aries…) takes the deck color too */
+.bk-text p > b:first-child { color: color-mix(in srgb, var(--rd-head, var(--accent)) 85%, var(--rd-ink, var(--text))); }
