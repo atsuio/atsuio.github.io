@@ -1828,3 +1828,5 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 .early-note b { color: var(--accent); }
 .bk-title-page .early-note { margin: 12px 0; }
 .early-foot { margin: 18px 0 6px; opacity: .8; }
+.journal-it > .chips.tags { margin-bottom: 10px; }
+.feel-hint { max-width: 34em; margin: 14px auto; font-style: italic; }

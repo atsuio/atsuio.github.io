@@ -1619,9 +1619,9 @@
   }
   function sysLabel(k) { return k === 'runes' ? 'Runes' : k === 'crystals' ? 'Crystals' : 'Lenormand'; }
   function sysJournalHTML(saved) {
-    if (window.ARCHIVE) return '';
+    if (window.ARCHIVE) return '<p class="center small muted feel-hint">' + esc(FEEL_HINT) + '</p>';
     if (saved) return '<p class="center small muted">Saved to your journal.</p>';
-    return '<h2>Journal it</h2><div class="panel journal-it deco"><label for="jnote2" class="small accent">What does this bring to mind?</label><textarea id="jnote2" rows="3" placeholder="A line or two is plenty"></textarea><button class="btn block" data-act="sysSave">Save to journal</button></div>';
+    return '<h2>Journal it</h2><div class="panel journal-it deco">' + feelRow(SYSFEEL.v, 'sysFeel') + '<label for="jnote2" class="small accent">What does this bring to mind?</label><textarea id="jnote2" rows="3" placeholder="A line or two is plenty"></textarea><button class="btn block" data-act="sysSave">Save to journal</button></div>';
   }
   // the deck list for Lenormand, with "match my tarot deck" first
   // a section that folds open and shut; remembers its state (S.setOpen), and starts open when it holds what's in use
@@ -2057,7 +2057,7 @@
   function sysFinish(X, cfg) {
     X.draw = cfg.make(X.picked.map(function (i) { return X.fan[i]; }));
     X.lastPicked = X.picked.slice(); X.fan = null; X.picked = []; X.revealed = X.draw.map(function () { return !!cfg.dealtOpen; });
-    X.saved = false; X.justDealt = true; haptic('deal'); render();
+    X.saved = false; SYSFEEL.v = ""; X.justDealt = true; haptic('deal'); render();
   }
   function sysPickForMe(X, cfg) {
     if (!X.fan) return; var left = [];
@@ -2189,6 +2189,14 @@
   }
 
   /* ---------- journal: one-tap tags, a question from the cards, and a look back in a week or a month ---------- */
+  // how the card felt to see: the reaction is the reading
+  var FEELINGS = ['Relieved', 'Hopeful', 'Calm', 'Excited', 'Surprised', 'Uneasy', 'Sad', 'Confused', 'Annoyed', 'Nothing much'];
+  var FEEL_HINT = 'Notice how you felt the moment you saw it. That reaction tells you more than the card’s meaning does.';
+  var SYSFEEL = { v: '' };
+  function feelRow(cur, act) {
+    return '<div class="small accent">How did you feel when you saw it?</div><div class="chips tags">' + FEELINGS.map(function (f) {
+      return '<button class="chip' + (cur === f ? ' on' : '') + '" data-act="' + act + '" data-id="' + esc(f) + '" aria-pressed="' + (cur === f) + '">' + esc(f) + '</button>'; }).join('') + '</div>';
+  }
   var JOURNAL_TAGS = ['Love', 'Work', 'Money', 'Family', 'Friends', 'Self', 'Health', 'Creative', 'Spiritual', 'A decision'];
   var SUIT_PROMPTS = {
     major: ['%c is a big card. What larger change might it be pointing at?', 'Where is “%k” already showing up in your life?', 'If %c were advice from a friend, what would they be telling you?'],
@@ -2208,9 +2216,9 @@
   function keepNote() { var n = $('#jnote'); if (n && R.j) R.j.note = n.value; }
   // the reading journal and sharing are app-only: the website simply leaves them out
   function journalPanel() {
-    if (window.ARCHIVE) return '';
+    if (window.ARCHIVE) return '<p class="center small muted feel-hint">' + esc(FEEL_HINT) + '</p>';
     var J = R.j || (R.j = { tags: [], note: '', back: 0 });
-    var h = '<h2>Journal it</h2><div class="panel journal-it deco">';
+    var h = '<h2>Journal it</h2><div class="panel journal-it deco">' + feelRow(J.feel, 'jFeel');
     h += '<div class="small muted">What’s it about? (tap any)</div><div class="chips tags">' + JOURNAL_TAGS.map(function (t) {
       return '<button class="chip' + (J.tags.indexOf(t) >= 0 ? ' on' : '') + '" data-act="jTag" data-id="' + esc(t) + '" aria-pressed="' + (J.tags.indexOf(t) >= 0) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
     h += '<label for="jnote" class="small accent">' + esc(cardPrompt(R.draw)) + '</label><textarea id="jnote" rows="3" placeholder="A line or two is plenty">' + esc(J.note) + '</textarea>';
@@ -2264,6 +2272,7 @@
         L.push('- **' + (pos ? pos.label + ':** ' : '** ') + card.name + (c.rev ? ' (reversed)' : '') + ' · ' + (c.rev ? card.reversed : card.upright));
       });
       L.push('');
+      if (j.feel) L.push('Felt: ' + j.feel, '');
       if (j.tags && j.tags.length) L.push('Tags: ' + j.tags.join(', '), '');
       if (j.note) L.push((j.prompt ? '_' + j.prompt + '_\n\n' : '') + j.note, '');
       if (j.later) L.push('**Looking back (' + fmtDate(j.laterAt) + '):** ' + j.later, '');
@@ -4407,7 +4416,7 @@
       var q = $('#lq'); LR.q = q ? q.value.trim() : ''; var sp = lenSpread(), deck = []; for (var i = 1; i <= 36; i++) deck.push(i);
       if (use3d()) { sysShuffle(LR, lenCfg()); return; }
       for (i = deck.length - 1; i > 0; i--) { var j = T.int(i + 1), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
-      LR.draw = deck.slice(0, sp.cols * sp.rows); LR.saved = false; haptic('flip'); render(); window.scrollTo(0, 0);
+      LR.draw = deck.slice(0, sp.cols * sp.rows); LR.saved = false; SYSFEEL.v = ""; haptic('flip'); render(); window.scrollTo(0, 0);
     },
     lenAgain: function () { sysReset(LR); render(); window.scrollTo(0, 0); },
     len3d: function (el) { sysAct(LR, lenCfg(), el); },
@@ -4424,7 +4433,7 @@
       if (S.sys === 'runes' && RR.draw) { var rs = runeSpread(); e = { t: t, sys: 'runes', spread: rs.id, spreadName: rs.name, q: RR.q, cards: [], runes: RR.draw.map(function (d, k) { return { i: d.i, merk: d.merk, face: d.face, pos: rs.cast ? null : rs.positions[k].label }; }) }; RR.saved = true; }
       else if (S.sys === 'crystals' && CR.draw) { var cs = crysSpread(); e = { t: t, sys: 'crystals', spread: cs.id, spreadName: cs.name, q: CR.q, cards: [], stones: CR.draw.map(function (d, k) { return { id: d.id, pos: crysPos(cs, d, k).label }; }) }; CR.saved = true; }
       else if (S.sys === 'lenormand' && LR.draw) { var ls = lenSpread(); e = { t: t, sys: 'lenormand', spread: ls.id, spreadName: ls.name, q: LR.q, cards: [], len: LR.draw.slice() }; if (ls.gt) e.me = lenQ(); LR.saved = true; }
-      if (!e) return; if (note) e.note = note;
+      if (!e) return; if (note) e.note = note; if (SYSFEEL.v) e.feel = SYSFEEL.v; SYSFEEL.v = '';
       S.journal.unshift(e); S.journal = S.journal.slice(0, 500); save(); haptic('pick'); render();
     },
     sys: function (el) { S.sys = el.getAttribute('data-id'); save(); render(); window.scrollTo(0, 0); },
@@ -4432,7 +4441,7 @@
     runeDraw: function () {
       if (RR.busy) return; var q = $('#rq'); RR.q = q ? q.value.trim() : '';
       if (use3d()) { sysShuffle(RR, runeCfg()); return; }
-      var bagEl = null, go = function () { RR.busy = false; RR.draw = drawRunes(); RR.saved = false; render(); window.scrollTo(0, 0); };
+      var bagEl = null, go = function () { RR.busy = false; RR.draw = drawRunes(); RR.saved = false; SYSFEEL.v = ""; render(); window.scrollTo(0, 0); };
       haptic('flip'); if (S.sound !== false && window.ArcanaSound) ArcanaSound.play('tick');
       if (bagEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) { RR.busy = true; bagEl.classList.add('shake'); setTimeout(go, 650); } else go();
     },
@@ -4443,7 +4452,7 @@
     crysDraw: function () {
       if (CR.busy) return; var q = $('#cq'); CR.q = q ? q.value.trim() : '';
       if (use3d()) { sysShuffle(CR, crysCfg()); return; }
-      var bagEl = $('.crys-deck'), go = function () { CR.busy = false; CR.draw = drawCrystals(); CR.saved = false; render(); window.scrollTo(0, 0); };
+      var bagEl = $('.crys-deck'), go = function () { CR.busy = false; CR.draw = drawCrystals(); CR.saved = false; SYSFEEL.v = ""; render(); window.scrollTo(0, 0); };
       haptic('flip'); if (S.sound !== false && window.ArcanaSound) ArcanaSound.play('tick');
       if (bagEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) { CR.busy = true; bagEl.classList.add('shake'); setTimeout(go, 650); } else go();
     },
@@ -4610,6 +4619,8 @@
     },
     realUndo: function () { R.real.picks.pop(); render(); },
     realCancel: function () { R.real = null; render(); },
+    jFeel: function (el) { var J = R.j || (R.j = { tags: [], note: '', back: 0 }), f = el.getAttribute('data-id'); keepNote(); J.feel = J.feel === f ? '' : f; haptic('tick'); render(); },
+    sysFeel: function (el) { var f = el.getAttribute('data-id'), n = $('#jnote2'), keep = n ? n.value : ''; SYSFEEL.v = SYSFEEL.v === f ? '' : f; haptic('tick'); render(); n = $('#jnote2'); if (n) n.value = keep; },
     jTag: function (el) { var J = R.j || (R.j = { tags: [], note: '', back: 0 }), t = el.getAttribute('data-id'), k = J.tags.indexOf(t); keepNote(); if (k >= 0) J.tags.splice(k, 1); else J.tags.push(t); haptic('tick'); render(); },
     jBack: function (el) {
       var J = R.j || (R.j = { tags: [], note: '', back: 0 }); keepNote(); J.back = +el.getAttribute('data-id');
@@ -4624,7 +4635,7 @@
       var sp = window.Spreads.filter(function (s) { return s.id === R.spreadId; })[0];
       var J = R.j || { tags: [], back: 0 }, note = $('#jnote') ? $('#jnote').value.trim() : '', t = Date.now();
       var e = { t: t, spread: sp.id, spreadName: sp.name, q: R.question, about: R.topic === 'own' && R.topicOwn ? R.topicOwn : undefined, cards: R.draw.map(function (d) { return d.deck ? { id: d.card.id, rev: d.reversed, deck: d.deck } : { id: d.card.id, rev: d.reversed }; }) };
-      if (R.isReal) e.real = true; if (J.tags.length) e.tags = J.tags.slice(); if (note) { e.note = note; e.prompt = cardPrompt(R.draw); }
+      if (R.isReal) e.real = true; if (J.feel) e.feel = J.feel; if (J.tags.length) e.tags = J.tags.slice(); if (note) { e.note = note; e.prompt = cardPrompt(R.draw); }
       if (J.back) { e.backAt = lookBackTime(t, J.back); e.backDays = J.back; remindNative(e); }
       S.journal.unshift(e); S.journal = S.journal.slice(0, 500); R.saved = true; R.jBack = J.back; R.j = null; save(); haptic('pick'); render();
     },
@@ -4638,6 +4649,7 @@
         else hs += (j.len.length > 9 ? (function () { var qi = j.len.indexOf(j.me || 29), nr = lenNear(qi);
           return '<div class="len-stage gt" style="padding:8px 2px"><div class="len-grid" style="--cols:9">' + j.len.map(function (n, k) { return '<span class="len-at' + (k === qi ? ' focus' : '') + (nr.indexOf(k) >= 0 ? ' near' : '') + '">' + Lenormand.card(lenCard(n), lenStyle()) + '</span>'; }).join('') + '</div></div>' +
             (qi >= 0 ? '<div class="panel small"><b>' + esc(lenCard(j.len[qi]).name) + '</b> landed in the house of the ' + esc(lenCard(qi + 1).name) + '. Around it: ' + nr.map(function (k) { return esc(lenCard(j.len[k]).name); }).join(', ') + '.</div>' : ''); })() : j.len.map(function (n) { var c = lenCard(n); return '<div class="panel row"><span class="len-thumb">' + Lenormand.card(c, lenStyle()) + '</span><div class="grow"><b>' + c.n + ' · ' + esc(c.name) + '</b><div class="small">' + esc(lenText(c)) + '</div></div></div>'; }).join(''));
+        if (j.feel && !privOn()) hs += '<p class="center small accent">You felt: ' + esc(j.feel.toLowerCase()) + '</p>';
         if (j.note && privOn()) hs += '<div class="panel small muted center">Your note is hidden right now.</div>'; else if (j.note) hs += '<div class="panel"><p>' + esc(j.note) + '</p></div>';
         hs += '<div class="btns"><button class="btn" data-act="closeSheet">Close</button></div>';
         openSheet(hs); return;
@@ -4649,6 +4661,7 @@
         return '<div class="panel row"><div style="width:56px;flex:none">' + TH.cardHTML(card, { theme: themeOf(c), faceUp: true, reversed: c.rev }) + '</div><div class="grow"><div class="small muted">' + esc(pos ? pos.label : '') + (c.deck && themeById(c.deck) ? ' · ' + esc(themeById(c.deck).name) : '') + '</div><b>' + esc(card.name) + (c.rev ? ' (rev)' : '') + '</b><div class="small">' + esc(c.rev ? card.reversed : card.upright) + '</div></div></div>';
       }).join('');
       if (j.real || (j.tags && j.tags.length)) h += '<div class="chips center-chips">' + (j.real ? '<span class="chip on">✋︎ Own deck</span>' : '') + (j.tags || []).map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</div>';
+      if (j.feel && !privOn()) h += '<p class="center small accent">You felt: ' + esc(j.feel.toLowerCase()) + '</p>';
       if (j.note && privOn()) h += '<div class="panel small muted center">Your note is hidden right now.</div>';
       else if (j.note) h += '<div class="panel">' + (j.prompt ? '<div class="small accent">' + esc(j.prompt) + '</div>' : '') + '<p>' + esc(j.note) + '</p></div>';
       if (j.later && !privOn()) h += '<div class="panel gilt"><div class="small accent">Looking back · ' + new Date(j.laterAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '</div><p>' + esc(j.later) + '</p></div>';
