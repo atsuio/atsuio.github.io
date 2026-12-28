@@ -1831,3 +1831,8 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 .journal-it > .chips.tags { margin-bottom: 10px; }
 .feel-hint { max-width: 34em; margin: 14px auto; font-style: italic; }
 .bk-disc p { margin: 0 0 10px; } .bk-disc p:last-child { margin-bottom: 0; }
+.today-head { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 12px; row-gap: 2px; min-width: 0; }
+.today-head .date { white-space: nowrap; }
+.bk-reads { grid-template-columns: repeat(2, 1fr); }
+.bk-methods { margin-bottom: 6px; }
+.bk-why { font-style: italic; }
