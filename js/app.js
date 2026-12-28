@@ -3856,6 +3856,10 @@
   }
   function clock(m) { var h = Math.floor(m / 60), mm = m % 60; return ((h + 11) % 12 + 1) + (mm ? ':' + (mm < 10 ? '0' : '') + mm : '') + (h < 12 ? ' am' : ' pm'); }
   function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  // the reader's own words, shown before anyone books (and on the About page)
+  var READER_NOTE = ['I’m not a psychic, a prophet, or some mystical sage. I’m just someone who’s really good at spotting patterns, understanding people and reading between the lines.',
+    'The cards, the runes and the charts are tools for reflection. My job is to use them to help you find the clarity you need, and sometimes the answer you already know.',
+    'So remember: the power isn’t in the method. <b>It’s in you.</b>'];
   screens.book = function () {
     var t = BOOK.tiers[BV.tier], price = t.price * (BV.after ? BOOK.afterHoursX : 1);
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="shop" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">Book a Reading</h1></div></div>';
@@ -3878,6 +3882,8 @@
     h += '<div class="bk-row"><span class="bk-ic" aria-hidden="true">' + Icon('link') + '</span><span><b>On Google Meet</b><span class="small muted">Your link comes by email once you’ve booked. Join from your phone or a computer; nothing to install on a computer.</span></span></div>';
     h += '<div class="bk-row"><span class="bk-ic" aria-hidden="true">' + Icon('me') + '</span><span><b>Voice first</b><span class="small muted">You only need to hear me. Turn your camera on if you’d like to see each other.</span></span></div>';
     h += '</div>';
+    h += '<h3 class="bk-h">4. A quick disclaimer</h3><div class="panel bk-disc deco">' + READER_NOTE.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>';
+    h += '<button class="bk-age' + (BV.ack ? ' on' : '') + '" data-act="bookAck" aria-pressed="' + !!BV.ack + '"><i>' + (BV.ack ? '✓' : '') + '</i><span><b>I understand</b><span class="small muted">This is a reflection session, not a psychic reading.</span></span></button>';
     h += '<button class="bk-age' + (BV.adult ? ' on' : '') + '" data-act="bookAdult" aria-pressed="' + BV.adult + '"><i>' + (BV.adult ? '✓' : '') + '</i><span><b>I’m 18 or older</b><span class="small muted">Live readings are for adults.</span></span></button>';
     h += '<p class="small muted bk-fine">Readings are for reflection and entertainment, not medical, mental health, legal or financial advice.</p>';
     var when = BV.after ? 'After-hours, by request' : (BV.day && BV.time != null ? (function () { var d = bookDays().filter(function (x) { return dayKey(x) === BV.day; })[0]; return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' at ' + clock(BV.time) + ' CT'; })() : 'Pick a day and time');
@@ -4080,6 +4086,7 @@
     bookDay: function (el) { BV.day = el.getAttribute('data-id'); BV.time = null; render(); var t = document.querySelector('.bk-for'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
     bookTime: function (el) { BV.time = +el.getAttribute('data-id'); render(); },
     bookAdult: function () { BV.adult = !BV.adult; render(); },
+    bookAck: function () { BV.ack = !BV.ack; render(); },
     bookMonth: function (el) { BV.month = Math.max(0, BV.month + +el.getAttribute('data-id')); render(); },
     bookRec: function (el) { BV.rec = el.getAttribute('data-id') === '1'; render(); },
     tab: function (el) { closeTopMenu(); go(el.getAttribute('data-tab')); },

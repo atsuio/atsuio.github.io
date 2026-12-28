@@ -1830,3 +1830,4 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 .early-foot { margin: 18px 0 6px; opacity: .8; }
 .journal-it > .chips.tags { margin-bottom: 10px; }
 .feel-hint { max-width: 34em; margin: 14px auto; font-style: italic; }
+.bk-disc p { margin: 0 0 10px; } .bk-disc p:last-child { margin-bottom: 0; }
