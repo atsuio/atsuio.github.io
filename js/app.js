@@ -375,8 +375,8 @@
     var c = todayCtx(), now = c.now;
     var dk = dateKey(now), dc = todayCard(dk), flipped = S.dailyFlip === dk;
     if (flipped && !(S.dailySeen && S.dailySeen.d === dk)) markSeen(dk, dc);
-    var h = '<div class="topbar"><div><h1>Today</h1><div class="date">' + esc(longDate(now)) + '</div></div>' +
-      '<p class="tagline today-tag">' + TAGLINE.replace('. ', '.<br>') + '</p></div>' + guideHint();
+    var h = '<div class="topbar"><div><h1>Today</h1><div class="date">' + esc(longDate(now)) + '</div></div></div>' +
+      '<p class="tagline today-tag">' + TAGLINE + '</p>' + guideHint();
     h += capsuleBanner() + weekStrip(now);
     if (shown('tarot')) {
       h += '<h2 class="center">Card of the Day</h2>';
