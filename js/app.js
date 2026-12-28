@@ -3221,7 +3221,7 @@
         }).join('') + '</div>';
       });
     } else {
-      h += '<p class="small muted">The Arcane Atlas by Nyx Ashby: one book for each system in Alteria, plus dreams and crystals. Readable offline.</p>';
+      h += '<p class="small muted">The Arcane Atlas by Nyx Ashby: one book for each system in Alteria, plus dreams, crystals and a guide to spotting scams. Readable offline.</p>';
       h += '<div class="book-shelf">' + (window.ARCHIVE ? '' : '<div class="bk-item"><button class="book-cover" data-act="openMyJournal" aria-label="My Journal">' + bookCoverSVG({ id: 'journal', title: 'Journal', sub: 'Yours alone' }) + '</button><div class="bc-cap"><div class="small muted">' + esc(jrCountLine().split(' · ')[0]) + '</div></div></div>') + (window.ArcanaBooks || []).map(function (b) {
         return '<div class="bk-item"><button class="book-cover" data-act="openBook" data-id="' + b.id + '" aria-label="' + esc(b.title + ': ' + b.sub) + '">' + bookCoverSVG(b) + '</button><div class="bc-cap"><div class="small muted">' + esc(b.sub) + '</div></div></div>';
       }).join('') + '</div>';
@@ -3239,7 +3239,8 @@
     numerology: { leather: '#4a3618', dark: '#1d1306' },
     dreams: { leather: '#173c4a', dark: '#061319' },
     journal: { leather: '#4a2a3a', dark: '#1a0c14' },
-    crystals: { leather: '#2b2b33', dark: '#0d0d12' }
+    crystals: { leather: '#2b2b33', dark: '#0d0d12' },
+    grift: { leather: '#3b2116', dark: '#130905' }
   };
   function bookEmblem(id) {
     var g = 'stroke="url(#bkGold)" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"', f = 'fill="url(#bkGold)"', i, out = '';
@@ -3286,6 +3287,12 @@
       [0, 8, 16].forEach(function (d) { out += '<path d="M112 ' + (232 + d) + 'q14 -6 30 0M158 ' + (232 + d) + 'q14 -6 30 0" ' + g + ' stroke-width=".9" opacity=".7"/>'; });
       out += '<path d="M118 248L196 168q8 -4 6 6L124 252z" ' + f + ' opacity=".95"/><path d="M118 248l-6 10" ' + g + ' stroke-width="1.6"/>';
       out += '<path d="M152 160a14 14 0 1 0 10 22a11 11 0 1 1 -10 -22z" ' + f + '/>';
+    } else if (id === 'grift') {
+      // a magnifying glass held over a watchful eye: looking closely at the trick
+      out += '<circle cx="150" cy="210" r="66" ' + g + ' stroke-width="1.2"/><circle cx="150" cy="210" r="58" ' + g + ' stroke-width=".8" stroke-dasharray="2 5"/>';
+      out += '<circle cx="140" cy="200" r="34" ' + g + ' stroke-width="3"/><circle cx="140" cy="200" r="28" ' + g + ' stroke-width=".9" opacity=".6"/>';
+      out += '<path d="M116 200q24 -20 48 0q-24 20 -48 0z" ' + g + ' stroke-width="1.8"/><circle cx="140" cy="200" r="7" ' + f + '/>';
+      out += '<path d="M164 224l28 28" ' + g + ' stroke-width="7"/><path d="M164 224l28 28" stroke="#130905" stroke-width="2.6" stroke-linecap="round"/>';
     } else if (id === 'dreams') {
       // a crescent moon over a closed, sleeping eye, with a few stars
       out += '<circle cx="150" cy="210" r="66" ' + g + ' stroke-width="1.2"/><circle cx="150" cy="210" r="58" ' + g + ' stroke-width=".8" stroke-dasharray="2 5"/>';
@@ -3326,7 +3333,13 @@
       '<text x="163" y="76" text-anchor="middle" font-family="Georgia, serif" font-size="11" letter-spacing="4" fill="url(#bkGold)">' + (b.id === 'journal' ? 'ALTERIA' : 'THE ARCANE ATLAS') + '</text>' +
       '<line x1="118" y1="88" x2="208" y2="88" stroke="url(#bkGold)" stroke-width=".8"/>' +
       '<g transform="translate(13 0)">' + bookEmblem(b.id) + '</g>' +
-      '<text x="163" y="336" text-anchor="middle" font-family="var(--font-display, Georgia), Georgia, serif" font-size="' + (b.title.length >= 9 ? 26 : 32) + '" letter-spacing="' + (b.title.length >= 9 ? 1 : 2) + '" fill="url(#bkGold)">' + esc(b.title.toUpperCase()) + '</text>' +
+      (b.title.length > 14 ? (function () {
+        // long titles: two lines, split at the space nearest the middle
+        var t = b.title.toUpperCase(), mid = t.length / 2, cut = -1;
+        for (var k = 0; k < t.length; k++) if (t[k] === ' ' && (cut < 0 || Math.abs(k - mid) < Math.abs(cut - mid))) cut = k;
+        var l1 = t.slice(0, cut), l2 = t.slice(cut + 1), fs = Math.max(l1.length, l2.length) > 11 ? 19 : 22;
+        return '<text text-anchor="middle" font-family="var(--font-display, Georgia), Georgia, serif" font-size="' + fs + '" letter-spacing="1" fill="url(#bkGold)"><tspan x="163" y="312">' + esc(l1) + '</tspan><tspan x="163" y="' + (312 + fs + 4) + '">' + esc(l2) + '</tspan></text>';
+      })() : '<text x="163" y="336" text-anchor="middle" font-family="var(--font-display, Georgia), Georgia, serif" font-size="' + (b.title.length >= 9 ? 26 : 32) + '" letter-spacing="' + (b.title.length >= 9 ? 1 : 2) + '" fill="url(#bkGold)">' + esc(b.title.toUpperCase()) + '</text>') +
       '<path d="M128 352h70M158 352l5-4 5 4-5 4z" stroke="url(#bkGold)" stroke-width="1" fill="url(#bkGold)"/>' +
       '<text x="163" y="396" text-anchor="middle" font-family="Georgia, serif" font-size="10" letter-spacing="3" fill="url(#bkGold)" opacity=".9">' + (b.id === 'journal' ? '' : 'NYX ASHBY') + '</text>' +
       '</g>' +
