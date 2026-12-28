@@ -1822,3 +1822,9 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 .shop-gal-mock { display: block; aspect-ratio: 1; max-width: 360px; margin: 0 auto; }
 .shop-gal > .shop-gal-mock { flex: 0 0 100%; width: 100%; max-width: none; height: 320px; aspect-ratio: auto; display: flex; align-items: center; justify-content: center; }
 .shop-gal > .shop-gal-mock .mk { height: 88%; }
+
+/* early-release notes */
+.early-note { margin: 0 0 14px; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 12px; font-size: 14px; line-height: 1.45; text-align: center; color: var(--text); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.early-note b { color: var(--accent); }
+.bk-title-page .early-note { margin: 12px 0; }
+.early-foot { margin: 18px 0 6px; opacity: .8; }

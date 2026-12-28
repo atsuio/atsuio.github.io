@@ -3335,11 +3335,14 @@
     var sp = bookSpot(bid, name); if (!sp) return '';
     return '<p class="small center book-link"><button class="linkbtn" data-act="bookAt" data-id="' + bid + '" data-q="' + esc(name) + '">' + esc(label || ('Read more about ' + name + ' in the ' + sp.b.title + ' book')) + ' \u203A</button></p>';
   }
+  // early-release notes while the site opens to visitors
+  var SHOP_SOON = '<div class="early-note"><b>Coming soon.</b> Look around all you like: ordering opens soon.</div>';
+  var BOOK_EARLY = '<div class="early-note"><b>Early release.</b> This book is still being edited, so chapters will change and grow.</div>';
   function bookById(id) { return (window.ArcanaBooks || []).filter(function (b) { return b.id === id; })[0]; }
   function bookTOC(b) {
     var last = (S.bookPos || {})[b.id];
     return '<div class="stage-in book-view bk-title-page"><div class="bk-top"><button class="iconbtn back" data-act="closeStage" aria-label="Back to the library">' + BACK_SVG + '</button></div><div class="bk-title"><div class="small muted">The Arcane Atlas</div><h1>' + esc(b.title) + '</h1></div>' +
-      '<div class="bk-toc-cover">' + bookCoverSVG(b) + '</div>' +
+      '<div class="bk-toc-cover">' + bookCoverSVG(b) + '</div>' + (b.id === 'journal' ? '' : BOOK_EARLY) +
       (last != null ? '<button class="btn block" data-act="bookCh" data-id="' + b.id + '" data-i="' + last + '">Continue: ' + esc(b.chapters[last].title) + '</button>' : '') +
       '<div class="panel reading-list">' + b.chapters.map(function (c, i) {
         return '<div class="item" data-act="bookCh" data-id="' + b.id + '" data-i="' + i + '" role="button"><div class="num">' + (i + 1) + '</div><div class="grow">' + esc(c.title) + '</div><span class="muted">›</span></div>';
@@ -3403,6 +3406,7 @@
     return '<div class="stage-in book-view' + readerClass() + '"' + readerStyle() + '><div class="rd-bar"><button class="iconbtn back" data-act="stageBack" data-id="' + b.id + '" aria-label="Back">' + BACK_SVG + '</button><div class="grow rd-where">' + esc(b.title) + ' · ' + (i + 1) + ' of ' + b.chapters.length + '</div><button class="iconbtn rd-aa" data-act="readOpts" aria-label="Reading settings">Aa</button><div class="rd-progress"><i></i></div></div>' +
       '<h1 class="rd-title">' + esc(c.title) + '</h1>' + speakBtn('book') +
       '<article class="bk-text">' + bookLines(b.id === 'crystals' ? crysBookPics(c.html) : c.html) + '</article>' +
+      '<p class="small muted center early-foot">Early release: this chapter is still being edited.</p>' +
       '<div class="rd-nav">' + (i < b.chapters.length - 1 ? '<button class="btn block" data-act="bookCh" data-id="' + b.id + '" data-i="' + (i + 1) + '"><span class="rd-nl">Next chapter</span>' + esc(b.chapters[i + 1].title) + '</button>' : '<button class="btn block" data-act="openBook" data-id="' + b.id + '">Back to contents</button>') +
       (i > 0 ? '<button class="btn ghost sm" data-act="bookCh" data-id="' + b.id + '" data-i="' + (i - 1) + '">Previous: ' + esc(b.chapters[i - 1].title) + '</button>' : '') + '</div></div>';
   }
@@ -3668,7 +3672,7 @@
   function shopCardHTML(t, id) {
     var c = window.TarotData.byId(id), src = shopArt(t, id), items = cardItems(t.id, id);
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="shopBack" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + esc(c.name) + '</h1></div></div>';
-    h += '<p class="muted center">' + esc(t.name) + '</p>';
+    h += '<p class="muted center">' + esc(t.name) + '</p>' + SHOP_SOON;
     // the real products first, then a drawn mock-up for every kind that isn't made yet
     var made = {}; items.forEach(function (it) { made[it.kind] = 1; });
     h += '<div class="shop-grid mk-grid">' + items.map(shopTile).join('') + MERCH_KINDS.filter(function (k) { return !made[k[0]]; }).map(function (k) {
@@ -3722,7 +3726,8 @@
     if (SHOPV.deck) { var sdt = TH.list().filter(function (x) { return x.id === SHOPV.deck; })[0]; if (sdt) return SHOPV.card ? shopCardHTML(sdt, SHOPV.card) : shopDeckHTML(sdt); SHOPV.deck = SHOPV.card = null; }
     var onSite = !!window.ARCHIVE, D = shopData(), items = D.items;
     var foot = !onSite ? '<p class="small muted center shop-foot">Buying opens in your browser.</p>' : '';
-    var top = function (title, act, tab) { return '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="' + act + '"' + (tab ? ' data-tab="' + tab + '"' : '') + ' aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + title + '</h1></div></div>'; };
+    var top = function (title, act, tab) { return top0(title, act, tab) + SHOP_SOON; };
+    var top0 = function (title, act, tab) { return '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="' + act + '"' + (tab ? ' data-tab="' + tab + '"' : '') + ' aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + title + '</h1></div></div>'; };
     if (SHOPV.view === 'decks') return top('Physical Decks', 'shopHome') + shopPhysHTML() + foot;
     if (SHOPV.view === 'merch') {
       var h = top('Merch', 'shopHome');
