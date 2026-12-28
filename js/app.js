@@ -3646,11 +3646,23 @@
   var MERCH_KINDS = [['poster', 'Poster'], ['sticker', 'Sticker'], ['magnet', 'Magnet'], ['pillow', 'Pillow'], ['rug', 'Area Rug']];
   function shopDecks() { return decksInOrder().filter(function (t) { return t.images && t.images.art && !t.publicDomain; }); }
   function shopArt(t, id) { return Themes.artUrl(t, id); }
+  // Lenormand merch: shop deck keys are "len-<deck id>", cards "ln-01" … "ln-36"
+  function lenShopStyle(key) { return key && key.indexOf('len-') === 0 ? Lenormand.STYLES.filter(function (x) { return x.painted && x.id === key.slice(4); })[0] : null; }
+  function lenPaired(tid) { return Lenormand.STYLES.filter(function (x) { return x.painted && x.pairs === tid; })[0] || null; }
+  function lenArt(st, cid) { var n = +String(cid).slice(-2); return st.art + (n < 10 ? '0' : '') + n + '.' + (st.ext || 'webp'); }
+  function lenIds() { var o = []; for (var i = 1; i <= 36; i++) o.push('ln-' + (i < 10 ? '0' : '') + i); return o; }
+  function merchCardName(cid) { return cid.indexOf('ln-') === 0 ? 'The ' + LenormandText[+cid.slice(3) - 1].name : window.TarotData.byId(cid).name; }
   function majorIds() { var o = []; for (var i = 0; i < 22; i++) o.push('major-' + ('0' + i).slice(-2)); return o; }
   // real products for a card, once the shop has them (tagged with deck and card); empty until then
   function cardItems(deck, id) { return shopData().items.filter(function (it) { return it.deck === deck && it.card === id; }); }
   function merchMock(kind, src) {
     return '<span class="mk mk-' + kind + '"><span class="mk-art" style="background-image:url(&quot;' + esc(src) + '&quot;)"></span></span>';
+  }
+  function lenShopLink(c) {
+    var st = Lenormand.styleById(lenStyle()); if (!shown('shop') || !st || !st.painted) return '';
+    var id = 'ln-' + (c.n < 10 ? '0' : '') + c.n;
+    return '<button class="panel row shop-card-link" data-act="shopCard" data-deck="len-' + st.id + '" data-id="' + id + '">' + merchMock('poster', lenArt(st, id)) +
+      '<span class="grow"><b>Get this card</b><span class="small muted">The ' + esc(c.name) + ' from ' + esc(st.name) + ' on posters, stickers, pillows and more</span></span><span class="accent">›</span></button>';
   }
   function shopCardLink(t, card) {
     if (!shown('shop') || !t || !(t.images && t.images.art) || t.publicDomain) return '';
@@ -3660,28 +3672,42 @@
   function shopByCardHTML() {
     var ds = shopDecks(); if (!ds.length) return '';
     var cur = ds.filter(function (t) { return t.id === SHOPV.mDeck; })[0] || ds.filter(function (t) { return t.id === TH.current().id; })[0] || ds[0];
-    var kind = SHOPV.mKind || 'poster';
-    var h = '<section class="shop-sec merch-sec">';
-    h += '<div class="merch-sels"><label class="merch-sel"><span class="small muted">Deck</span><select id="merchDeckSel">' + ds.map(function (t) { return '<option value="' + t.id + '"' + (t.id === cur.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></label>';
+    var kind = SHOPV.mKind || 'poster', lst = lenPaired(cur.id), type = SHOPV.mType === 'lenormand' && lst ? 'lenormand' : 'tarot';
     var arc = SHOPV.mArc === 'minor' ? 'minor' : 'major';
-    h += '<label class="merch-sel"><span class="small muted">Arcana</span><select id="merchArcSel"><option value="major"' + (arc === 'major' ? ' selected' : '') + '>Major</option><option value="minor"' + (arc === 'minor' ? ' selected' : '') + '>Minor</option></select></label>';
-    h += '<label class="merch-sel"><span class="small muted">Product</span><select id="merchKindSel">' + MERCH_KINDS.map(function (k) { return '<option value="' + k[0] + '"' + (k[0] === kind ? ' selected' : '') + '>' + esc(k[1]) + '</option>'; }).join('') + '</select></label></div>';
-    var tile = function (id) {
-      var c = window.TarotData.byId(id), real = cardItems(cur.id, id).filter(function (it) { return !it.kind || it.kind === kind; }).sort(function (x, y) { return (x.price || 0) - (y.price || 0); })[0];   // the everyday version first (Poster before Fine Art)
-      if (real) return shopTile(real);
-      return '<button class="shop-tile mk-tile" data-act="shopCard" data-deck="' + cur.id + '" data-id="' + id + '"><span class="shop-img mk-img">' + merchMock(kind, shopArt(cur, id)) + '</span><span class="shop-t">' + esc(c.name) + '</span><span class="shop-p small muted">Coming soon</span></button>';
-    };
-    if (arc === 'major') h += '<div class="shop-grid mk-grid merch-grid">' + majorIds().map(tile).join('') + '</div>';
-    else {
-      var open = SHOPV.mOpen || (SHOPV.mOpen = { cups: true });
-      ['cups', 'pentacles', 'swords', 'wands'].forEach(function (su) {
-        var ids = window.TarotData.DECK.filter(function (c) { return c.suit === su; }).map(function (c) { return c.id; });
-        h += '<details class="merch-suit" data-suit="' + su + '"' + (open[su] ? ' open' : '') + '><summary><span>' + esc(window.TarotData.SUITS[su].name) + '</span><span class="small muted">' + ids.length + ' cards</span></summary>' +
-          '<div class="shop-grid mk-grid merch-grid">' + ids.map(tile).join('') + '</div></details>';
-      });
-    }
+    var sel = function (id, label, opts, val) { return '<label class="merch-sel"><span class="small muted">' + label + '</span><select id="' + id + '"' + (opts.length < 2 ? ' disabled' : '') + '>' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
+    var h = '<section class="shop-sec merch-sec"><div class="merch-sels merch-sels4">';
+    h += sel('merchDeckSel', 'Deck', ds.map(function (t) { return [t.id, t.name]; }), cur.id);
+    h += sel('merchTypeSel', 'Type', [['tarot', 'Tarot']].concat(lst ? [['lenormand', 'Lenormand']] : []), type);
+    h += sel('merchArcSel', 'Cards', type === 'lenormand' ? [['all', 'All 36']] : [['major', 'Major Arcana'], ['minor', 'Minor Arcana']], type === 'lenormand' ? 'all' : arc);
+    h += sel('merchKindSel', 'Product', MERCH_KINDS, kind) + '</div>';
+    h += '<label class="merch-search"><span class="sr-only">Search cards</span><input id="merchSearch" type="search" placeholder="Search cards, like The Moon or Clover" value="' + esc(SHOPV.mQ || '') + '" autocomplete="off"></label>';
+    h += '<div id="merchGrid">' + merchGridHTML() + '</div>';
     if (window.ARCHIVE) h += '<p class="center small"><a href="about.html#letters">Hear when it’s ready ›</a></p>';
     return h + '</section>';
+  }
+  function merchGridHTML() {
+    var ds = shopDecks(), cur = ds.filter(function (t) { return t.id === SHOPV.mDeck; })[0] || ds.filter(function (t) { return t.id === TH.current().id; })[0] || ds[0];
+    var kind = SHOPV.mKind || 'poster', lst = lenPaired(cur.id), len = SHOPV.mType === 'lenormand' && lst, key = len ? 'len-' + lst.id : cur.id;
+    var q = (SHOPV.mQ || '').trim().toLowerCase().replace(/^the /, '');
+    var tile = function (id) {
+      var nm = merchCardName(id), real = cardItems(key, id).filter(function (it) { return !it.kind || it.kind === kind; }).sort(function (x, y) { return (x.price || 0) - (y.price || 0); })[0];   // the everyday version first (Poster before Fine Art)
+      if (real) return shopTile(real);
+      return '<button class="shop-tile mk-tile" data-act="shopCard" data-deck="' + key + '" data-id="' + id + '"><span class="shop-img mk-img">' + merchMock(kind, len ? lenArt(lst, id) : shopArt(cur, id)) + '</span><span class="shop-t">' + esc(nm) + '</span><span class="shop-p small muted">Coming soon</span></button>';
+    };
+    var grid = function (ids) { return '<div class="shop-grid mk-grid merch-grid">' + ids.map(tile).join('') + '</div>'; };
+    if (q) {
+      var all = len ? lenIds() : window.TarotData.DECK.map(function (c) { return c.id; });
+      var hit = all.filter(function (id) { return merchCardName(id).toLowerCase().replace(/^the /, '').indexOf(q) >= 0; });
+      return hit.length ? grid(hit) : '<p class="center small muted">No card in this deck matches “' + esc(SHOPV.mQ.trim()) + '”.</p>';
+    }
+    if (len) return grid(lenIds());
+    if (SHOPV.mArc !== 'minor') return grid(majorIds());
+    var open = SHOPV.mOpen || (SHOPV.mOpen = { cups: true }), h = '';
+    ['cups', 'pentacles', 'swords', 'wands'].forEach(function (su) {
+      var ids = window.TarotData.DECK.filter(function (c) { return c.suit === su; }).map(function (c) { return c.id; });
+      h += '<details class="merch-suit" data-suit="' + su + '"' + (open[su] ? ' open' : '') + '><summary><span>' + esc(window.TarotData.SUITS[su].name) + '</span><span class="small muted">' + ids.length + ' cards</span></summary>' + grid(ids) + '</details>';
+    });
+    return h;
   }
   function shopDeckHTML(t) {
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="shopBack" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + esc(t.name) + '</h1></div></div>';
@@ -3692,7 +3718,9 @@
     return h;
   }
   function shopCardHTML(t, id) {
-    var c = window.TarotData.byId(id), src = shopArt(t, id), items = cardItems(t.id, id);
+    var lst = lenShopStyle(t.id), key = t.id;
+    var c = { name: merchCardName(id) }, src = lst ? lenArt(lst, id) : shopArt(t, id), items = cardItems(key, id);
+    if (lst) t = { id: key, name: lst.name + ' Lenormand' };
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="shopBack" aria-label="Back">' + BACK_SVG + '</button><h1 class="nocaps">' + esc(c.name) + '</h1></div></div>';
     h += '<p class="muted center">' + esc(t.name) + '</p>' + SHOP_SOON;
     // the real products first, then a drawn mock-up for every kind that isn't made yet
@@ -3709,6 +3737,7 @@
   function itemTheme(it) { return it.deck ? TH.list().filter(function (t) { return t.id === it.deck; })[0] : null; }
   function itemPic(it) {
     if (it.img && it.img.length) return '<img src="' + esc(it.img[0]) + '" alt="" loading="lazy" decoding="async">';
+    var ls = lenShopStyle(it.deck); if (ls && it.card) return merchMock(it.kind || 'poster', lenArt(ls, it.card));
     var t = itemTheme(it);
     return t && it.card ? merchMock(it.kind || 'poster', shopArt(t, it.card)) : '';
   }
@@ -3745,7 +3774,7 @@
   }
   /* The Archive Shop: two shops, one cart. Printed Decks sells the cards; Merch sells everything else. */
   function shopMerch() {
-    if (SHOPV.deck) { var sdt = TH.list().filter(function (x) { return x.id === SHOPV.deck; })[0]; if (sdt) return SHOPV.card ? shopCardHTML(sdt, SHOPV.card) : shopDeckHTML(sdt); SHOPV.deck = SHOPV.card = null; }
+    if (SHOPV.deck) { var sdt = TH.list().filter(function (x) { return x.id === SHOPV.deck; })[0] || (lenShopStyle(SHOPV.deck) && SHOPV.card ? { id: SHOPV.deck } : null); if (sdt) return SHOPV.card ? shopCardHTML(sdt, SHOPV.card) : shopDeckHTML(sdt); SHOPV.deck = SHOPV.card = null; }
     var onSite = !!window.ARCHIVE, D = shopData(), items = D.items;
     var foot = !onSite ? '<p class="small muted center shop-foot">Buying opens in your browser.</p>' : '';
     var top = function (title, act, tab) { return top0(title, act, tab) + SHOP_SOON; };
@@ -4137,6 +4166,7 @@
       if (!window.ARCHIVE) { openSiteShop(el.getAttribute('data-deck'), el.getAttribute('data-id')); return; }
       SHOPV.deck = el.getAttribute('data-deck'); SHOPV.card = el.getAttribute('data-id');
       if ($('#stage')) closeStage();
+      if (actions.closeSheet) actions.closeSheet();
       go(window.ARCHIVE ? 'merch' : 'shop'); window.scrollTo(0, 0);
     },
     shopView: function (el) { SHOPV.view = el.getAttribute('data-id'); render(); window.scrollTo(0, 0); },
@@ -4474,7 +4504,7 @@
     wideText: function () { S.wideText = !S.wideText; save(); applyFont(); readerApply(); render(); },
     angelPick: function (el) { S.angelQ = el.getAttribute('data-n'); var i = $('#angelIn'); if (i) i.value = S.angelQ; var o = $('#angelOut'); if (o) o.innerHTML = angelResultHTML(S.angelQ); haptic('tick'); save(); },
     gtPick: function (el) { S.gtPick = el.getAttribute('data-n') === '1'; save(); render(); },
-    lenInfo: function (el) { var c = lenCard(+el.getAttribute('data-n')), k = el.getAttribute('data-k'), hs = lenSpread().gt && k != null ? lenCard(+k + 1) : null; openSheet('<div class="len-big">' + Lenormand.card(c, lenStyle()) + '</div><h2 class="center">' + c.n + ' · ' + esc(c.name) + '</h2><p class="center small muted">Playing card ' + esc(c.inset) + (hs ? ' · in the house of the ' + esc(hs.name) : '') + '</p>' + (hs ? '<p class="small center">The house of the ' + esc(hs.name) + ' is about ' + esc(lenShort(hs)).toLowerCase() + '.</p>' : '') + '<div class="panel center"><p>' + esc(lenText(c)) + '</p></div>' + bookLink('lenormand', c.name, 'Read the ' + c.name + ' in the Lenormand book') + '<div class="btns"><button class="btn" data-act="closeSheet">Close</button></div>'); },
+    lenInfo: function (el) { var c = lenCard(+el.getAttribute('data-n')), k = el.getAttribute('data-k'), hs = lenSpread().gt && k != null ? lenCard(+k + 1) : null; openSheet('<div class="len-big">' + Lenormand.card(c, lenStyle()) + '</div><h2 class="center">' + c.n + ' · ' + esc(c.name) + '</h2><p class="center small muted">Playing card ' + esc(c.inset) + (hs ? ' · in the house of the ' + esc(hs.name) : '') + '</p>' + (hs ? '<p class="small center">The house of the ' + esc(hs.name) + ' is about ' + esc(lenShort(hs)).toLowerCase() + '.</p>' : '') + '<div class="panel center"><p>' + esc(lenText(c)) + '</p></div>' + bookLink('lenormand', c.name, 'Read the ' + c.name + ' in the Lenormand book') + lenShopLink(c) + '<div class="btns"><button class="btn" data-act="closeSheet">Close</button></div>'); },
     lenStyles: function () { openSheet(lenStylesHTML()); },
     lenStyle: function (el) { var id = el.getAttribute('data-id'); if (id === 'auto') { S.lenOwn = false; } else { S.lenStyle = id; S.lenOwn = true; } save(); openSheet(lenStylesHTML()); render(); },
     sysSave: function () {
@@ -4834,6 +4864,7 @@
     e.preventDefault(); e.stopPropagation(); haptic('tick'); openSelect(b._sel);
   }, true);
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'bookNote') BV.note = e.target.value; });
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'merchSearch') { SHOPV.mQ = e.target.value; var g = $('#merchGrid'); if (g) g.innerHTML = merchGridHTML(); } });
   document.addEventListener('input', function (e) { if (e.target && e.target.id === 'jrSearch') { JV.q = e.target.value; var l = $('#jrList'); if (l) l.innerHTML = jrListHTML(); } });
   // numerology tools answer as you type, without redrawing the page (so the keyboard stays up)
   document.addEventListener('input', function (e) {
@@ -4886,6 +4917,7 @@
     if (e.target.id === 'topicSel') { var tp = topicById(e.target.value); if (tp) { var fake = document.createElement('i'); fake.setAttribute('data-id', tp.id); actions.topicPick(fake); } else { R.topic = null; render(); } return; }
     if (e.target.id === 'merchDeckSel') { SHOPV.mDeck = e.target.value; render(); return; }
     if (e.target.id === 'merchArcSel') { SHOPV.mArc = e.target.value; render(); return; }
+    if (e.target.id === 'merchTypeSel') { SHOPV.mType = e.target.value; render(); return; }
     if (e.target.id === 'merchKindSel') { SHOPV.mKind = e.target.value; render(); return; }
     if (e.target.id === 'runeSpreadSel') { S.runeSpread = e.target.value; save(); render(); return; }
     if (e.target.id === 'crysSpreadSel') { S.crysSpread = e.target.value; save(); render(); return; }
