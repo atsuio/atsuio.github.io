@@ -1638,7 +1638,8 @@
     var one = function (x) {
       return '<button class="panel len-style' + (!auto && x.id === cur ? ' on' : '') + '" data-act="' + act + '" data-id="' + x.id + '"><span class="len-fan">' + [1, 24, 31].map(function (n) { return Lenormand.card(lenCard(n), x.id); }).join('') + '</span><span class="grow"><b>' + esc(lenNameOf(x)) + '</b><br><span class="small muted">' + esc(lenNoteOf(x)) + '</span></span></button>';
     };
-    var cust = Lenormand.STYLES.filter(function (x) { return x.painted; }), drawn = Lenormand.STYLES.filter(function (x) { return !x.painted; });
+    var man = window.THEME_MANIFEST || [], pos = function (x) { var i = man.indexOf(x.pairs); return i < 0 ? 99 : i; };
+    var cust = Lenormand.STYLES.filter(function (x) { return x.painted; }).sort(function (a, b) { return pos(a) - pos(b); }), drawn = Lenormand.STYLES.filter(function (x) { return !x.painted; });
     var has = function (l) { return !auto && l.some(function (x) { return x.id === cur; }); };
     if (cust.length) h += foldHTML('len-custom', 'Custom Lenormand', '', cust.map(one).join(''), has(cust));
     return h + foldHTML('len-drawn', 'Simple Lenormand', '', drawn.map(one).join(''), has(drawn));
