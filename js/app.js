@@ -1629,12 +1629,14 @@
     var o = S.setOpen || {}, open = key in o ? o[key] : !!inUse;
     return '<details class="set-group" data-key="' + key + '"' + (open ? ' open' : '') + '><summary><span class="sg-t">' + esc(title) + '</span>' + (note ? '<span class="sg-n">' + esc(note) + '</span>' : '') + '</summary><div class="sg-body">' + body + '</div></details>';
   }
+  function lenNoteOf(x) { var t = x.pairs && TH.get && TH.get(x.pairs); return (t && t.description) || x.note || ''; }
+  function lenNameOf(x) { var t = x.pairs && TH.get && TH.get(x.pairs); return (t && t.name) || x.name; }
   function lenDeckButtons(act) {
     var auto = !S.lenOwn, m = lenMatch(), cur = lenStyle(), autoDeck = Lenormand.styleById(m || S.lenStyle || 'parlor').id;
     var h = '<button class="panel len-style' + (auto ? ' on' : '') + '" data-act="' + act + '" data-id="auto"><span class="len-fan">' + [1, 24, 31].map(function (n) { return Lenormand.card(lenCard(n), autoDeck); }).join('') + '</span><span class="grow"><b>Match my tarot deck</b><br><span class="small muted">' +
       (m ? esc(TH.current().name) + ' uses the ' + esc(Lenormand.styleById(m).name) + ' deck. It changes when you change tarot decks.' : 'Uses a matching deck when your tarot deck has one. ' + esc(TH.current().name) + ' doesn\u2019t yet, so this uses ' + esc(Lenormand.styleById(autoDeck).name) + '.') + '</span></span></button>';
     var one = function (x) {
-      return '<button class="panel len-style' + (!auto && x.id === cur ? ' on' : '') + '" data-act="' + act + '" data-id="' + x.id + '"><span class="len-fan">' + [1, 24, 31].map(function (n) { return Lenormand.card(lenCard(n), x.id); }).join('') + '</span><span class="grow"><b>' + esc(x.name) + '</b><br><span class="small muted">' + esc(x.note) + '</span></span></button>';
+      return '<button class="panel len-style' + (!auto && x.id === cur ? ' on' : '') + '" data-act="' + act + '" data-id="' + x.id + '"><span class="len-fan">' + [1, 24, 31].map(function (n) { return Lenormand.card(lenCard(n), x.id); }).join('') + '</span><span class="grow"><b>' + esc(lenNameOf(x)) + '</b><br><span class="small muted">' + esc(lenNoteOf(x)) + '</span></span></button>';
     };
     var cust = Lenormand.STYLES.filter(function (x) { return x.painted; }), drawn = Lenormand.STYLES.filter(function (x) { return !x.painted; });
     var has = function (l) { return !auto && l.some(function (x) { return x.id === cur; }); };
@@ -1652,7 +1654,7 @@
     var cust = Lenormand.STYLES.filter(function (x) { return x.painted; }).sort(function (a, b) { var ia = man.indexOf(a.pairs), ib = man.indexOf(b.pairs); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     var drawn = Lenormand.STYLES.filter(function (x) { return !x.painted; });
     var has = function (l) { return !auto && l.some(function (x) { return x.id === cur; }); };
-    var note = function (l) { var x = !auto && l.filter(function (y) { return y.id === cur; })[0]; return x ? '<p class="small muted lb-note"><b>' + esc(nameOf(x)) + '</b> · ' + esc(x.note) + '</p>' : ''; };
+    var note = function (l) { var x = !auto && l.filter(function (y) { return y.id === cur; })[0]; return x ? '<p class="small muted lb-note"><b>' + esc(nameOf(x)) + '</b> · ' + esc(lenNoteOf(x)) + '</p>' : ''; };
     var grid = function (l) { return '<div class="box-grid len-grid">' + l.map(function (x) { return stack(x.id, !auto && x.id === cur, 'lenStyleLib', nameOf(x)); }).join('') + '</div>'; };
     var h = '<div class="panel len-style' + (auto ? ' on' : '') + '" data-act="lenStyleLib" data-id="auto" role="button"><span class="grow"><b>Match my tarot deck</b><br><span class="small muted">' +
       (m ? esc(TH.current().name) + ' uses its own Lenormand deck. It changes when you change tarot decks.' : esc(TH.current().name) + ' has no Lenormand deck yet, so this uses ' + esc(Lenormand.styleById(Lenormand.styleById(S.lenStyle || 'parlor').id).name) + '.') + '</span></span>' + (auto ? '<span class="accent">✓</span>' : '') + '</div>';
