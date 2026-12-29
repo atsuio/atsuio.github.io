@@ -1845,3 +1845,6 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 .merch-sels4 select { width: 100%; }
 .merch-search { display: block; margin: 10px 0 12px; }
 .merch-search input { width: 100%; box-sizing: border-box; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
+/* the public-domain guide link sits on its own line under the note, so the paragraph keeps even spacing */
+.pd-link { margin: -8px 0 10px; }
+.pd-link .linkbtn { padding-left: 4px; min-height: 40px; font-size: 14px; }
