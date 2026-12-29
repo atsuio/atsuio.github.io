@@ -4,7 +4,7 @@
 Themes.register({
   id: 'rider-waite-smith',
   name: 'Rider–Waite–Smith',
-  description: 'The classic: Pamela Colman Smith’s 1909 paintings, from a scan of an original deck. Public domain.',
+  description: 'London, 1909. The occult scholar A. E. Waite planned it, and the artist Pamela Colman Smith painted all 78 cards, for a small fee and almost no credit for decades. It was the first popular deck to give every Minor Arcana card a full scene, which is why most modern decks still copy its pictures. These are scans of an original early printing.',
   credit: 'Pamela Colman Smith and A. E. Waite, 1909 (first “Pamela-A” printing). Scans: steve-p.org, via github.com/mixvlad/TarotCards.',
   publicDomain: true,
   colors: { bg: '#15120c', bg2: '#2a2213', surface: 'rgba(240,216,140,0.07)', line: 'rgba(226,180,60,0.22)', text: '#f2ead6', muted: '#ab9f86', accent: '#e2b43c', accent2: '#8fb3d9' },

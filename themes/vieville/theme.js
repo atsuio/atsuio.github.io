@@ -4,7 +4,7 @@
 Themes.register({
   id: 'vieville',
   name: 'Tarot de Viéville',
-  description: 'Paris, about 1650: one of the oldest French decks, bold woodcuts and its own patterned back. Trumps are matched by name.',
+  description: "Paris, about 1650, by the card maker Jacques Viéville: one of the oldest French tarots that survive, kept today in France's national library. It breaks from the usual pattern in odd ways, like a Sun card showing a rider on horseback. Bold woodcuts and its own patterned back. Trumps are matched by name.",
   credit: 'Jacques Viéville tarot, Paris c. 1650. Bibliothèque nationale de France scans on Wikimedia Commons (public domain), via github.com/mixvlad/TarotCards.',
   publicDomain: true,
   colors: { bg: '#131313', bg2: '#262321', surface: 'rgba(236,230,218,0.06)', line: 'rgba(184,67,47,0.25)', text: '#efe9df', muted: '#a39b91', accent: '#c9553b', accent2: '#c9a04a' },

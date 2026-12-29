@@ -4,7 +4,7 @@
 Themes.register({
   id: 'visconti-sforza',
   name: 'Visconti-Sforza',
-  description: 'Milan, about 1450: hand-painted in gold leaf for the dukes of Milan. Five cards are lost to history and are drawn in its colors.',
+  description: 'Milan, about 1450, hand-painted in gold leaf for the ruling Visconti and Sforza families, most likely in the workshop of Bonifacio Bembo. Back then tarot was a card game for nobles, centuries before anyone read fortunes with it. Its surviving cards are split between museums today, and the ones lost to history are drawn here in its colors.',
   credit: 'Visconti-Sforza tarot attributed to Bonifacio Bembo, c. 1450–1470 (Morgan–Bergamo deck). Facsimile scans on Wikimedia Commons (public domain), via github.com/mixvlad/TarotCards.',
   publicDomain: true,
   colors: { bg: '#110d07', bg2: '#251b0d', surface: 'rgba(216,178,74,0.07)', line: 'rgba(216,178,74,0.25)', text: '#f1e6cc', muted: '#a8977a', accent: '#d8b24a', accent2: '#6f8fbf' },
