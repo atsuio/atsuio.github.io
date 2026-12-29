@@ -213,9 +213,7 @@ window.THEME_FX = {
   "loops": []
  },
  "moonstruck": {
-  "glow": [
-   "major-09"
-  ],
+  "glow": [],
   "loops": []
  },
  "nebulon": {
