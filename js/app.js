@@ -3312,7 +3312,7 @@
   }
   var bkSeq = 0;
   // painted covers for the six books; the drawn cover stays as the fallback
-  var BOOK_COVERS = { tarot: 1, runes: 1, lenormand: 1, astrology: 1, numerology: 1, dreams: 1, crystals: 1 };
+  var BOOK_COVERS = { tarot: 1, runes: 1, lenormand: 1, astrology: 1, numerology: 1, dreams: 1, crystals: 1, grift: 1, journal: 1 };
   function bookCoverSVG(b) {
     if (BOOK_COVERS[b.id]) return '<img class="bk-svg bk-img" src="books/covers/' + b.id + '.webp?v=2" alt="" draggable="false">';
     var L = BOOK_LOOK[b.id] || BOOK_LOOK.tarot, id = 'bk' + b.id + (++bkSeq);
