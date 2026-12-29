@@ -423,6 +423,17 @@ window.THEME_FX = {
   ],
   "loops": []
  },
+ "stitchwork": {
+  "glow": [
+   "cups-03",
+   "major-16",
+   "pentacles-05",
+   "swords-03",
+   "swords-07",
+   "wands-12"
+  ],
+  "loops": []
+ },
  "vieville": {
   "glow": [
    "cups-02",
