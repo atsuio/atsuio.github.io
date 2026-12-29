@@ -1641,6 +1641,24 @@
     if (cust.length) h += foldHTML('len-custom', 'Custom Lenormand', '', cust.map(one).join(''), has(cust));
     return h + foldHTML('len-drawn', 'Simple Lenormand', '', drawn.map(one).join(''), has(drawn));
   }
+  // Library: the Lenormand decks as a grid of card stacks, laid out like the tarot decks above them.
+  // Painted decks follow their tarot partner's place and name; the chosen deck's note shows under its grid.
+  function lenLibHTML() {
+    var auto = !S.lenOwn, m = lenMatch(), cur = lenStyle(), man = window.THEME_MANIFEST || [];
+    var nameOf = function (x) { var t = x.pairs && TH.get && TH.get(x.pairs); return (t && t.name) || x.name; };
+    var stack = function (id, on, act, label) {
+      return '<button class="len-box' + (on ? ' on' : '') + '" data-act="lenStyleLib" data-id="' + id + '" aria-label="' + esc(label) + '"><span class="lb-stack">' + Lenormand.card(lenCard(31), id === 'auto' ? Lenormand.styleById(m || S.lenStyle || 'parlor').id : id) + '</span><span class="lb-name">' + esc(label) + '</span></button>';
+    };
+    var cust = Lenormand.STYLES.filter(function (x) { return x.painted; }).sort(function (a, b) { var ia = man.indexOf(a.pairs), ib = man.indexOf(b.pairs); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+    var drawn = Lenormand.STYLES.filter(function (x) { return !x.painted; });
+    var has = function (l) { return !auto && l.some(function (x) { return x.id === cur; }); };
+    var note = function (l) { var x = !auto && l.filter(function (y) { return y.id === cur; })[0]; return x ? '<p class="small muted lb-note"><b>' + esc(nameOf(x)) + '</b> · ' + esc(x.note) + '</p>' : ''; };
+    var grid = function (l) { return '<div class="box-grid len-grid">' + l.map(function (x) { return stack(x.id, !auto && x.id === cur, 'lenStyleLib', nameOf(x)); }).join('') + '</div>'; };
+    var h = '<div class="panel len-style' + (auto ? ' on' : '') + '" data-act="lenStyleLib" data-id="auto" role="button"><span class="grow"><b>Match my tarot deck</b><br><span class="small muted">' +
+      (m ? esc(TH.current().name) + ' uses its own Lenormand deck. It changes when you change tarot decks.' : esc(TH.current().name) + ' has no Lenormand deck yet, so this uses ' + esc(Lenormand.styleById(Lenormand.styleById(S.lenStyle || 'parlor').id).name) + '.') + '</span></span>' + (auto ? '<span class="accent">✓</span>' : '') + '</div>';
+    if (cust.length) h += foldHTML('len-custom', 'Custom Lenormand', '', grid(cust) + note(cust), has(cust));
+    return h + foldHTML('len-drawn', 'Simple Lenormand', '', grid(drawn) + note(drawn), has(drawn));
+  }
   function lenStylesHTML() { return '<h2 class="center">Lenormand decks</h2>' + lenDeckButtons('lenStyle'); }
 
   screens.tarot = function () {
@@ -3198,7 +3216,7 @@
       h += '<h2>The elements</h2><div class="grid g5 lib-el">' + (window.Elements ? Elements.list : []).map(function (e) {
         return '<button data-act="elementInfo" data-id="' + e.id + '">' + TH.elementCardHTML(e) + '<div class="cap small">' + esc(e.name) + '</div></button>';
       }).join('') + '</div>';
-      if (window.Lenormand) h += '<h2>Lenormand decks</h2><p class="small muted">36 cards, read in pairs and lines.</p>' + lenDeckButtons('lenStyleLib');
+      if (window.Lenormand) h += '<h2>Lenormand decks</h2><p class="small muted">36 cards, read in pairs and lines.</p>' + lenLibHTML();
       if (window.Runes) h += '<h2>Rune stones</h2><p class="small muted">Tap a set to read with it.</p><div class="stone-grid">' + Runes.SETS.map(function (x) {
         return '<button class="' + (x.id === runeSet().id ? 'on' : '') + '" data-act="runeSetLib" data-id="' + x.id + '"><img src="' + Runes.stone(x.id, 0, true) + '" alt=""><span>' + esc(x.name) + '</span></button>';
       }).join('') + '</div>';

@@ -1848,3 +1848,16 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 /* the public-domain guide link sits on its own line under the note, so the paragraph keeps even spacing */
 .pd-link { margin: -8px 0 10px; }
 .pd-link .linkbtn { padding-left: 4px; min-height: 40px; font-size: 14px; }
+/* Library Lenormand grid: one card standing on a small stack, named underneath, like the tarot deck boxes */
+.len-grid { margin-bottom: 6px; }
+.len-box { background: none; border: 0; padding: 0; color: var(--text); font: inherit; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.len-box .lb-stack { position: relative; width: 78%; aspect-ratio: 2 / 3; display: block; transition: transform .2s ease; }
+.len-box .lb-stack .len-svg { display: block; width: 100%; height: 100%; position: relative; z-index: 2; }
+.len-box .lb-stack::before, .len-box .lb-stack::after { content: ''; position: absolute; inset: 0; border-radius: 7px; background: #cfc6b4; box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.len-box .lb-stack::before { transform: translate(6px, 6px); z-index: 0; opacity: .55; }
+.len-box .lb-stack::after { transform: translate(3px, 3px); z-index: 1; opacity: .8; }
+.len-box.on .lb-stack { transform: translateY(-6px); }
+.len-box.on .lb-stack .len-svg { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 70%, transparent)); }
+.len-box .lb-name { margin-top: 12px; font-size: 14px; color: var(--muted); line-height: 1.25; text-align: center; }
+.len-box.on .lb-name { color: var(--accent); }
+.lb-note { margin: 10px 4px 4px; }
