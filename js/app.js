@@ -1650,7 +1650,7 @@
     var auto = !S.lenOwn, m = lenMatch(), cur = lenStyle(), man = window.THEME_MANIFEST || [];
     var nameOf = function (x) { var t = x.pairs && TH.get && TH.get(x.pairs); return (t && t.name) || x.name; };
     var stack = function (id, on, act, label) {
-      return '<button class="len-box' + (on ? ' on' : '') + '" data-act="lenStyleLib" data-id="' + id + '" aria-label="' + esc(label) + '"><span class="lb-stack">' + Lenormand.card(lenCard(31), id === 'auto' ? Lenormand.styleById(m || S.lenStyle || 'parlor').id : id) + '</span><span class="lb-name">' + esc(label) + '</span></button>';
+      return '<button class="len-box' + (on ? ' on' : '') + '" data-act="openLen" data-id="' + id + '" aria-label="' + esc(label) + '"><span class="lb-stack">' + Lenormand.card(lenCard(31), id === 'auto' ? Lenormand.styleById(m || S.lenStyle || 'parlor').id : id) + '</span><span class="lb-name">' + esc(label) + '</span></button>';
     };
     var cust = Lenormand.STYLES.filter(function (x) { return x.painted; }).sort(function (a, b) { var ia = man.indexOf(a.pairs), ib = man.indexOf(b.pairs); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     var drawn = Lenormand.STYLES.filter(function (x) { return !x.painted; });
@@ -3120,6 +3120,30 @@
       '<span class="db-cap">' + esc(t.name) + '</span>' + (on ? '<span class="db-sub small"><b class="accent">In use</b></span>' : '') + '</button>';
   }
   var DECK_SUITS = [['major', 'Major Arcana'], ['wands', 'Wands'], ['cups', 'Cups'], ['swords', 'Swords'], ['pentacles', 'Pentacles']];
+
+  /* ---------- deck pages: see every card as a grid, or one card at a time (you move it yourself; it never advances on its own) ---------- */
+  function viewSwitchHTML() {
+    var v = S.deckView === 'one' ? 'one' : 'grid';
+    return '<div class="seg view-seg" role="group" aria-label="How to show the cards">' + [['grid', 'All cards'], ['one', 'One at a time']].map(function (x) { return '<button class="' + (v === x[0] ? 'on' : '') + '" data-act="deckView" data-id="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  }
+  // items: [{ art, name, act, attrs }]; S.slideI is the card on show, kept in range
+  function slideHTML(items) {
+    var n = items.length, i = Math.max(0, Math.min(n - 1, S.slideI || 0)); S.slideI = i; var it = items[i];
+    return '<div class="slide-view" id="slideView">' +
+      '<button class="slide-card" data-act="' + it.act + '" ' + it.attrs + ' aria-label="About ' + esc(it.name) + '">' + it.art + '</button>' +
+      '<div class="slide-name">' + esc(it.name) + '</div>' +
+      '<div class="slide-nav"><button class="iconbtn" data-act="slideGo" data-d="-1" aria-label="Previous card"' + (i === 0 ? ' disabled' : '') + '>‹</button>' +
+      '<span class="small muted" aria-live="polite">' + (i + 1) + ' of ' + n + '</span>' +
+      '<button class="iconbtn" data-act="slideGo" data-d="1" aria-label="Next card"' + (i === n - 1 ? ' disabled' : '') + '>›</button></div>' +
+      '<p class="center small muted">Swipe or use the arrows. Tap the card to read about it.</p></div>';
+  }
+  var SLIDE_N = 0;
+  // one swipe listener for the whole app: a sideways swipe on the viewer moves one card
+  (function () { var x0 = null, y0 = null;
+    document.addEventListener('touchstart', function (e) { var v = e.target.closest && e.target.closest('#slideView'); if (!v) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) { S.slideSwiped = Date.now(); actions.slideGo({ getAttribute: function () { return dx < 0 ? '1' : '-1'; } }); } }, { passive: true });
+  })();
   screens.deck = function () {
     var t = TH.list().filter(function (x) { return x.id === S.openDeck; })[0] || TH.current(), on = t.id === TH.current().id, suit = S.deckSuit || 'major';
     var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="library" aria-label="Back to the Library">' + BACK_SVG + '</button><h1 class="deck-title' + (t.name.length > 14 ? ' long' : '') + '">' + esc(t.name) + '</h1></div></div>';
@@ -3128,11 +3152,27 @@
       (on ? '<p class="accent small">This is the deck you read with.</p>' : '<button class="btn" data-act="theme" data-id="' + t.id + '">Read with this deck</button>') + '</div></div>';
     h += '<label class="deck-suit-pick"><span class="small muted">Showing</span><select id="deckSuitSel" aria-label="Which cards to show">' + DECK_SUITS.map(function (x) { return '<option value="' + x[0] + '"' + (suit === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>';
     var cards = window.TarotData.DECK.filter(function (c) { return suit === 'major' ? c.arcana === 'major' : c.suit === suit; });
+    h += viewSwitchHTML(); SLIDE_N = cards.length;
+    if (S.deckView === 'one') return h + slideHTML(cards.map(function (c) { return { art: TH.cardHTML(c, { theme: t, faceUp: true }), name: c.name, act: 'deckCard', attrs: 'data-deck="' + t.id + '" data-id="' + c.id + '"' }; }));
     h += '<div class="grid g3 deck-gallery">' + cards.map(function (c) {
       return '<button class="deck-card" data-act="deckCard" data-deck="' + t.id + '" data-id="' + c.id + '">' + TH.cardHTML(c, { theme: t, faceUp: true }) +
         '<span class="cap small">' + esc(c.name) + '</span></button>';
     }).join('') + '</div>';
     return h;
+  };
+
+
+  screens.lendeck = function () {
+    var x = Lenormand.styleById(S.openLen || lenStyle()), mine = S.lenOwn && x.id === lenStyle(), cards = [];
+    for (var n = 1; n <= 36; n++) cards.push(lenCard(n));
+    var h = '<div class="topbar"><div class="row" style="gap:4px"><button class="iconbtn back" data-act="tab" data-tab="library" aria-label="Back to the Library">' + BACK_SVG + '</button><h1 class="deck-title' + (lenNameOf(x).length > 14 ? ' long' : '') + '">' + esc(lenNameOf(x)) + '</h1></div></div>';
+    h += '<div class="deck-hero"><div class="deck-hero-box len-hero"><span class="lb-stack">' + Lenormand.card(lenCard(31), x.id) + '</span></div><div class="grow"><p class="small">' + esc(lenNoteOf(x)) + '</p><p class="small muted">36 cards, read in pairs and lines.</p>' +
+      (mine ? '<p class="accent small">This is the Lenormand deck you read with.</p>' : '<button class="btn" data-act="lenStyleLib" data-id="' + x.id + '">Read with this deck</button>') + '</div></div>';
+    h += viewSwitchHTML(); SLIDE_N = 36;
+    if (S.deckView === 'one') return h + slideHTML(cards.map(function (c) { return { art: Lenormand.card(c, x.id), name: c.n + ' · ' + c.name, act: 'lenInfo', attrs: 'data-n="' + c.n + '" data-style="' + x.id + '"' }; }));
+    return h + '<div class="grid g3 deck-gallery len-gallery">' + cards.map(function (c) {
+      return '<button class="deck-card" data-act="lenInfo" data-n="' + c.n + '" data-style="' + x.id + '">' + Lenormand.card(c, x.id) + '<span class="cap small">' + c.n + ' · ' + esc(c.name) + '</span></button>';
+    }).join('') + '</div>';
   };
 
   /* ---------- Settings ---------- */
@@ -3456,7 +3496,7 @@
 
   /* ---------- render & nav ---------- */
   var TABS = [['today', 'sun', 'Today'], ['tarot', 'spark', 'Read'], ['stars', 'moon', 'Stars'], ['numbers', 'grid', 'Numbers'], ['library', 'book', 'Library']];
-  var SUB = { decks: 'library', deck: 'library' };
+  var SUB = { decks: 'library', deck: 'library', lendeck: 'library' };
   if (window.ARCHIVE) { SUB.merch = 'shop'; SUB.book = 'shop'; SUB.getapp = 'shop'; SUB.room = 'tarot'; }
   function tabShown(t) { return t[0] === 'tarot' ? readSystems().length > 0 : t[0] === 'stars' || t[0] === 'numbers' ? shown(t[0]) : true; }
 
@@ -4529,7 +4569,7 @@
     wideText: function () { S.wideText = !S.wideText; save(); applyFont(); readerApply(); render(); },
     angelPick: function (el) { S.angelQ = el.getAttribute('data-n'); var i = $('#angelIn'); if (i) i.value = S.angelQ; var o = $('#angelOut'); if (o) o.innerHTML = angelResultHTML(S.angelQ); haptic('tick'); save(); },
     gtPick: function (el) { S.gtPick = el.getAttribute('data-n') === '1'; save(); render(); },
-    lenInfo: function (el) { var c = lenCard(+el.getAttribute('data-n')), k = el.getAttribute('data-k'), hs = lenSpread().gt && k != null ? lenCard(+k + 1) : null; openSheet('<div class="len-big">' + Lenormand.card(c, lenStyle()) + '</div><h2 class="center">' + c.n + ' · ' + esc(c.name) + '</h2><p class="center small muted">Playing card ' + esc(c.inset) + (hs ? ' · in the house of the ' + esc(hs.name) : '') + '</p>' + (hs ? '<p class="small center">The house of the ' + esc(hs.name) + ' is about ' + esc(lenShort(hs)).toLowerCase() + '.</p>' : '') + '<div class="panel center"><p>' + esc(lenText(c)) + '</p></div>' + bookLink('lenormand', c.name, 'Read the ' + c.name + ' in the Lenormand book') + lenShopLink(c) + '<div class="btns"><button class="btn" data-act="closeSheet">Close</button></div>'); },
+    lenInfo: function (el) { var lst = el.getAttribute('data-style'), c = lenCard(+el.getAttribute('data-n')), k = el.getAttribute('data-k'), hs = lenSpread().gt && k != null ? lenCard(+k + 1) : null; openSheet('<div class="len-big">' + Lenormand.card(c, lst || lenStyle()) + '</div><h2 class="center">' + c.n + ' · ' + esc(c.name) + '</h2><p class="center small muted">Playing card ' + esc(c.inset) + (hs ? ' · in the house of the ' + esc(hs.name) : '') + '</p>' + (hs ? '<p class="small center">The house of the ' + esc(hs.name) + ' is about ' + esc(lenShort(hs)).toLowerCase() + '.</p>' : '') + '<div class="panel center"><p>' + esc(lenText(c)) + '</p></div>' + bookLink('lenormand', c.name, 'Read the ' + c.name + ' in the Lenormand book') + lenShopLink(c) + '<div class="btns"><button class="btn" data-act="closeSheet">Close</button></div>'); },
     lenStyles: function () { openSheet(lenStylesHTML()); },
     lenStyle: function (el) { var id = el.getAttribute('data-id'); if (id === 'auto') { S.lenOwn = false; } else { S.lenStyle = id; S.lenOwn = true; } save(); openSheet(lenStylesHTML()); render(); },
     sysSave: function () {
@@ -4825,7 +4865,10 @@
         '<div class="panel"><p><b>' + M.title + '.</b> ' + esc(M.about) + '</p><p class="small muted">' + VT.grahas[pl].sk + ' signifies ' + VT.grahas[pl].rules + '.</p></div>');
     },
     libDecks: function () { S.libShelf = 'cards'; go('library'); },
-    openDeck: function (el) { S.openDeck = el.getAttribute('data-id'); S.deckSuit = 'major'; go('deck'); },
+    openDeck: function (el) { S.openDeck = el.getAttribute('data-id'); S.deckSuit = 'major'; S.slideI = 0; go('deck'); },
+    openLen: function (el) { S.openLen = el.getAttribute('data-id'); S.slideI = 0; go('lendeck'); },
+    deckView: function (el) { S.deckView = el.getAttribute('data-id'); save(); render(); },
+    slideGo: function (el) { var i = (S.slideI || 0) + (+el.getAttribute('data-d')); if (i < 0 || i >= SLIDE_N) return; S.slideI = i; haptic && haptic('pick'); render(); },
     deckSuit: function (el) { S.deckSuit = el.getAttribute('data-id'); save(); render(); },
     mixToggle: function () { S.mix = !S.mix; save(); haptic('pick'); appToast(S.mix ? 'Mixed deck on: each card comes from a different deck' : 'Mixed deck off'); render(); },
     mixPick: function () {
@@ -4949,7 +4992,7 @@
     if (e.target.id === 'lenSpreadSel') { S.lenSpread = e.target.value; save(); render(); return; }
     if (e.target.id === 'physDeckSel') { SHOPV.pDeck = e.target.value; render(); return; }
     if (e.target.id === 'physSuitSel') { SHOPV.pSuit = e.target.value; render(); return; }
-    if (e.target.id === 'deckSuitSel') { S.deckSuit = e.target.value; save(); render(); return; }
+    if (e.target.id === 'deckSuitSel') { S.deckSuit = e.target.value; S.slideI = 0; save(); render(); return; }
     var f = e.target.getAttribute && e.target.getAttribute('data-field'); if (!f) return;
     S.profile[f] = e.target.value;
     if (f === 'city' && e.target.value && e.target.value !== 'custom') {

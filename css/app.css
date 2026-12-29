@@ -1861,3 +1861,19 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 .len-box .lb-name { margin-top: 12px; font-size: 14px; color: var(--muted); line-height: 1.25; text-align: center; }
 .len-box.on .lb-name { color: var(--accent); }
 .lb-note { margin: 10px 4px 4px; }
+/* deck pages: All cards / One at a time switch and the one-card viewer */
+.view-seg { margin: 6px 0 14px; }
+.slide-view { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0 18px; touch-action: pan-y; }
+.slide-card { background: none; border: 0; padding: 0; width: min(72vw, 320px, calc((100vh - 430px) * 0.667)); min-width: 180px; cursor: pointer; }
+.slide-card .card, .slide-card .len-svg { width: 100%; height: auto; display: block; }
+.slide-name { font-family: var(--font-display); font-size: 20px; text-align: center; }
+.slide-nav { display: flex; align-items: center; gap: 22px; }
+.slide-nav .iconbtn { font-size: 30px; width: 52px; height: 52px; }
+.slide-nav .iconbtn[disabled] { opacity: .25; }
+.len-hero { display: flex; justify-content: center; }
+.len-hero .lb-stack { position: relative; width: 100%; max-width: 130px; aspect-ratio: 2 / 3; display: block; }
+.len-hero .lb-stack .len-svg { width: 100%; height: 100%; display: block; position: relative; z-index: 2; }
+.len-hero .lb-stack::before, .len-hero .lb-stack::after { content: ''; position: absolute; inset: 0; border-radius: 7px; background: #cfc6b4; }
+.len-hero .lb-stack::before { transform: translate(6px, 6px); opacity: .55; }
+.len-hero .lb-stack::after { transform: translate(3px, 3px); opacity: .8; z-index: 1; }
+.len-gallery .len-svg { width: 100%; height: auto; display: block; }
