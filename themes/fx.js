@@ -214,8 +214,7 @@ window.THEME_FX = {
  },
  "moonstruck": {
   "glow": [
-   "major-09",
-   "major-15"
+   "major-09"
   ],
   "loops": []
  },
