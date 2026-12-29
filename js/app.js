@@ -3900,6 +3900,9 @@
     return { r: r, deep: !!deep, min: d[0], price: d[1] * (BV.after ? BOOK.afterHoursX : 1), sit: deep && r.split ? d[0] / 2 : d[0] };
   }
   function fmtLen(m) { return m < 60 ? m + ' min' : (m % 60 ? Math.floor(m / 60) + ' hr ' + (m % 60) + ' min' : (m / 60) + ' hr'); }
+  var BOOK_POLICY = ['<b>Readings are final.</b> A reading is a conversation, and once it’s had, it can’t be returned. Payment covers my time and attention, not a particular outcome or message.',
+    '<b>When it’s on me, I make it right.</b> If I’m late, cut the session short, or have technical trouble on my end, you get the missing time added on, a rescheduled session, or a refund for the time you lost. Your choice.',
+    '<b>Rescheduling:</b> move your booking for free up to 24 hours before. Missed sessions without notice aren’t refunded.'];
   screens.book = function () {
     var P = bookPick(), r = P.r, price = P.price;
     if (r.n >= 5) BV.m = BOOK.methods.map(function (x) { return x[0]; });
@@ -3934,7 +3937,8 @@
     h += '<div class="bk-row"><span class="bk-ic" aria-hidden="true">' + Icon('me') + '</span><span><b>Voice first</b><span class="small muted">You only need to hear me. Turn your camera on if you’d like to see each other.</span></span></div>';
     h += '</div>';
     h += '<h3 class="bk-h">5. A quick disclaimer</h3><div class="panel bk-disc deco">' + READER_NOTE.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>';
-    h += '<button class="bk-age' + (BV.ack ? ' on' : '') + '" data-act="bookAck" aria-pressed="' + !!BV.ack + '"><i>' + (BV.ack ? '✓' : '') + '</i><span><b>I understand</b><span class="small muted">This is a reflection session, not a psychic reading.</span></span></button>';
+    h += '<h3 class="bk-h">6. Refunds and rescheduling</h3><div class="panel bk-disc deco">' + BOOK_POLICY.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>';
+    h += '<button class="bk-age' + (BV.ack ? ' on' : '') + '" data-act="bookAck" aria-pressed="' + !!BV.ack + '"><i>' + (BV.ack ? '✓' : '') + '</i><span><b>I understand</b><span class="small muted">This is a reflection session, not a psychic reading, and readings are final.</span></span></button>';
     h += '<button class="bk-age' + (BV.adult ? ' on' : '') + '" data-act="bookAdult" aria-pressed="' + BV.adult + '"><i>' + (BV.adult ? '✓' : '') + '</i><span><b>I’m 18 or older</b><span class="small muted">Live readings are for adults.</span></span></button>';
     h += '<p class="small muted bk-fine">Readings are for reflection and entertainment, not medical, mental health, legal or financial advice.</p>';
     var when = BV.after ? 'After-hours, by request' : (BV.day && BV.time != null ? (function () { var d = bookDays().filter(function (x) { return dayKey(x) === BV.day; })[0]; return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' at ' + clock(BV.time) + ' CT'; })() : 'Pick a day and time');
