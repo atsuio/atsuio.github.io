@@ -1659,8 +1659,8 @@
     var grid = function (l) { return '<div class="box-grid len-grid">' + l.map(function (x) { return stack(x.id, !auto && x.id === cur, 'lenStyleLib', nameOf(x)); }).join('') + '</div>'; };
     var h = '<div class="panel len-style' + (auto ? ' on' : '') + '" data-act="lenStyleLib" data-id="auto" role="button"><span class="grow"><b>Match my tarot deck</b><br><span class="small muted">' +
       (m ? esc(TH.current().name) + ' uses its own Lenormand deck. It changes when you change tarot decks.' : esc(TH.current().name) + ' has no Lenormand deck yet, so this uses ' + esc(Lenormand.styleById(Lenormand.styleById(S.lenStyle || 'parlor').id).name) + '.') + '</span></span>' + (auto ? '<span class="accent">✓</span>' : '') + '</div>';
-    if (cust.length) h += foldHTML('len-custom', 'Custom Lenormand', '', grid(cust) + note(cust), has(cust));
-    return h + foldHTML('len-drawn', 'Simple Lenormand', '', grid(drawn) + note(drawn), has(drawn));
+    if (cust.length) h += foldHTML('len-custom', 'Custom Lenormand', '', grid(cust), has(cust));
+    return h + foldHTML('len-drawn', 'Simple Lenormand', '', grid(drawn), has(drawn));
   }
   function lenStylesHTML() { return '<h2 class="center">Lenormand decks</h2>' + lenDeckButtons('lenStyle'); }
 
