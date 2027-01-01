@@ -571,7 +571,7 @@
   function qzRand(n) { return T && T.int ? T.int(n) : Math.floor(Math.random() * n); }
   function qzShuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = qzRand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function qzPool(scope) {
-    if (scope === 'len') return (window.LenormandText || []).map(function (c) { return { kind: 'len', id: 'l' + c.n, n: c.n, c: c, name: c.name, keywords: (window.LenormandPlain && LenormandPlain.words[c.n] || [''])[0], upright: c.text }; });
+    if (scope === 'len') return (window.LenormandText || []).map(function (c) { return { kind: 'len', id: 'l' + c.n, n: c.n, c: c, name: c.name, keywords: (window.LenormandPlain && LenormandPlain.words[c.n] || [''])[0], upright: lenQuizText(c) }; });
     if (scope === 'runes') return (window.RuneText || []).map(function (r, i) { return { kind: 'rune', id: 'r' + i, i: i, name: r.name, keywords: r.gloss, upright: r.up, reversed: r.merk }; });
     var D = window.TarotData.DECK; return D.filter(function (c) { return scope === 'all' || (scope === 'major' ? c.arcana === 'major' : c.suit === scope); });
   }
@@ -652,7 +652,7 @@
   var FC_SETS = [['all', 'All 78 tarot'], ['major', 'Major Arcana'], ['wands', 'Wands'], ['cups', 'Cups'], ['swords', 'Swords'], ['pentacles', 'Pentacles'], ['len', 'Lenormand'], ['runes', 'Runes']];
   var FC_WAYS = [['mean', 'What does it mean?', 'See the card, recall its meaning'], ['card', 'Which card is it?', 'Read the meaning, recall the card']];
   function fcItems(set) {
-    if (set === 'len') return (window.LenormandText || []).map(function (c) { return { key: 'l:' + c.n, kind: 'len', c: c, name: c.n + ' · ' + c.name, kw: (window.LenormandPlain && LenormandPlain.words[c.n] || [''])[0], up: c.text }; });
+    if (set === 'len') return (window.LenormandText || []).map(function (c) { return { key: 'l:' + c.n, kind: 'len', c: c, name: c.n + ' · ' + c.name, kw: (window.LenormandPlain && LenormandPlain.words[c.n] || [''])[0], up: lenText(c), prompt: lenQuizText(c) }; });
     if (set === 'runes') return (window.RuneText || []).map(function (r, i) { return { key: 'r:' + i, kind: 'rune', i: i, c: r, name: r.name, kw: r.gloss, up: r.up, rev: r.merk }; });
     return qzPool(set).map(function (c) { return { key: 't:' + c.id, kind: 'tarot', c: c, name: c.name, kw: c.keywords, up: c.upright, rev: c.reversed, astro: c.astro }; });
   }
@@ -693,7 +693,7 @@
     h += '<div class="fc-card' + (FC.flipped ? ' flipped' : '') + '" data-act="fcFlip" role="button" aria-label="' + (FC.flipped ? 'Card back' : 'Tap to flip') + '">';
     if (!FC.flipped) {
       if (FC.way === 'mean') h += fcArt(x) + '<div class="fc-front-name">' + esc(x.name) + '</div>';
-      else h += '<div class="fc-prompt">' + (x.kw ? '<div class="fc-kw big">' + esc(x.kw) + '</div>' : '') + '<p>“' + esc(x.up) + '”</p></div>';
+      else h += '<div class="fc-prompt">' + (x.kw ? '<div class="fc-kw big">' + esc(x.kw) + '</div>' : '') + '<p>“' + esc(x.prompt || x.up) + '”</p></div>';
       h += '<div class="fc-hint small muted">Tap to flip</div>';
     } else {
       if (FC.way === 'card') h += fcArt(x);
@@ -1130,6 +1130,8 @@
   }
   // Lenormand card text without the example pairs ("Rider + Letter: ..."), which live in the book
   function lenText(c) { return c.text.replace(/\s*[A-Z][a-z]+ \+ [A-Z][a-z]+: [^.]+\./g, '').trim(); }
+  // for quizzes and flashcards: the meaning without its second sentence, which names the card's picture
+  function lenQuizText(c) { var s = lenText(c).split('. '); return s.length > 2 ? [s[0]].concat(s.slice(2)).join('. ') : lenText(c); }
   function runesScreen() {
     var sp = runeSpread(), set = runeSet();
     var h = '<div class="topbar"><h1>Runes</h1><div class="row" style="gap:6px">' + '</div></div>';
@@ -2635,13 +2637,13 @@
   // one card, big, with its meaning (used from the card page)
   function shareCardImage(card, reversed, deckId) {
     var o = shareCanvas(), ctx = o.ctx, c = o.c, W = o.W, d = { card: card, reversed: !!reversed, deck: deckId };
-    var cw = 600, x = (W - cw) / 2, y = 200;
+    var cw = 500, x = (W - cw) / 2, y = 150;   // a slightly smaller card leaves room for the full meaning
     return drawCard(ctx, d, x, y, cw, false).then(function () {
       var yy = y + cw * 1.6 + 90; ctx.textAlign = 'center';
       ctx.fillStyle = c.text; ctx.font = '500 58px ' + o.disp; ctx.fillText(card.name.toUpperCase(), W / 2, yy);
       if (reversed) { ctx.fillStyle = c.accent; ctx.font = '30px ' + o.body; ctx.fillText('Reversed', W / 2, yy + 48); yy += 40; }
       ctx.fillStyle = c.muted; ctx.font = '30px ' + o.body; yy = wrapText(ctx, card.keywords, W / 2, yy + 56, W - 220, 40, 2) + 24;
-      ctx.fillStyle = c.text; ctx.font = '32px ' + o.body; wrapText(ctx, reversed ? card.reversed : card.upright, W / 2, yy + 20, W - 200, 46, 5);
+      ctx.fillStyle = c.text; ctx.font = '32px ' + o.body; wrapText(ctx, reversed ? card.reversed : card.upright.replace(/^In the traditional image,[\s\S]*?(?=The card stands for)/, ''), W / 2, yy + 20, W - 200, 46, 12);
       var t = themeOf(d) || o.t; shareFooter(o, 'MADE WITH ALTERIA  ·  ' + t.name.toUpperCase() + ' DECK');
       return o.cv.toDataURL('image/png');
     });
