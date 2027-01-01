@@ -565,14 +565,32 @@
   /* ---------- card quizzes: built from the card meanings already in the app, so they work offline ---------- */
   var QZ = null;
   var QZ_MODES = [['pic', 'Name the card', 'See a card, pick its name'], ['kw', 'Match the keywords', 'Read the keywords, pick the card'], ['mean', 'Match the meaning', 'Read a meaning, pick the card'], ['ur', 'Upright or reversed?', 'Read a meaning, say which way up']];
-  var QZ_SCOPES = [['all', 'All 78 cards'], ['major', 'Major Arcana'], ['wands', 'Wands'], ['cups', 'Cups'], ['swords', 'Swords'], ['pentacles', 'Pentacles']];
+  var QZ_SCOPES = [['all', 'All 78 tarot'], ['major', 'Major Arcana'], ['wands', 'Wands'], ['cups', 'Cups'], ['swords', 'Swords'], ['pentacles', 'Pentacles'], ['len', 'Lenormand'], ['runes', 'Runes']];
+  // Lenormand has no reversals, so "Upright or reversed?" is for tarot and runes only
+  function qzModeOk(mode, scope) { return !(mode === 'ur' && scope === 'len'); }
   function qzRand(n) { return T && T.int ? T.int(n) : Math.floor(Math.random() * n); }
   function qzShuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = qzRand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function qzPool(scope) { var D = window.TarotData.DECK; return D.filter(function (c) { return scope === 'all' || (scope === 'major' ? c.arcana === 'major' : c.suit === scope); }); }
+  function qzPool(scope) {
+    if (scope === 'len') return (window.LenormandText || []).map(function (c) { return { kind: 'len', id: 'l' + c.n, n: c.n, c: c, name: c.name, keywords: (window.LenormandPlain && LenormandPlain.words[c.n] || [''])[0], upright: c.text }; });
+    if (scope === 'runes') return (window.RuneText || []).map(function (r, i) { return { kind: 'rune', id: 'r' + i, i: i, name: r.name, keywords: r.gloss, upright: r.up, reversed: r.merk }; });
+    var D = window.TarotData.DECK; return D.filter(function (c) { return scope === 'all' || (scope === 'major' ? c.arcana === 'major' : c.suit === scope); });
+  }
+  // the picture for "Name the card", with the name taken off so it doesn't give the answer away
+  function qzPicHTML(c) {
+    if (c.kind === 'rune') return '<div class="qz-card rune"><img src="' + Runes.stone(runeSet().id, c.i, true) + '" alt=""></div>';
+    if (c.kind === 'len') {
+      var st = lenStyle(), so = Lenormand.styleById(st); if (so && so.titled) st = 'parlor';   // lettered art would show the name
+      var svg = Lenormand.card(c.c, st), nm = c.name.toUpperCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      svg = svg.replace(new RegExp('<text[^>]*>(' + nm + '|' + c.n + ')</text>', 'g'), '').replace(/aria-label="[^"]*"/, 'aria-label="A Lenormand card"');
+      return '<div class="qz-card len">' + svg + '</div>';
+    }
+    return '<div class="qz-card hide-name">' + TH.cardHTML(c, { faceUp: true }) + '</div>';
+  }
   function qzMake(mode, scope) {
-    var pool = qzPool(scope), all = window.TarotData.DECK, picks = qzShuffle(pool).slice(0, 10);
+    var pool = qzPool(scope), all = scope === 'len' || scope === 'runes' ? pool : window.TarotData.DECK;
+    var picks = qzShuffle(mode === 'ur' ? pool.filter(function (c) { return c.reversed; }) : pool).slice(0, 10);
     return picks.map(function (c) {
-      if (mode === 'ur') { var rev = qzRand(2) === 1; return { card: c, rev: rev, opts: ['Upright', 'Reversed'], ans: rev ? 1 : 0 }; }
+      if (mode === 'ur') { var rev = qzRand(2) === 1; return { card: c, rev: rev, opts: ['Upright', c.kind === 'rune' ? 'Merkstave' : 'Reversed'], ans: rev ? 1 : 0 }; }
       // wrong answers come from the same group first, so the choice really tests you
       var near = qzShuffle(pool.filter(function (x) { return x.id !== c.id; }));
       if (near.length < 3) near = near.concat(qzShuffle(all.filter(function (x) { return x.id !== c.id && near.indexOf(x) < 0; })));
@@ -589,7 +607,7 @@
       mean: '<path d="M7 7h4v4c0 3-2 5-4 5M14 7h4v4c0 3-2 5-4 5"/>',
       ur: '<path d="M8 4v16M8 4 4.5 7.5M8 4l3.5 3.5M16 20V4M16 20l-3.5-3.5M16 20l3.5-3.5"/>'
     };
-    h += '<h2>Choose a quiz</h2><div class="qz-grid">' + QZ_MODES.map(function (m) {
+    h += '<h2>Choose a quiz</h2><div class="qz-grid">' + QZ_MODES.filter(function (m) { return qzModeOk(m[0], QZ.scope); }).map(function (m) {
       var on = QZ.mode === m[0];
       return '<button class="qz-tile' + (on ? ' on' : '') + '" data-act="qzMode" data-id="' + m[0] + '" aria-pressed="' + on + '">' +
         '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[m[0]] + '</svg>' +
@@ -603,17 +621,17 @@
   function qzQHTML() {
     var q = QZ.qs[QZ.i], c = q.card, h = '<div class="stage-in book-view qz"><div class="bk-head"><button class="iconbtn back" data-act="qzClose" aria-label="Close">' + BACK_SVG + '</button><div class="grow"><div class="small muted">Question ' + (QZ.i + 1) + ' of ' + QZ.qs.length + ' · ' + QZ.score + ' right</div><h1>' + esc((QZ_MODES.filter(function (m) { return m[0] === QZ.mode; })[0] || [])[1] || '') + '</h1></div></div>';
     h += '<div class="qz-bar"><i style="width:' + (QZ.i / QZ.qs.length * 100) + '%"></i></div>';
-    if (QZ.mode === 'pic') h += '<p class="center muted">Which card is this?</p><div class="qz-card hide-name">' + TH.cardHTML(c, { faceUp: true }) + '</div>';
-    else if (QZ.mode === 'kw') h += '<p class="center muted">Which card has these keywords?</p><div class="panel qz-prompt"><b>' + esc(c.keywords) + '</b></div>';
-    else if (QZ.mode === 'mean') h += '<p class="center muted">Which card means this, upright?</p><div class="panel qz-prompt">“' + esc(c.upright) + '”</div>';
-    else h += '<p class="center muted">Is this <b>' + esc(c.name) + '</b> upright or reversed?</p><div class="panel qz-prompt">“' + esc(q.rev ? c.reversed : c.upright) + '”</div>';
+    if (QZ.mode === 'pic') h += '<p class="center muted">Which ' + (c.kind === 'rune' ? 'rune' : 'card') + ' is this?</p>' + qzPicHTML(c);
+    else if (QZ.mode === 'kw') h += '<p class="center muted">Which ' + (c.kind === 'rune' ? 'rune' : 'card') + ' ' + (c.kind ? 'means this' : 'has these keywords') + '?</p><div class="panel qz-prompt"><b>' + esc(c.keywords) + '</b></div>';
+    else if (QZ.mode === 'mean') h += '<p class="center muted">Which ' + (c.kind === 'rune' ? 'rune' : 'card') + ' means this' + (c.kind === 'len' ? '' : ', upright') + '?</p><div class="panel qz-prompt">“' + esc(c.upright) + '”</div>';
+    else h += '<p class="center muted">Is this <b>' + esc(c.name) + '</b> ' + (c.kind === 'rune' ? 'upright or merkstave (upside down)' : 'upright or reversed') + '?</p><div class="panel qz-prompt">“' + esc(q.rev ? c.reversed : c.upright) + '”</div>';
     h += '<div class="qz-opts' + (q.opts.length === 2 ? ' two' : '') + '">' + q.opts.map(function (o, k) {
       var cls = q.pick == null ? '' : (k === q.ans ? ' right' : (k === q.pick ? ' wrong' : ' dim'));
       return '<button class="qz-opt' + cls + '" data-act="qzPick" data-i="' + k + '"' + (q.pick != null ? ' disabled' : '') + '>' + esc(o) + '</button>';
     }).join('') + '</div>';
     if (q.pick != null) {
       h += '<div class="panel qz-why"><div class="small muted">' + (q.pick === q.ans ? 'Right.' : 'Not quite. It\u2019s ' + esc(q.opts[q.ans]) + '.') + '</div><b>' + esc(c.name) + '</b> · <span class="small">' + esc(c.keywords) + '</span>' +
-        (QZ.mode === 'ur' ? '<div class="small" style="margin-top:6px">Upright: ' + esc(c.upright) + '<br>Reversed: ' + esc(c.reversed) + '</div>' : '<div class="small" style="margin-top:6px">' + esc(c.upright) + '</div>') + '</div>';
+        (QZ.mode === 'ur' ? '<div class="small" style="margin-top:6px">Upright: ' + esc(c.upright) + '<br>' + (c.kind === 'rune' ? 'Merkstave' : 'Reversed') + ': ' + esc(c.reversed) + '</div>' : '<div class="small" style="margin-top:6px">' + esc(c.upright) + '</div>') + '</div>';
       h += '<div class="btns"><button class="btn block" data-act="qzNext">' + (QZ.i + 1 < QZ.qs.length ? 'Next question' : 'See your score') + '</button></div>';
     }
     return h + '</div>';
@@ -623,7 +641,7 @@
     var h = '<div class="stage-in book-view qz"><div class="bk-head"><button class="iconbtn back" data-act="qzClose" aria-label="Close">' + BACK_SVG + '</button><div class="grow"><div class="small muted">Card quizzes</div><h1>Your score</h1></div></div>';
     h += '<div class="qz-score"><b>' + s + '</b><span>/ 10</span></div><p class="center">' + msg + (QZ.newBest ? ' New best!' : '') + '</p>';
     var miss = QZ.qs.filter(function (q) { return q.pick !== q.ans; });
-    if (miss.length) h += '<h2>Worth another look</h2><div class="panel reading-list">' + miss.map(function (q) { return '<div class="item" role="button" data-act="libCard" data-id="' + q.card.id + '"><div class="grow"><div>' + esc(q.card.name) + '</div><div class="small muted">' + esc(q.card.keywords) + '</div></div><div class="chev">›</div></div>'; }).join('') + '</div>';
+    if (miss.length) h += '<h2>Worth another look</h2><div class="panel reading-list">' + miss.map(function (q) { var k = q.card.kind; return '<div class="item"' + (k === 'rune' ? '' : ' role="button" ' + (k === 'len' ? 'data-act="lenInfo" data-n="' + q.card.n + '"' : 'data-act="libCard" data-id="' + q.card.id + '"')) + '><div class="grow"><div>' + esc(q.card.name) + '</div><div class="small muted">' + esc(q.card.keywords) + '</div></div><div class="chev">›</div></div>'; }).join('') + '</div>';
     return h + '<div class="btns"><button class="btn block" data-act="qzGo">Play again</button></div><div class="btns"><button class="btn ghost" data-act="qzMenu">Change quiz</button></div></div>';
   }
   function qzShow(html) { stage(html); var st = $('#stage'); if (st) st.scrollTop = 0; }
@@ -3345,7 +3363,7 @@
     } else if (shelf === 'guides') {
       var G = window.Guides || {}, groups = [['Tarot', ['tarot', 'today', 'decks']], ['Western astrology', ['western-horo', 'western-sky', 'western-chart']], ['Vedic astrology', ['vedic-rashifal', 'vedic-panchang', 'vedic-kundli']], ['Numerology', ['num-pythagorean', 'num-chaldean']], ['Runes, Lenormand & dreams', ['runes', 'lenormand', 'dreams']]];
       h += '<div class="panel row qz-entry deco" data-act="fcOpen" role="button"><div class="qz-ico fc-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg></div><div class="grow"><h3>Flashcards</h3><div class="small muted">Flip through the cards to learn them. The ones you miss come back around.</div></div><div class="chev">›</div></div>';
-      h += '<div class="panel row qz-entry deco" data-act="quizOpen" role="button"><div class="qz-ico">?</div><div class="grow"><h3>Card quizzes</h3><div class="small muted">Test yourself on names, keywords and meanings. Ten questions a round.</div></div><div class="chev">›</div></div>';
+      h += '<div class="panel row qz-entry deco" data-act="quizOpen" role="button"><div class="qz-ico">?</div><div class="grow"><h3>Card quizzes</h3><div class="small muted">Test yourself on tarot, Lenormand and runes. Ten questions a round.</div></div><div class="chev">›</div></div>';
       h += disclaimerHTML();
       groups.forEach(function (gr) {
         h += '<h2>' + gr[0] + '</h2><div class="panel reading-list">' + gr[1].filter(function (k) { return G[k]; }).map(function (k) {
@@ -4542,7 +4560,7 @@
     fcClose: function () { FC = null; closeStage(); },
     quizOpen: function () { QZ = { mode: S.qzMode || 'kw', scope: S.qzScope || 'all' }; qzShow(qzStartHTML()); },
     qzMode: function (el) { QZ.mode = S.qzMode = el.getAttribute('data-id'); save(); qzShow(qzStartHTML()); },
-    qzScope: function (el) { QZ.scope = S.qzScope = el.getAttribute('data-id'); save(); qzShow(qzStartHTML()); },
+    qzScope: function (el) { QZ.scope = S.qzScope = el.getAttribute('data-id'); if (!qzModeOk(QZ.mode, QZ.scope)) QZ.mode = S.qzMode = 'kw'; save(); qzShow(qzStartHTML()); },
     qzMenu: function () { qzShow(qzStartHTML()); },
     qzGo: function () { QZ.qs = qzMake(QZ.mode, QZ.scope); QZ.i = 0; QZ.score = 0; QZ.newBest = false; qzShow(qzQHTML()); },
     qzPick: function (el) {

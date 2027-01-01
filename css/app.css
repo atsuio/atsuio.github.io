@@ -1900,3 +1900,6 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 .fc-m p{margin:2px 0 0;line-height:1.5}
 .fc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:380px;margin:0 auto}
 .fc-btns .block{grid-column:1/-1}
+
+.qz-card.len{width:130px}.qz-card.len .len-svg{display:block;width:100%}
+.qz-card.rune{width:110px}.qz-card.rune img{width:100%;display:block}
