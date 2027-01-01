@@ -1,5 +1,5 @@
-/* Dark Noir: what is actually in each painting. Shown in place of the Rider-Waite-Smith scene
- * at the start of "In depth". One sentence per card; the meaning that follows comes from the Atlas. */
+/* Dark Noir: what is actually in each painting. Shown in place of the traditional Rider-Waite-Smith scene
+ * at the start of each upright meaning ("In this deck, ..."). One sentence per card. */
 (window.DECK_SCENES = window.DECK_SCENES || {})['dark-noir'] = {
   'major-00': 'A gaunt wanderer in a long coat and hat strides along a rain-slick rooftop ledge, a bundle over his shoulder, a white flower in his hand and a black dog at his heels.',
   'major-01': 'A pale man in a black suit raises a lit wand beneath an infinity sign, a cup, a dagger and a coin laid out on the red-draped table before him.',

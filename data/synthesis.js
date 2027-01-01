@@ -6,17 +6,18 @@
   var ELEMENT_WORD = { Fire: 'drive and courage', Water: 'feeling and intuition', Air: 'thought and words', Earth: 'the practical and the physical' };
   // two elements meeting: [what happens, in one clause]
   var MEET = {
-    'Fire|Fire': 'fire on fire, so the energy is hot and fast: act on it, but watch your temper',
-    'Water|Water': 'water on water, so feelings run deep today: trust your gut and go gently',
-    'Air|Air': 'air on air, so the mind is busy and quick: great for talking things out, less for sitting still',
-    'Earth|Earth': 'earth on earth, so it’s a steady, grounded day: good for slow, real progress',
-    'Air|Fire': 'air feeds fire, so ideas catch quickly: say it, then do it',
-    'Earth|Water': 'water nourishes earth, so care and patience grow something real',
-    'Fire|Water': 'fire meets water, which makes steam: strong feelings may cloud quick decisions, so pause before you react',
-    'Air|Earth': 'air meets earth, a push-pull between ideas and what’s practical: write the plan down before you move',
-    'Earth|Fire': 'fire meets earth, so ambition needs patience: steady effort beats a sprint today',
-    'Air|Water': 'air over water stirs up fog: thoughts and feelings blur, so name what you feel before you decide'
+    'Fire|Fire': 'fire meets fire, which is traditionally read as fast, hot energy that favors action and can bring impatience',
+    'Water|Water': 'water meets water, which is traditionally read as deep feeling and strong intuition',
+    'Air|Air': 'air meets air, which is traditionally read as an active mind, good for conversation and less suited to rest',
+    'Earth|Earth': 'earth meets earth, which is traditionally read as a steady day, suited to slow and practical progress',
+    'Air|Fire': 'air feeds fire, which is traditionally read as ideas that turn quickly into action',
+    'Earth|Water': 'water nourishes earth, which is traditionally read as care and patience that produce results',
+    'Fire|Water': 'fire meets water, which is traditionally read as strong emotion that can cloud quick decisions',
+    'Air|Earth': 'air meets earth, which is traditionally read as a tension between ideas and practical limits',
+    'Earth|Fire': 'fire meets earth, which is traditionally read as ambition that needs patience and steady effort',
+    'Air|Water': 'air meets water, which is traditionally read as thoughts and feelings that are hard to separate'
   };
+
   var NUMBER = {
     1: ['beginnings', 'active'], 2: ['patience and partnership', 'receptive'], 3: ['self-expression', 'active'], 4: ['work and structure', 'receptive'],
     5: ['change and freedom', 'active'], 6: ['care and home', 'receptive'], 7: ['reflection', 'receptive'], 8: ['power and money', 'active'],
@@ -37,12 +38,12 @@
     today: function (card, reversed, moonSign, signs, dayNumber, personal) {
       var ce = cardElement(card, signs), ms = (signs || []).filter(function (x) { return x.name === moonSign; })[0], me = ms ? ms.element : 'Water';
       var key = [ce, me].sort().join('|'), meet = MEET[key] || '';
-      var a = card.name + (reversed ? ' (reversed)' : '') + ' brings ' + ce.toLowerCase() + ' energy (' + ELEMENT_WORD[ce] +
-        ') under a ' + me.toLowerCase() + ' Moon in ' + moonSign + '. ' + meet.charAt(0).toUpperCase() + meet.slice(1) + '.';
+      var a = card.name + (reversed ? ' (reversed)' : '') + ' carries the energy of ' + ce.toLowerCase() + ' (' + ELEMENT_WORD[ce] +
+        '), and the Moon is in ' + moonSign + ', a ' + me.toLowerCase() + ' sign. In this pairing, ' + meet + '.';
       var nm = NUMBER[dayNumber] || NUMBER[1], dayName = (personal ? 'Personal' : 'Universal') + ' Day ' + dayNumber;
       var b = TONE[ce] === nm[1]
-        ? 'Your ' + dayName + ' (' + nm[0] + ') points the same way, so lean in' + (reversed ? ', and look at what’s been holding this energy back.' : '.')
-        : 'Your ' + dayName + ' asks for ' + nm[0] + ' instead, so the card is a tool for the day, not its whole theme' + (reversed ? '; its reversal says the timing isn’t right to force it.' : '.');
+        ? 'The ' + dayName + ' is associated with ' + nm[0] + ', which agrees with the card' + (reversed ? '. The reversal suggests that this energy is blocked or delayed.' : '.')
+        : 'The ' + dayName + ' is associated with ' + nm[0] + ', so the card is one part of the day rather than its main theme' + (reversed ? '. The reversal suggests that this is not the time to force it.' : '.');
       return [a, b];
     }
   };

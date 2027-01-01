@@ -208,16 +208,13 @@
     document.addEventListener('touchcancel', end, { passive: true });
   })();
 
-  // The Atlas opens each upright entry by describing the Rider-Waite-Smith picture. Other decks show their own
-  // picture (themes/<id>/scenes.js) or just the meaning, so the words match the card on screen.
-  var SCENE_N = { 'major-01': 2, 'major-07': 3, 'major-16': 2, 'wands-05': 2, 'swords-02': 2, 'swords-08': 2, 'swords-10': 2 };
-  function atlasUp(id, text) {
-    var t = TH.current();
-    if (t.id === 'rider-waite-smith' || t.rwsScenes) return text;
-    var parts = text.replace(/a\.m\./g, 'a\u2024m\u2024').split(/(?<=[.!?])\s+(?=[A-Z])/);
-    var rest = parts.slice(SCENE_N[id] || 1).join(' ').replace(/\u2024/g, '.');
-    var own = (window.DECK_SCENES || {})[t.id];
-    return ((own && own[id] ? own[id] + ' ' : '') + rest).trim();
+  // Each upright meaning opens with the traditional (Rider-Waite-Smith) picture. A deck that describes its own
+  // paintings (themes/<id>/scenes.js) shows its own scene there instead, so the words match the card on screen.
+  function tarotUp(card, theme) {
+    var t = theme || TH.current(), own = (window.DECK_SCENES || {})[t.id];
+    if (!own || !own[card.id]) return card.upright;
+    var sc = own[card.id];
+    return card.upright.replace(/^In the traditional image,[\s\S]*?(?=The card stands for)/, 'In this deck, ' + sc.charAt(0).toLowerCase() + sc.slice(1) + ' ');
   }
 
   // the meaning of a card: what sits one step below the picture in the card view
@@ -228,16 +225,14 @@
     if (L) h += '<div class="seg"><button class="' + (tab !== 'lore' ? 'on' : '') + '" data-act="inspectTab" data-tab="trad">Traditional</button><button class="' + (tab === 'lore' ? 'on' : '') + '" data-act="inspectTab" data-tab="lore">Deck lore</button></div>';
     if (L && tab === 'lore') return h + '<div class="panel deco gilt"><p>' + esc(L.cards[card.id]) + '</p><p class="small muted">' + esc(L.intro) + '</p></div>';
     h += '<p class="center accent small">' + esc(card.keywords) + '</p>';
-    h += '<div class="panel center"><p>' + esc(reversed ? card.reversed : card.upright) + '</p></div>';
+    h += '<div class="panel center"><p>' + esc(reversed ? card.reversed : tarotUp(card)) + '</p></div>';
     var revOff = !reversed && !S.reversals ? ' <button class="rev-off" data-act="revOffInfo" aria-label="Reversed cards are off. Tap to learn more">off</button>' : '';
-    h += '<p class="small muted cv-flip"><b>' + (reversed ? 'Upright' : 'Reversed') + ':</b>' + revOff + ' ' + esc(reversed ? card.upright : card.reversed) + '</p>';
+    h += '<p class="small muted cv-flip"><b>' + (reversed ? 'Upright' : 'Reversed') + ':</b>' + revOff + ' ' + esc(reversed ? tarotUp(card) : card.reversed) + '</p>';
     var AC = window.AtlasCards && AtlasCards[card.id];
-    if (AC) h += '<details class="atlas-more panel" open><summary>In depth · from The Arcane Atlas</summary>' +
-      '<p><b>' + (reversed ? 'Reversed' : 'Upright') + '.</b> ' + esc(reversed ? AC.rev : atlasUp(card.id, AC.up)) + '</p>' +
-      '<p class="small"><b>' + (reversed ? 'Upright' : 'Reversed') + '.</b>' + revOff + ' ' + esc(reversed ? atlasUp(card.id, AC.up) : AC.rev) + '</p>' +
-      (AC.themes ? '<p class="small"><b>Themes.</b> ' + esc(AC.themes) + '</p>' : '') +
+    // the meaning above is complete; the Atlas adds only how the card reads in a spread, and the way into the book
+    if (AC) h += '<div class="atlas-more panel">' +
       (AC.spread ? '<p class="small"><b>In a spread.</b> ' + esc(AC.spread) + '</p>' : '') +
-      (bookLink('tarot', card.name, 'Read ' + card.name + ' in the Tarot book') || '<p class="small muted center">The whole book is in Library › Books.</p>') + '</details>';
+      (bookLink('tarot', card.name, 'Read ' + card.name + ' in the Tarot book') || '<p class="small muted center">The whole book is in Library › Books.</p>') + '</div>';
     var tags = [];
     if (card.arcana === 'major') {
       tags.push(AT.bodies[card.astro] ? 'Planet: ' + card.astro : 'Sign: ' + card.astro);
@@ -761,7 +756,7 @@
       slides.push({ kicker: (i + 1) + ' · ' + d.position.label + (d.position.hint ? ' — ' + d.position.hint : ''),
         art: TH.cardHTML(c, { theme: themeOf(d), faceUp: true, reversed: d.reversed }), artCls: 'st-card',
         title: c.name + (d.reversed ? ' (reversed)' : ''), sub: c.keywords,
-        body: '<p>' + esc(d.reversed ? c.reversed : c.upright) + '</p>' + (AC && AC.spread ? '<p class="small muted"><b>In a spread.</b> ' + esc(AC.spread) + '</p>' : '') });
+        body: '<p>' + esc(d.reversed ? c.reversed : tarotUp(c, themeOf(d))) + '</p>' + (AC && AC.spread ? '<p class="small muted"><b>In a spread.</b> ' + esc(AC.spread) + '</p>' : '') });
     });
     if (R.draw.length > 1) slides.push({ kicker: 'Putting it together', body: storyEnd(readingTogether(sp)) });
     return slides;
