@@ -293,7 +293,7 @@
   // the element of the day is the element of the card of the day (its suit, or a Major's sign; planet cards are Spirit),
   // shown once the card is turned over so it doesn't give the card away. With tarot switched off it falls back to a daily pick.
   function dayElementHTML(dc, flipped) {
-    if (shown('tarot') && !flipped) return '<div class="panel row deco el-day el-wait"><div class="grow small muted center">Turn over your card to see its element.</div></div>';
+    if (shown('tarot') && !flipped) return '<div class="panel row deco el-day el-wait"><div class="grow small muted center">The element appears once the card is turned over.</div></div>';
     var el = shown('tarot') ? Elements.byId(Elements.ofCard(dc.card)) : Elements.daily(dateKey(), S.profile.name);
     if (!el) return '';
     return '<div class="panel row deco el-day" data-act="elementInfo" data-id="' + el.id + '" role="button"><div class="el-mini">' + TH.elementCardHTML(el, { top: false, bottom: false }) + '</div>' +
@@ -398,7 +398,7 @@
     for (var i = 0; i < n; i++) pos.push({ label: 'Card ' + (i + 1), hint: 'Read it your way', x: i % per, y: Math.floor(i / per) });
     return { id: 'freestyle', cat: 'quick', name: 'Freestyle', blurb: 'As many cards as you like, no set positions.', made: true, free: true,
       about: 'Draw from one to twelve cards with no positions at all, and read them however you like.',
-      howTo: 'Read the cards as a group first: what repeats, which suits lead, how the pictures talk to each other. Then go card by card in the order they were drawn.',
+      howTo: 'The cards are usually read as a group first: what repeats, which suits lead, and how the pictures relate. Each card is then read in the order it was drawn.',
       positions: pos };
   }
   function syncSpreads() {
@@ -484,7 +484,7 @@
   function dreamResults(q) {
     q = (q || '').trim().toLowerCase(); if (!q) return '';
     var hits = window.DreamText.map(function (e, i) { return [e, i]; }).filter(function (x) { return x[0].name.toLowerCase().indexOf(q) >= 0 || x[0].keys.some(function (k) { return k.replace('*', '').indexOf(q) === 0 || q.indexOf(k.replace('*', '')) === 0; }) || x[0].text.toLowerCase().indexOf(q) >= 0; });
-    if (!hits.length) return '<p class="small muted center">Nothing for \u201C' + esc(q) + '\u201D in the book yet. Ask yourself what it means to you: that\u2019s always the first question.</p>';
+    if (!hits.length) return '<p class="small muted center">Nothing for \u201C' + esc(q) + '\u201D in the Dreams book yet. In dream work, the first question is always what the image means to the dreamer.</p>';
     return '<div class="panel reading-list">' + hits.slice(0, 8).map(function (x) { return '<div class="item" role="button" data-act="dreamSym" data-i="' + x[1] + '"><div class="grow"><div>' + esc(x[0].name) + '</div><div class="small muted">' + esc(x[0].text.length > 90 ? x[0].text.slice(0, 88) + '\u2026' : x[0].text) + '</div></div><div class="chev">\u203A</div></div>'; }).join('') + '</div>';
   }
   function dreamPatterns(list) {
@@ -501,7 +501,7 @@
   function dreamsScreen() {
     var list = dreamList();
     var h = '<div class="topbar"><h1>Dreams</h1><div class="row" style="gap:6px"></div></div>' + sysSeg();
-    h += '<div class="dr-lead"><div class="dr-lead-t">Write it down before it fades.</div><p class="muted">Dreams slip away within minutes of waking. Get the pictures and the feeling down first; make sense of it later.</p></div>';
+    h += '<div class="dr-lead"><div class="dr-lead-t">Dreams fade quickly.</div><p class="muted">Most dreams are forgotten within minutes of waking. Many dream journals record the images and the feeling first, and the interpretation later.</p></div>';
     h += '<button class="btn block" data-act="dreamNew">Write down a dream</button>';
     h += '<h2>Look up a symbol</h2><input id="dreamQ" type="search" placeholder="Teeth, water, a house, being chased\u2026" autocomplete="off"><div id="dreamRes"></div>';
     var quick = ['Teeth falling out', 'Falling', 'Water', 'Being chased'];
@@ -541,7 +541,7 @@
     var meta = []; if (d.mood) meta.push(moodName(d.mood)); if (d.lucid) meta.push('Lucid'); if (d.rec) meta.push('Recurring'); if (d.moon) meta.push(d.moon + ' moon');
     if (meta.length) h += '<div class="dr-chips">' + meta.map(function (m) { return '<span class="dr-tag">' + esc(m) + '</span>'; }).join('') + '</div>';
     h += '<div class="panel dr-text">' + (d.x ? dreamMarked(d.x) : '<span class="muted">No words written down.</span>') + '</div>';
-    if (syms.length) h += '<h2>Symbols in this dream</h2><p class="small muted">From the Dreams book. Treat each one as a question to ask, not an answer.</p><div class="panel reading-list">' + syms.map(function (i) { var e = window.DreamText[i]; return '<div class="item" role="button" data-act="dreamSym" data-i="' + i + '"><div class="grow"><div>' + esc(e.name) + '</div><div class="small muted">' + esc(e.text) + '</div></div></div>'; }).join('') + '</div>';
+    if (syms.length) h += '<h2>Symbols in this dream</h2><p class="small muted">From the Dreams book. Each meaning is a starting point for reflection, not a fixed answer.</p><div class="panel reading-list">' + syms.map(function (i) { var e = window.DreamText[i]; return '<div class="item" role="button" data-act="dreamSym" data-i="' + i + '"><div class="grow"><div>' + esc(e.name) + '</div><div class="small muted">' + esc(e.text) + '</div></div></div>'; }).join('') + '</div>';
     h += '<h2>Cards on this dream</h2>';
     if (d.cards) {
       h += '<div class="dr-cards">' + d.cards.map(function (c, k) { var card = window.TarotData.byId(c.id), pos = sp.positions[k] || {}; return '<button class="dr-card" data-act="dreamCard" data-id="' + d.id + '" data-i="' + k + '"><div class="dr-c">' + TH.cardHTML(card, { faceUp: true, reversed: c.rev }) + '</div><div class="small"><b>' + esc(pos.label || '') + '</b></div><div class="small muted">' + esc(card.name) + (c.rev ? ' (rev.)' : '') + '</div></button>'; }).join('') + '</div>';
@@ -553,7 +553,7 @@
   function dreamSymSheet(i) {
     var e = window.DreamText[i]; if (!e) return;
     openSheet('<div class="small muted center">' + (e.kind === 'common' ? 'A common dream' : 'A dream symbol') + '</div><h1 class="center">' + esc(e.name) + '</h1><p>' + esc(e.text) + '</p>' +
-      '<p class="small muted">Dream meanings are prompts, not rules. What this image means to you, and how it felt, matters most.</p>' +
+      '<p class="small muted">Dream meanings are starting points, not rules. The personal meaning of an image, and the feeling it carried, matter most.</p>' +
       '<div class="btns"><button class="btn ghost" data-act="openBook" data-id="dreams">Open the Dreams book</button><button class="btn" data-act="closeSheet">Got it</button></div>');
   }
 
@@ -1161,7 +1161,7 @@
     if (sp.cast) {
       shown.sort(function (a, b) { return a.d.dist - b.d.dist; });
       var downN = 9 - shown.length;
-      h += '<p class="center small muted">' + shown.length + ' of 9 landed face up' + (downN ? '. The ' + (downN === 1 ? 'one' : downN) + ' that landed face down (dimmed, showing ' + (downN === 1 ? 'its' : 'their') + ' plain back) ' + (downN === 1 ? 'sits' : 'sit') + ' this one out' : '') + '. Runes near the center speak to the heart of the question; those at the edge, to outside influences.</p>';
+      h += '<p class="center small muted">' + shown.length + ' of 9 landed face up' + (downN ? '. The ' + (downN === 1 ? 'one' : downN) + ' that landed face down (dimmed, showing ' + (downN === 1 ? 'its' : 'their') + ' plain back) ' + (downN === 1 ? 'is' : 'are') + ' not read' : '') + '. Runes near the center refer to the heart of the question. Runes near the edge refer to outside influences.</p>';
     }
     h += storyBtn('storyRunes', 'rune');
     if (aboutOther(RR.q)) h += otherNote('runes');
@@ -1281,16 +1281,16 @@
     var p = function (x) { return '<p>' + x + '</p>'; }, nm = function (d) { var c = Crystals.byId(d.id); return '<b>' + esc(c.name) + '</b> (' + esc(crysTrad(c, true)) + ')'; }, out = '';
     var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
     if (sp.id === 'one') { var c0 = Crystals.byId(draw[0].id); out += p('<b>' + esc(c0.name) + '</b> came up. Traditionally it stands for ' + esc(crysTrad(c0, true)) + '.') + p('Its question for you: <i>' + esc(c0.ask) + '</i>'); }
-    else if (sp.id === 'three') { out += p('Where you are: ' + nm(draw[0]) + '.') + p('What to do: ' + nm(draw[1]) + '.') + p('What\u2019s ahead: ' + nm(draw[2]) + '.') + p('Start with the middle stone. Its question is the one to sit with: <i>' + esc(Crystals.byId(draw[1].id).ask) + '</i>'); }
+    else if (sp.id === 'three') { out += p('The present: ' + nm(draw[0]) + '.') + p('The approach: ' + nm(draw[1]) + '.') + p('What lies ahead: ' + nm(draw[2]) + '.') + p('The middle stone is read first. Its question is the center of the reading: <i>' + esc(Crystals.byId(draw[1].id).ask) + '</i>'); }
     else {
       var by = {}; draw.forEach(function (d) { (by[d.zone] = by[d.zone] || []).push(d); });
-      out += p(by.core ? 'In the centre, the heart of it: ' + list(by.core.map(nm)) + '.' : 'Nothing landed in the centre, so no one theme leads. Look at which side holds the most stones.');
+      out += p(by.core ? 'In the centre, the heart of it: ' + list(by.core.map(nm)) + '.' : 'No stone fell in the center, so no single theme leads. The side with the most stones shows where the reading is focused.');
       ['mind', 'work', 'home', 'heart'].forEach(function (z) { if (by[z]) out += p(CRYS_ZONES[z][0] + ' (' + CRYS_ZONES[z][1].toLowerCase() + '): ' + list(by[z].map(nm)) + '.'); });
       var most = ['mind', 'work', 'home', 'heart'].sort(function (a, b) { return (by[b] || []).length - (by[a] || []).length; })[0];
-      if (by[most] && by[most].length >= 3) out += p('Three or more stones fell on the ' + CRYS_ZONES[most][0] + ' side. That part of life is asking for attention.');
+      if (by[most] && by[most].length >= 3) out += p('Three or more stones fell on the ' + CRYS_ZONES[most][0] + ' side. This is read as the area of life that needs the most attention.');
       if (by.out) out += '<p class="small muted">' + esc(list(by.out.map(function (d) { return crysName(d.id); }))) + (by.out.length === 1 ? ' rolled' : ' rolled') + ' outside the circle and ' + (by.out.length === 1 ? 'sits' : 'sit') + ' this one out.</p>';
     }
-    return out + '<p class="small muted">Crystals have no proven powers. Use these as prompts for thinking things through, the way the Crystals book explains.</p>';
+    return out + '<p class="small muted">Crystals have no proven powers. These readings are prompts for reflection, as the Crystals book explains.</p>';
   }
   function crystalsScreen() {
     var sp = crysSpread(), stones = crysStones();
@@ -1513,9 +1513,9 @@
     if (sp.gt) {
       var qc = cards[qi], house = lenCard(qi + 1);
       out += '<h3>Your card</h3><p>' + esc(qc.name) + ' landed in the <b>house of the ' + esc(house.name) + '</b>, spot ' + (qi + 1) + ': ' + esc(lenShort(house)).toLowerCase() + '. That theme colors the whole reading.</p>';
-      out += '<h3>Touching your card</h3><p class="small muted">The cards right around you are the matters closest to you now.</p>' + near.map(function (k) { return '<div class="len-pair"><b>' + esc(cards[k].name) + '</b> <span class="small muted">in the house of the ' + esc(lenCard(k + 1).name) + '</span><br>' + esc(lenShort(cards[k])) + '.</div>'; }).join('');
+      out += '<h3>Touching the significator</h3><p class="small muted">The cards that touch the significator are the matters closest to the present.</p>' + near.map(function (k) { return '<div class="len-pair"><b>' + esc(cards[k].name) + '</b> <span class="small muted">in the house of the ' + esc(lenCard(k + 1).name) + '</span><br>' + esc(lenShort(cards[k])) + '.</div>'; }).join('');
       var row = Math.floor(qi / 9);
-      out += '<p class="small muted" style="margin-top:10px">Cards to the left of yours lean toward the past, to the right toward the future. Tap any card to see its house.</p>';
+      out += '<p class="small muted" style="margin-top:10px">Cards to the left of the significator lean toward the past, and cards to the right toward the future. Tap any card to see its house.</p>';
       h += '<div class="panel len-read">' + out + '</div>';
       h += sysJournalHTML(LR.saved);
       h += '<div class="btns"><button class="btn ghost" data-act="lenAgain">New reading</button></div>';
@@ -1915,8 +1915,8 @@
   var OTHER_RE = /\b(he|she|him|her|his|hers|they|them|their|ex|partner|boyfriend|girlfriend|bf|gf|husband|wife|spouse|crush|lover|someone|somebody|soulmate|the one|relationship|dating|date)\b/i;
   function aboutOther(q, love) { return !!love || OTHER_RE.test(q || ''); }
   function otherNote(what) {
-    return '<div class="panel other-note"><p><b>A note on readings about another person.</b> The ' + (what || 'cards') + ' speak to your side of things: what you feel, what you notice, what you might do. ' +
-      'They can’t tell you what’s in someone else’s head or heart. Use the reading to get clear on yourself, and leave the big decisions about a real person to what they actually say and do.</p></div>';
+    return '<div class="panel other-note"><p><b>A note on readings about another person.</b> The ' + (what || 'cards') + ' describe one side of the situation: the feelings, observations and possible actions of the person asking. ' +
+      'A reading cannot show what another person thinks or feels. Decisions about a real person are best based on what that person actually says and does.</p></div>';
   }
   function readingTogether(sp) {
     var n = R.draw.length, majors = 0, rev = 0, courts = 0, suits = { wands: 0, cups: 0, swords: 0, pentacles: 0 }, ranks = {};
@@ -1925,16 +1925,16 @@
       if (c.arcana === 'major') majors++; else { suits[c.suit]++; if (c.court) courts++; else ranks[c.rank] = (ranks[c.rank] || 0) + 1; }
     });
     var notes = [];
-    if (majors >= Math.max(2, Math.ceil(n / 2))) notes.push('<b>' + majors + ' of ' + n + ' are Major Arcana.</b> Big life themes are at work here, more than day-to-day details.');
-    else if (majors === 0 && n >= 3) notes.push('<b>No Major Arcana.</b> This is about everyday choices you have a lot of control over.');
+    if (majors >= Math.max(2, Math.ceil(n / 2))) notes.push('<b>' + majors + ' of ' + n + ' are Major Arcana.</b> This is read as a situation shaped by large life themes more than daily details.');
+    else if (majors === 0 && n >= 3) notes.push('<b>No Major Arcana.</b> This is read as a matter of everyday choices, largely within the person\u2019s control.');
     var top = Object.keys(suits).sort(function (a, b) { return suits[b] - suits[a]; })[0];
     if (suits[top] >= Math.max(2, Math.ceil(n / 3)) && suits[top] > 1) notes.push('<b>Mostly ' + SUIT_MEANING[top].split(':')[0] + '</b> (' + suits[top] + ' cards). The energy is in ' + SUIT_MEANING[top].split(': ')[1] + '.');
     var missing = Object.keys(suits).filter(function (k) { return !suits[k]; });
-    if (n >= 6 && missing.length && missing.length < 4) notes.push('<b>Missing:</b> ' + missing.map(function (k) { return SUIT_MEANING[k].split(':')[0]; }).join(', ') + '. Ask whether that part of life needs attention, or is simply not part of this question.');
+    if (n >= 6 && missing.length && missing.length < 4) notes.push('<b>Missing:</b> ' + missing.map(function (k) { return SUIT_MEANING[k].split(':')[0]; }).join(', ') + '. A missing suit can show an area of life that needs attention, or one that is simply not part of the question.');
     Object.keys(ranks).forEach(function (r) { if (ranks[r] >= 2) notes.push('<b>' + ranks[r] + ' cards share the number ' + r + ':</b> a theme of ' + RANK_MEANING[r] + '.'); });
-    if (courts >= 2) notes.push('<b>' + courts + ' court cards.</b> Other people, or roles you play, are a big part of this.');
-    if (rev >= Math.ceil(n / 2) && rev > 0) notes.push('<b>' + rev + ' reversed.</b> Energy may be blocked, delayed or turned inward. Look for what’s holding things back.');
-    if (!notes.length) notes.push('A balanced spread: no single suit, number or kind of card dominates. Read each position on its own merits, then look at how neighbors connect.');
+    if (courts >= 2) notes.push('<b>' + courts + ' court cards.</b> Other people, or roles the person plays, are an important part of the situation.');
+    if (rev >= Math.ceil(n / 2) && rev > 0) notes.push('<b>' + rev + ' reversed.</b> This is read as energy that is blocked, delayed or turned inward.');
+    if (!notes.length) notes.push('A balanced spread: no single suit, number or kind of card dominates. Each position is read on its own first, and then in relation to its neighbors.');
     return '<h2>Reading it together</h2><div class="panel together deco gilt">' + notes.map(function (x) { return '<p>' + x + '</p>'; }).join('') + elementBalance() +
       '<p class="small muted"><b>How this spread reads:</b> ' + esc(sp.howTo) + '</p></div>';
   }
@@ -2485,7 +2485,7 @@
     var js = (S.journal || []).map(function (j, i) { return { j: j, i: i }; }).filter(function (x) { return x.j.cards.some(function (c) { return c.id === card.id; }); });
     var h = '<div style="width:34%;margin:0 auto 8px">' + TH.cardHTML(card, { faceUp: true }) + '</div><h1 class="center">' + esc(card.name) + '</h1>' +
       '<p class="center muted">' + recentCount(card.id, 14) + ' times in the last two weeks · ' + recentCount(card.id, 30) + ' in 30 days</p>' +
-      '<div class="panel deco gilt"><p class="small">A card that keeps returning is usually a theme you haven’t finished with. What has ' + esc(card.name) + ' been pointing at each time? <i>' + esc(card.keywords) + '</i>.</p></div>';
+      '<div class="panel deco gilt"><p class="small">A card that keeps returning is traditionally read as a theme that is not yet resolved. ' + esc(card.name) + ' is associated with: <i>' + esc(card.keywords) + '</i>.</p></div>';
     if (js.length) h += '<h2>Saved readings with it</h2><div class="panel reading-list">' + js.slice(0, 20).map(function (x) {
       return '<div class="item" data-act="openJournal" data-i="' + x.i + '"><div class="grow"><div>' + esc(x.j.spreadName) + '</div><div class="small muted">' + new Date(x.j.t).toLocaleDateString() + (x.j.q && !privOn() ? ' · “' + esc(x.j.q) + '”' : '') + '</div></div></div>';
     }).join('') + '</div>';
@@ -2510,16 +2510,16 @@
   function heatbarHTML() {
     var rg = rangeNow(), since = rg[0] === 1 ? new Date(new Date().setHours(0, 0, 0, 0)).getTime() : Date.now() - rg[0] * DAY, list = (S.pulls || []).filter(function (p) { return p.t >= since; });
     var head = '<h2>' + rg[2] + '</h2>' + rangeChips();
-    if (list.length < 5) return head + '<div class="panel small muted">' + (list.length ? 'Only ' + list.length + ' card' + (list.length > 1 ? 's' : '') + ' in this stretch. Pull a few more' : 'Pull a few cards') + ' and your patterns show up here: which suits keep coming, and what that says.</div>';
+    if (list.length < 5) return head + '<div class="panel small muted">' + (list.length ? 'Only ' + list.length + ' card' + (list.length > 1 ? 's' : '') + ' in this stretch. Pull a few more' : 'Pull a few cards') + ' to see patterns here: which suits repeat, and what that suggests.</div>';
     var k = { major: 0, wands: 0, cups: 0, swords: 0, pentacles: 0 }, rev = 0;
     list.forEach(function (p) { var c = window.TarotData.byId(p.id); if (!c) return; k[c.arcana === 'major' ? 'major' : c.suit]++; if (p.rev) rev++; });
     var n = list.length, names = { major: 'Major Arcana', wands: 'Wands', cups: 'Cups', swords: 'Swords', pentacles: 'Pentacles' };
     var top = Object.keys(k).sort(function (a, b) { return k[b] - k[a]; })[0];
-    var say = { major: 'Big life themes are in charge right now; this is a turning-point stretch.', wands: 'Your head is full of drive, ambition and maybe anger: where is all that fire going?', cups: 'Feelings and relationships are taking up the most room. Be gentle with yourself.', swords: 'Your mind is busy: decisions, conflict, overthinking. What would quiet it?', pentacles: 'Money, work and the body keep coming up. Practical matters want your attention.' }[top];
+    var say = { major: 'Large life themes lead this period, which is traditionally read as a turning point.', wands: 'Wands lead this period: drive, ambition and possibly anger.', cups: 'Cups lead this period: feelings and relationships.', swords: 'Swords lead this period: decisions, conflict and a busy mind.', pentacles: 'Pentacles lead this period: money, work and the body.' }[top];
     var h = head + '<div class="panel deco"><div class="heatbar">' + Object.keys(k).filter(function (x) { return k[x]; }).map(function (x) {
       return '<i class="hb-' + x + '" style="flex:' + k[x] + '" title="' + names[x] + '"></i>'; }).join('') + '</div>' +
       '<div class="heat-legend">' + Object.keys(k).map(function (x) { return '<span><i class="hb-' + x + '"></i>' + names[x] + ' ' + Math.round(k[x] / n * 100) + '%</span>'; }).join('') + '</div>' +
-      '<p class="small" style="margin-top:10px"><b>' + n + ' cards, mostly ' + names[top] + '.</b> ' + say + (rev / n > 0.5 ? ' More than half came up reversed: something is being held back.' : '') + '</p></div>';
+      '<p class="small" style="margin-top:10px"><b>' + n + ' cards, mostly ' + names[top] + '.</b> ' + say + (rev / n > 0.5 ? ' More than half came up reversed, which is read as energy being held back.' : '') + '</p></div>';
     return h;
   }
 
@@ -2995,7 +2995,7 @@
     function card(label, n, sub) { return '<div data-act="vnumInfo" data-n="' + n + '" data-l="' + label + '">' + TH.symbolCardHTML({ top: label, big: String(n), bigSize: 44, bottom: VT.grahas[PL[n]].sk, artKey: 'num-' + n }) + '<div class="cap">' + sub + '</div></div>'; }
     var h = '<div class="grid g3">' + card('Moolank', mool, 'Psychic number') + card('Bhagyank', bhag, 'Destiny number') + card('Namank', nam.number, 'Name number') + '</div>';
     h += '<div class="panel"><p><b>Moolank ' + mool + '</b> (ruled by ' + VT.grahas[PL[mool]].sk + '): ' + esc(NT.numbers[mool].about) + '</p>' +
-      '<p class="small muted">Moolank comes from your birth day and shapes how you see yourself. Bhagyank comes from your full birth date and is the path life pushes you toward. Namank is the vibration of the name you use.</p>' +
+      '<p class="small muted">Moolank comes from the day of birth and is associated with self-image. Bhagyank comes from the full birth date and is associated with the direction of life. Namank comes from the name in use.</p>' +
       '<p><b>Bhagyank ' + bhag + '</b> (' + VT.grahas[PL[bhag]].sk + '): ' + esc(NT.numbers[bhag].keywords) + '</p>' +
       '<p><b>Namank ' + nam.number + '</b> (' + VT.grahas[PL[nam.number]].sk + '): ' + esc(NT.numbers[nam.number].keywords) + (nam.number === mool || nam.number === bhag ? ' <span class="badge accent">in harmony</span>' : '') + '</p></div>';
     if (!privOn()) h += '<h2>The math</h2><div class="panel"><p class="small muted">The Chaldean system gives letters values from 1 to 8 (9 is sacred and is never assigned).</p><div class="letters">' +
@@ -3057,7 +3057,7 @@
     });
     h += '<p><b>What you have:</b> ' + has.map(function (d) { return d + ' (' + esc(AN.gridDigit[d].has) + (c[d] > 1 ? ', ×' + c[d] : '') + ')'; }).join('; ') + '.</p>';
     if (none.length) h += '<p><b>Missing:</b> ' + none.map(function (d) { return d + ' (' + esc(AN.gridDigit[d].none) + ')'; }).join('; ') + '.</p>';
-    return h + '<p class="small muted">Your birth date’s digits placed on the Lo Shu square. Zeros have no square. An empty square is something you build on purpose, not a flaw.</p></div>';
+    return h + '<p class="small muted">Your birth date’s digits placed on the Lo Shu square. Zeros have no square. An empty square is traditionally read as a quality to develop, not a flaw.</p></div>';
   }
   function numToolsHTML(withGrid) {
     if (!AN) return '';
@@ -4654,7 +4654,7 @@
     // one extra card about a position that isn't clear (from the Atlas: use sparingly)
     clarifyAsk: function () {
       if (!R.draw) return;
-      openSheet('<h2 class="center">Draw a clarifier</h2><p class="small muted center">One more card to shed light on a position that isn’t clear. Use it sparingly: too many extra cards blur a reading.</p><div class="panel reading-list">' +
+      openSheet('<h2 class="center">Draw a clarifier</h2><p class="small muted center">One more card to clarify a position that is unclear. Clarifiers are best used rarely, because extra cards make a reading harder to interpret.</p><div class="panel reading-list">' +
         R.draw.map(function (d, i) { return '<div class="item" data-act="clarify" data-i="' + i + '" role="button"><div class="num">' + (i + 1) + '</div><div class="grow"><div>' + esc(d.position.label) + '</div><div class="small muted">' + esc(d.card.name) + '</div></div></div>'; }).join('') + '</div>');
     },
     clarify: function (el) {
@@ -4702,7 +4702,7 @@
     },
     runeAgain: function () { sysReset(RR); render(); window.scrollTo(0, 0); },
     rune3d: function (el) { sysAct(RR, runeCfg(), el); },
-    runeInfo: function (el) { var d = RR.draw && RR.draw[+el.getAttribute('data-k')]; if (!d) return; if (d.face === false) { appToast('This one landed face down. It sits out this reading.'); return; } openSheet(runeInfoHTML(d)); },
+    runeInfo: function (el) { var d = RR.draw && RR.draw[+el.getAttribute('data-k')]; if (!d) return; if (d.face === false) { appToast('This rune landed face down and is not read.'); return; } openSheet(runeInfoHTML(d)); },
     runeSets: function () { openSheet(runeSetsHTML()); },
     crysDraw: function () {
       if (CR.busy) return; var q = $('#cq'); CR.q = q ? q.value.trim() : '';
