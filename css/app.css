@@ -1877,3 +1877,26 @@ details.merch-suit > .merch-grid { margin-top: 12px; }
 .len-hero .lb-stack::before { transform: translate(6px, 6px); opacity: .55; }
 .len-hero .lb-stack::after { transform: translate(3px, 3px); opacity: .8; z-index: 1; }
 .len-gallery .len-svg { width: 100%; height: auto; display: block; }
+
+/* flashcards */
+.fc-ico svg{display:block}
+.fc-tog{margin-top:12px}
+.fc-card{position:relative;margin:6px auto 12px;max-width:380px;min-height:330px;padding:18px 16px 30px;border-radius:18px;border:1px solid var(--hair,color-mix(in srgb,var(--muted) 35%,transparent));background:var(--solid,var(--panel));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fc-card.flipped{animation:fcflip .28s ease-out;justify-content:flex-start;align-items:stretch}
+@keyframes fcflip{from{transform:perspective(900px) rotateY(90deg)}to{transform:perspective(900px) rotateY(0)}}
+.fc-art{width:min(46vw,170px);margin:0 auto}
+.fc-art.len{width:min(40vw,150px)}
+.fc-art.rune{width:min(34vw,120px)}.fc-art.rune img{width:100%;display:block}
+.fc-front-name{font-family:var(--font-display,Georgia,serif);font-size:20px;text-align:center}
+.fc-prompt{text-align:center;padding:10px 4px}
+.fc-prompt p{font-size:17px;line-height:1.5;margin:10px 0 0}
+.fc-kw{color:var(--accent);font-size:14px;letter-spacing:.02em}
+.fc-kw.big{font-size:18px}
+.fc-hint{position:absolute;bottom:10px;left:0;right:0;text-align:center}
+.fc-back{display:flex;flex-direction:column;gap:8px}
+.fc-name{font-family:var(--font-display,Georgia,serif);font-size:22px;text-align:center}
+.fc-back .fc-kw{text-align:center}
+.fc-astro{text-align:center}
+.fc-m p{margin:2px 0 0;line-height:1.5}
+.fc-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:380px;margin:0 auto}
+.fc-btns .block{grid-column:1/-1}

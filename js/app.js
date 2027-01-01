@@ -628,6 +628,76 @@
   }
   function qzShow(html) { stage(html); var st = $('#stage'); if (st) st.scrollTop = 0; }
 
+  /* ---------- flashcards: flip a card, say whether you knew it. Cards you miss come back a few cards later,
+     and the app keeps a tally so you can practise just the ones that trip you up. ---------- */
+  var FC = null;
+  var FC_SETS = [['all', 'All 78 tarot'], ['major', 'Major Arcana'], ['wands', 'Wands'], ['cups', 'Cups'], ['swords', 'Swords'], ['pentacles', 'Pentacles'], ['len', 'Lenormand'], ['runes', 'Runes']];
+  var FC_WAYS = [['mean', 'What does it mean?', 'See the card, recall its meaning'], ['card', 'Which card is it?', 'Read the meaning, recall the card']];
+  function fcItems(set) {
+    if (set === 'len') return (window.LenormandText || []).map(function (c) { return { key: 'l:' + c.n, kind: 'len', c: c, name: c.n + ' · ' + c.name, kw: (window.LenormandPlain && LenormandPlain.words[c.n] || [''])[0], up: c.text }; });
+    if (set === 'runes') return (window.RuneText || []).map(function (r, i) { return { key: 'r:' + i, kind: 'rune', i: i, c: r, name: r.name, kw: r.gloss, up: r.up, rev: r.merk }; });
+    return qzPool(set).map(function (c) { return { key: 't:' + c.id, kind: 'tarot', c: c, name: c.name, kw: c.keywords, up: c.upright, rev: c.reversed, astro: c.astro }; });
+  }
+  function fcStats() { return S.fcStats = S.fcStats || {}; }
+  function fcMissed(set) { var st = fcStats(); return fcItems(set).filter(function (x) { var v = st[x.key]; return v && v[1] > 0; }); }
+  function fcArt(x) {
+    if (x.kind === 'len') return '<div class="fc-art len">' + Lenormand.card(x.c, lenStyle()) + '</div>';
+    if (x.kind === 'rune') return '<div class="fc-art rune"><img src="' + Runes.stone(runeSet().id, x.i, true) + '" alt=""></div>';
+    return '<div class="fc-art">' + TH.cardHTML(x.c, { faceUp: true }) + '</div>';
+  }
+  function fcHead(sub, title) { return '<div class="stage-in book-view qz fc"><div class="bk-head"><button class="iconbtn back" data-act="fcClose" aria-label="Close">' + BACK_SVG + '</button><div class="grow"><div class="small muted">' + sub + '</div><h1>' + title + '</h1></div></div>'; }
+  function fcStartHTML() {
+    var h = fcHead('Library', 'Flashcards');
+    h += '<p class="muted">Tap a card to flip it, then say whether you knew it. Cards you miss come back a few cards later.</p>';
+    h += '<h2>Practise</h2><div class="qz-grid">' + FC_WAYS.map(function (m) {
+      var on = FC.way === m[0];
+      return '<button class="qz-tile' + (on ? ' on' : '') + '" data-act="fcWay" data-id="' + m[0] + '" aria-pressed="' + on + '"><span class="qz-tt">' + m[1] + '</span><span class="qz-ts">' + m[2] + '</span>' + (on ? '<span class="qz-on" aria-hidden="true">✓</span>' : '') + '</button>';
+    }).join('') + '</div>';
+    h += '<h2>Which cards</h2><div class="qz-chips">' + FC_SETS.map(function (x) { return '<button class="chip' + (FC.set === x[0] ? ' on' : '') + '" data-act="fcSet" data-id="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var items = fcItems(FC.set), st = fcStats(), known = items.filter(function (x) { var v = st[x.key]; return v && v[2]; }).length, miss = fcMissed(FC.set).length;
+    h += '<div class="qz-best">' + items.length + ' cards · ' + known + ' known last time' + (miss ? ' · ' + miss + ' you’ve missed before' : '') + '</div>';
+    if (FC.set === 'all' || FC.set === 'major' || ['wands', 'cups', 'swords', 'pentacles'].indexOf(FC.set) >= 0) h += '<div class="toggle fc-tog"><div>Include reversed meanings<div class="small muted">Shown on the back of each card</div></div><div class="switch' + (FC.rev ? ' on' : '') + '" data-act="fcRev" role="switch" aria-checked="' + !!FC.rev + '"></div></div>';
+    h += '<div class="btns"><button class="btn block" data-act="fcGo">Start with all ' + items.length + '</button></div>';
+    if (miss) h += '<div class="btns"><button class="btn ghost block" data-act="fcGo" data-only="miss">Just the ' + miss + ' I’ve missed</button></div>';
+    if (Object.keys(st).length) h += '<p class="center"><button class="linkbtn small" data-act="fcReset">Clear my flashcard history</button></p>';
+    return h + '</div>';
+  }
+  function fcBackHTML(x) {
+    var h = '<div class="fc-name">' + esc(x.name) + '</div>' + (x.kw ? '<div class="fc-kw">' + esc(x.kw) + '</div>' : '');
+    if (x.kind === 'tarot' && x.astro) h += '<div class="small muted fc-astro">Astrology: ' + esc(x.astro) + '</div>';
+    h += '<div class="fc-m"><span class="small muted">' + (x.kind === 'len' ? 'Meaning' : 'Upright') + '</span><p>' + esc(x.up) + '</p></div>';
+    if (x.rev && (x.kind === 'rune' || FC.rev)) h += '<div class="fc-m"><span class="small muted">' + (x.kind === 'rune' ? 'Merkstave (upside down)' : 'Reversed') + '</span><p>' + esc(x.rev) + '</p></div>';
+    return h;
+  }
+  function fcCardHTML() {
+    var x = FC.q[0], total = FC.total, done = FC.done, h = fcHead(done + ' of ' + total + ' known' + (FC.again ? ' · ' + FC.again + ' to see again' : ''), FC.way === 'mean' ? 'What does it mean?' : 'Which card is it?');
+    h += '<div class="qz-bar"><i style="width:' + (done / total * 100) + '%"></i></div>';
+    h += '<div class="fc-card' + (FC.flipped ? ' flipped' : '') + '" data-act="fcFlip" role="button" aria-label="' + (FC.flipped ? 'Card back' : 'Tap to flip') + '">';
+    if (!FC.flipped) {
+      if (FC.way === 'mean') h += fcArt(x) + '<div class="fc-front-name">' + esc(x.name) + '</div>';
+      else h += '<div class="fc-prompt">' + (x.kw ? '<div class="fc-kw big">' + esc(x.kw) + '</div>' : '') + '<p>“' + esc(x.up) + '”</p></div>';
+      h += '<div class="fc-hint small muted">Tap to flip</div>';
+    } else {
+      if (FC.way === 'card') h += fcArt(x);
+      h += '<div class="fc-back">' + fcBackHTML(x) + '</div>';
+    }
+    h += '</div>';
+    if (FC.flipped) h += '<div class="fc-btns"><button class="btn ghost" data-act="fcAns" data-ok="0">Again</button><button class="btn" data-act="fcAns" data-ok="1">Got it</button></div>';
+    else h += '<div class="fc-btns"><button class="btn block" data-act="fcFlip">Flip</button></div>';
+    return h + '</div>';
+  }
+  function fcEndHTML() {
+    var h = fcHead('Flashcards', 'Round done');
+    h += '<div class="qz-score"><b>' + FC.first + '</b><span>/ ' + FC.total + '</span></div><p class="center">known on the first try</p>';
+    var tough = FC.missedNow.filter(function (k, i, a) { return a.indexOf(k) === i; });
+    if (tough.length) {
+      var byKey = {}; fcItems(FC.set).forEach(function (x) { byKey[x.key] = x; });
+      h += '<h2>Took another look</h2><div class="panel reading-list">' + tough.map(function (k) { var x = byKey[k]; return x ? '<div class="item"><div class="grow"><div>' + esc(x.name) + '</div><div class="small muted">' + esc(x.kw || '') + '</div></div></div>' : ''; }).join('') + '</div>';
+    }
+    return h + '<div class="btns"><button class="btn block" data-act="fcGo">Go again</button></div><div class="btns"><button class="btn ghost" data-act="fcMenu">Change cards</button></div></div>';
+  }
+  function fcShow(html) { qzShow(html); }
+
   /* ---------- a reading as a story: one card per screen, progress bars along the top. Swipe or tap the
      right side to go on, the left side to go back. The full list stays on the page underneath. ---------- */
   var ST = null;
@@ -3274,6 +3344,7 @@
       });
     } else if (shelf === 'guides') {
       var G = window.Guides || {}, groups = [['Tarot', ['tarot', 'today', 'decks']], ['Western astrology', ['western-horo', 'western-sky', 'western-chart']], ['Vedic astrology', ['vedic-rashifal', 'vedic-panchang', 'vedic-kundli']], ['Numerology', ['num-pythagorean', 'num-chaldean']], ['Runes, Lenormand & dreams', ['runes', 'lenormand', 'dreams']]];
+      h += '<div class="panel row qz-entry deco" data-act="fcOpen" role="button"><div class="qz-ico fc-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg></div><div class="grow"><h3>Flashcards</h3><div class="small muted">Flip through the cards to learn them. The ones you miss come back around.</div></div><div class="chev">›</div></div>';
       h += '<div class="panel row qz-entry deco" data-act="quizOpen" role="button"><div class="qz-ico">?</div><div class="grow"><h3>Card quizzes</h3><div class="small muted">Test yourself on names, keywords and meanings. Ten questions a round.</div></div><div class="chev">›</div></div>';
       h += disclaimerHTML();
       groups.forEach(function (gr) {
@@ -4444,6 +4515,31 @@
       if (!confirmTwice(el, 'Tap again to delete')) return;
       S.dreams = (S.dreams || []).filter(function (d) { return d.id !== id; }); save(); closeStage(); render(); appToast('Dream deleted');
     },
+    fcOpen: function () { FC = { way: S.fcWay || 'mean', set: S.fcSet || 'major', rev: S.fcRev !== false }; fcShow(fcStartHTML()); },
+    fcWay: function (el) { FC.way = S.fcWay = el.getAttribute('data-id'); save(); fcShow(fcStartHTML()); },
+    fcSet: function (el) { FC.set = S.fcSet = el.getAttribute('data-id'); save(); fcShow(fcStartHTML()); },
+    fcRev: function () { FC.rev = S.fcRev = !FC.rev; save(); fcShow(fcStartHTML()); },
+    fcMenu: function () { fcShow(fcStartHTML()); },
+    fcReset: function (el) { if (!confirmTwice(el, 'Tap again to clear')) return; S.fcStats = {}; save(); fcShow(fcStartHTML()); },
+    fcGo: function (el) {
+      var only = el && el.getAttribute('data-only'), items = only === 'miss' ? fcMissed(FC.set) : fcItems(FC.set);
+      if (!items.length) items = fcItems(FC.set);
+      FC.q = qzShuffle(items); FC.total = items.length; FC.done = 0; FC.first = 0; FC.again = 0; FC.seen = {}; FC.missedNow = []; FC.flipped = false;
+      fcShow(fcCardHTML());
+    },
+    fcFlip: function () { if (!FC || !FC.q || !FC.q.length) return; FC.flipped = !FC.flipped; haptic('tick'); var st = $('#stage'), top = st ? st.scrollTop : 0; stage(fcCardHTML()); st = $('#stage'); if (st) st.scrollTop = FC.flipped ? top : 0; },
+    fcAns: function (el) {
+      var ok = el.getAttribute('data-ok') === '1', x = FC.q.shift(), st = fcStats(), v = st[x.key] || [0, 0, 0];
+      v[0]++; if (!ok) v[1]++;
+      if (ok) { FC.done++; if (!FC.seen[x.key]) FC.first++; v[2] = FC.seen[x.key] ? 0 : 1; if (FC.seen[x.key]) FC.again--; haptic('pick'); }
+      else {
+        if (!FC.seen[x.key]) FC.again++; FC.missedNow.push(x.key); v[2] = 0;
+        FC.q.splice(Math.min(4, FC.q.length), 0, x);   // back in a few cards' time
+      }
+      FC.seen[x.key] = 1; st[x.key] = v; save(); FC.flipped = false;
+      fcShow(FC.q.length ? fcCardHTML() : fcEndHTML());
+    },
+    fcClose: function () { FC = null; closeStage(); },
     quizOpen: function () { QZ = { mode: S.qzMode || 'kw', scope: S.qzScope || 'all' }; qzShow(qzStartHTML()); },
     qzMode: function (el) { QZ.mode = S.qzMode = el.getAttribute('data-id'); save(); qzShow(qzStartHTML()); },
     qzScope: function (el) { QZ.scope = S.qzScope = el.getAttribute('data-id'); save(); qzShow(qzStartHTML()); },
