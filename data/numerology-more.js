@@ -4,35 +4,35 @@
   'use strict';
   var NT = global.NumerologyText = global.NumerologyText || {};
   NT.pinnacle = {
-    1: 'A stage for standing on your own: starting things, making decisions, learning to trust yourself.',
-    2: 'A stage of partnership and patience. Progress comes through other people, cooperation and timing.',
-    3: 'A stage of expression: creativity, friendships and joy, and being seen for what you make.',
-    4: 'A stage of building. Hard, steady work that lays foundations meant to last.',
-    5: 'A stage of change and freedom: travel, new experiences, and learning to adapt.',
-    6: 'A stage centered on home, family and responsibility, caring for others and being cared for.',
-    7: 'A stage of study and reflection. Quieter, inward, and a time to find your own answers.',
-    8: 'A stage of achievement: career, money and authority, and learning to use power well.',
-    9: 'A stage of completion and giving back. Old chapters close and compassion grows.',
-    11: 'A stage of insight and inspiration (master 11). Sensitive, visionary, and sometimes overwhelming.',
-    22: 'A stage for building something big and lasting (master 22), turning large dreams into real things.',
-    33: 'A stage of teaching and healing (master 33), with others leaning on your care.'
+    1: 'A stage associated with independence: starting things, making decisions and learning self-reliance.',
+    2: 'A stage associated with partnership and patience. Progress traditionally comes through cooperation and good timing.',
+    3: 'A stage associated with expression: creativity, friendship and recognition for creative work.',
+    4: 'A stage associated with building. It is a time of steady work that creates lasting foundations.',
+    5: 'A stage associated with change and freedom: travel, new experiences and learning to adapt.',
+    6: 'A stage associated with home, family and responsibility, both caring for others and receiving care.',
+    7: 'A stage associated with study and reflection. It is traditionally a quieter, more inward period.',
+    8: 'A stage associated with achievement: career, money and authority, and learning to use power well.',
+    9: 'A stage associated with completion and service. Old chapters close, and compassion for others grows.',
+    11: 'A stage associated with insight and inspiration (master number 11). It is traditionally a sensitive and visionary period that can also bring strain.',
+    22: 'A stage associated with large, lasting work (master number 22): turning big plans into real results.',
+    33: 'A stage associated with teaching and care on a large scale (master number 33), often with others relying on the person.'
   };
   NT.challenge = {
-    0: 'The open challenge: no single lesson is set, so you choose which weakness to work on.',
-    1: 'Learning to stand up for yourself without pushing others aside.',
-    2: 'Learning not to be too sensitive, and not to lose yourself in pleasing others.',
-    3: 'Learning to focus your talents and say what you mean, instead of scattering or hiding.',
-    4: 'Learning discipline and patience without becoming rigid.',
-    5: 'Learning to use freedom wisely, and not run from commitment or overdo things.',
-    6: 'Learning to care without controlling, and to accept imperfection.',
-    7: 'Learning to trust and open up instead of withdrawing.',
-    8: 'Learning a healthy relationship with money and power, neither chasing nor fearing them.'
+    0: 'The open challenge. No single lesson is set, so the person chooses which weakness to work on.',
+    1: 'The lesson of standing up for oneself without pushing others aside.',
+    2: 'The lesson of sensitivity: not taking things too personally, and not losing oneself in pleasing others.',
+    3: 'The lesson of focus: using talents fully and saying what one means, without scattering energy or hiding.',
+    4: 'The lesson of discipline and patience, without becoming rigid.',
+    5: 'The lesson of using freedom wisely, without avoiding commitment or doing things to excess.',
+    6: 'The lesson of caring for others without controlling them, and accepting imperfection.',
+    7: 'The lesson of trust: opening up to others instead of withdrawing.',
+    8: 'The lesson of a healthy relationship with money and power, without chasing them or fearing them.'
   };
   NT.debt = {
-    13: 'Hard work and patience. Shortcuts tend to fail, steady effort pays off.',
-    14: 'Freedom handled responsibly. Moderation matters, especially with change and pleasure.',
-    16: 'Pride and rebuilding. Things may fall apart so something truer can be built.',
-    19: 'Independence that has to learn to accept help. You don\u2019t have to do it all alone.'
+    13: 'Associated with hard work and patience. In numerology, shortcuts are said to fail under this number, while steady effort succeeds.',
+    14: 'Associated with freedom and responsibility. Moderation is important, especially with change and pleasure.',
+    16: 'Associated with pride and rebuilding. Structures may fall apart so that something more honest can be built.',
+    19: 'Associated with independence that must learn to accept help. The lesson is that a person does not have to do everything alone.'
   };
   NT.lesson = {
     1: 'confidence and taking the lead', 2: 'patience and cooperation', 3: 'expressing yourself',
@@ -45,8 +45,8 @@
     ages: 'Ages {a} to {b} ({c} to {d})', agesLast: 'Age {a} on ({c} on)',
     karmic: 'Karmic numbers', debtTitle: 'Karmic debt', noDebt: 'None of your core numbers passes through a karmic debt number (13, 14, 16 or 19).',
     debtIn: '{a} appears on the way to your {b}.',
-    lessonsTitle: 'Karmic lessons', lessonsIntro: 'Numbers missing from your full name: qualities you\u2019re here to develop.',
+    lessonsTitle: 'Karmic lessons', lessonsIntro: 'Numbers missing from the full name. In numerology, they are read as qualities to develop.',
     noLessons: 'Every number from 1 to 9 appears in your name, so you have no karmic lessons.',
-    maturity: 'Maturity', maturityAbout: 'Your Life Path plus your Expression. It comes into focus in your thirties and forties, as you grow into your numbers.'
+    maturity: 'Maturity', maturityAbout: 'The Life Path number added to the Expression number. It is traditionally said to become more important in the thirties and forties.'
   };
 })(window);

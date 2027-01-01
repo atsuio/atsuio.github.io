@@ -4,30 +4,30 @@
   var A = window.AngelNumbers = {};
 
   A.list = [
-    { n: '000', title: 'A clean slate', meaning: 'Zero is the empty circle before anything is written. Seeing it repeated is read as a reset: an ending has made room, and what comes next is still open.', ask: 'What am I free to start over with?' },
-    { n: '111', title: 'Thoughts taking shape', meaning: 'The most famous one. Ones are beginnings, so a run of them is read as a nudge to watch what you keep thinking about, because you are in a season where ideas turn into plans quickly.', ask: 'What have I been thinking about most this week?' },
-    { n: '222', title: 'Patience and partnership', meaning: 'Twos are about balance and other people. Read as a sign to slow down, trust that things are lining up, and lean on the people beside you instead of forcing it alone.', ask: 'Where am I rushing something that needs time?' },
-    { n: '333', title: 'Speak up and make something', meaning: 'Threes are expression and creativity. Read as encouragement to say the thing, share the work, and let yourself be seen.', ask: 'What have I been holding back from saying or making?' },
-    { n: '444', title: 'Steady ground', meaning: 'Fours are foundations. Read as reassurance: you are on solid footing and the slow, boring work is paying off, even if you cannot see it yet.', ask: 'What small habit is quietly holding things together?' },
-    { n: '555', title: 'Change is coming', meaning: 'Fives are movement and freedom. Read as a heads-up that something is shifting, and an invitation to loosen your grip on how you thought it would go.', ask: 'What am I clinging to that is ready to change?' },
-    { n: '666', title: 'Come back to balance', meaning: 'Despite its reputation, in numerology six is home, care and responsibility. Repeated, it is read as a sign you have tipped too far one way (worry, work, other people’s needs) and need to rebalance.', ask: 'What part of my life have I been neglecting?' },
-    { n: '777', title: 'Look inward', meaning: 'Sevens are study, solitude and the inner life. Read as a good time to learn, reflect and trust what you already know.', ask: 'What do I already know that I keep second-guessing?' },
-    { n: '888', title: 'Flow and reward', meaning: 'Eights are effort and return, often money and work. Read as a sign that what you put in is coming back, and to handle it well when it does.', ask: 'What effort of mine is starting to pay off?' },
-    { n: '999', title: 'A chapter closing', meaning: 'Nine is the last single digit, the end of a cycle. Read as a sign to finish, let go, and make room for what is next.', ask: 'What is ready to be finished or let go?' },
-    { n: '1010', title: 'Keep going', meaning: 'One and zero together: a fresh start with nothing in the way. Read as encouragement to keep moving on something you have already begun.', ask: 'What did I start that deserves another push?' },
-    { n: '1111', title: 'A doorway', meaning: 'The best-known of all, the clock number people make wishes on. Read as a moment of alignment, a good time to set an intention and notice what you are drawn to.', ask: 'If I could set one intention right now, what would it be?' },
-    { n: '1122', title: 'Ideas meeting other people', meaning: 'Ones (your ideas) leading into twos (partnership). Read as a sign that a plan of yours grows when you bring someone else in.', ask: 'Who could help me with what I am building?' },
-    { n: '1212', title: 'Step out of the comfort zone', meaning: 'Ones and twos taking turns: you, then others, then you. Read as a push to take a step forward and trust the support around you.', ask: 'What step have I been putting off because it feels unfamiliar?' },
-    { n: '1221', title: 'Mirror and balance', meaning: 'A number that reads the same both ways. Read as a sign to look at how you give and take, and whether it runs evenly in both directions.', ask: 'Where do I give more than I get, or take more than I give?' },
-    { n: '1234', title: 'One step at a time', meaning: 'The digits in order. Read as a reminder that progress comes in sequence, and that you do not need the whole staircase, only the next step.', ask: 'What is the very next step, and only that?' },
-    { n: '1313', title: 'Turn the corner', meaning: 'Ones and threes: beginnings and expression. Read as a sign that a fresh, more creative approach will work where the old one stalled.', ask: 'What would I try if I stopped doing it the usual way?' },
-    { n: '1414', title: 'Build it properly', meaning: 'Ones and fours: a new start on firm ground. Read as encouragement to plan carefully and lay the groundwork before you leap.', ask: 'What does this need before it can stand on its own?' },
-    { n: '1515', title: 'Ride the change', meaning: 'Ones and fives: a new direction and a lot of movement. Read as a sign that a change you are facing can be the start of something good.', ask: 'What new door could this change open?' },
-    { n: '2222', title: 'Trust the timing', meaning: 'Twos doubled again. Read as a strong call for patience, cooperation and faith that things are coming together behind the scenes.', ask: 'What would I do differently if I trusted this was on track?' },
-    { n: '3333', title: 'Your voice matters', meaning: 'Threes doubled. Read as a big push toward self-expression, joy and sharing what you have to offer.', ask: 'Where could I let more of myself show?' },
-    { n: '4444', title: 'You are supported', meaning: 'Fours doubled. Read as deep reassurance: the ground under you is solid and your work is building something lasting.', ask: 'What in my life is more stable than I give it credit for?' },
-    { n: '5555', title: 'Big change', meaning: 'Fives doubled. Read as a sign of a major shift, the kind you can fight or ride. Usually read as better to ride.', ask: 'How can I meet this change instead of bracing against it?' },
-    { n: '717', title: 'On the right path', meaning: 'Sevens around a one: inner wisdom guiding a new start. Read as a sign that your instincts about a new direction are sound.', ask: 'What is my gut telling me about this choice?' }
+    { n: '000', title: 'A clean slate', meaning: 'Zero is the empty circle that comes before any other number. In angel number readings, a repeated zero is read as a reset. An ending has made space, and what comes next is still open.', ask: 'What am I free to start over with?' },
+    { n: '111', title: 'New thoughts taking shape', meaning: 'This is the best-known angel number. One is the number of beginnings, so a run of ones is traditionally read as a sign to notice repeated thoughts. It is associated with a time when ideas can quickly become plans.', ask: 'What have I been thinking about most this week?' },
+    { n: '222', title: 'Patience and partnership', meaning: 'Two is the number of balance and cooperation. A run of twos is traditionally read as a sign to slow down and trust that things are developing. It is also associated with support from other people.', ask: 'Where am I rushing something that needs time?' },
+    { n: '333', title: 'Expression and creativity', meaning: 'Three is the number of expression and creativity. A run of threes is traditionally read as encouragement to communicate, share creative work and be seen by others.', ask: 'What have I been holding back from saying or making?' },
+    { n: '444', title: 'Steady ground', meaning: 'Four is the number of foundations and steady work. A run of fours is traditionally read as reassurance. It suggests that the situation is stable and that slow, patient work is producing results, even when the results are not yet visible.', ask: 'What small habit is quietly holding things together?' },
+    { n: '555', title: 'Change ahead', meaning: 'Five is the number of movement and freedom. A run of fives is traditionally read as a sign that a change is coming. It is associated with letting go of fixed expectations about how things should happen.', ask: 'What am I clinging to that is ready to change?' },
+    { n: '666', title: 'A return to balance', meaning: 'In popular culture, 666 has a negative reputation. In numerology, however, six is the number of home, care and responsibility. A run of sixes is traditionally read as a sign that life has become unbalanced, for example through worry, overwork or too much focus on others.', ask: 'What part of my life have I been neglecting?' },
+    { n: '777', title: 'Inner reflection', meaning: 'Seven is the number of study, solitude and the inner life. A run of sevens is traditionally read as a good time for learning and reflection, and for trusting one’s own knowledge.', ask: 'What do I already know that I keep second-guessing?' },
+    { n: '888', title: 'Effort and reward', meaning: 'Eight is the number of effort and return, often in work and money. A run of eights is traditionally read as a sign that past effort is bringing results. It is also associated with managing those results responsibly.', ask: 'What effort of mine is starting to pay off?' },
+    { n: '999', title: 'A chapter closing', meaning: 'Nine is the last single-digit number, so it marks the end of a cycle. A run of nines is traditionally read as a time to finish things and let go, to make space for the next stage.', ask: 'What is ready to be finished or let go?' },
+    { n: '1010', title: 'Continued momentum', meaning: 'This number combines one, the number of beginnings, with zero, the number of open potential. It is traditionally read as encouragement to continue with something that has already started.', ask: 'What did I start that deserves another push?' },
+    { n: '1111', title: 'A doorway', meaning: 'This is one of the most popular angel numbers, and many people make a wish when they see 11:11 on a clock. It is traditionally read as a moment of alignment and a good time to set an intention.', ask: 'If I could set one intention right now, what would it be?' },
+    { n: '1122', title: 'Ideas shared with others', meaning: 'This number moves from ones, the number of individual ideas, to twos, the number of partnership. It is traditionally read as a sign that a plan will grow with the help of another person.', ask: 'Who could help me with what I am building?' },
+    { n: '1212', title: 'Beyond the comfort zone', meaning: 'Ones and twos alternate in this number, moving between the self and other people. It is traditionally read as encouragement to take a new step with the support of others.', ask: 'What step have I been putting off because it feels unfamiliar?' },
+    { n: '1221', title: 'Mirror and balance', meaning: 'This number reads the same in both directions. It is traditionally read as a sign to look at the balance of giving and receiving in relationships.', ask: 'Where do I give more than I get, or take more than I give?' },
+    { n: '1234', title: 'One step at a time', meaning: 'The digits follow in order. The number is traditionally read as a reminder that progress happens in stages, and that only the next step needs to be clear.', ask: 'What is the very next step, and only that?' },
+    { n: '1313', title: 'A new approach', meaning: 'This number combines ones, the number of beginnings, with threes, the number of expression. It is traditionally read as a sign that a fresh and more creative approach can succeed where an old one has stopped working.', ask: 'What would I try if I stopped doing it the usual way?' },
+    { n: '1414', title: 'Careful foundations', meaning: 'This number combines ones, the number of beginnings, with fours, the number of foundations. It is traditionally read as encouragement to plan carefully and prepare well before starting something new.', ask: 'What does this need before it can stand on its own?' },
+    { n: '1515', title: 'Change as a beginning', meaning: 'This number combines ones, the number of beginnings, with fives, the number of change. It is traditionally read as a sign that a current change can become the start of something positive.', ask: 'What new door could this change open?' },
+    { n: '2222', title: 'Timing and trust', meaning: 'Two is the number of cooperation, and here it is repeated four times. The number is traditionally read as a strong sign of patience, and of things developing well even when progress is not visible.', ask: 'What would I do differently if I trusted this was on track?' },
+    { n: '3333', title: 'Self-expression', meaning: 'Three is the number of expression, and here it is repeated four times. The number is traditionally read as strong encouragement toward creativity, joy and sharing one’s abilities with others.', ask: 'Where could I let more of myself show?' },
+    { n: '4444', title: 'Support and stability', meaning: 'Four is the number of foundations, and here it is repeated four times. The number is traditionally read as strong reassurance that the current situation is stable and that ongoing work is building something lasting.', ask: 'What in my life is more stable than I give it credit for?' },
+    { n: '5555', title: 'Major change', meaning: 'Five is the number of change, and here it is repeated four times. The number is traditionally read as a sign of a major shift. Most interpretations describe accepting the change as more useful than resisting it.', ask: 'How can I meet this change instead of bracing against it?' },
+    { n: '717', title: 'The right direction', meaning: 'In this number, sevens surround a one: inner knowledge around a new beginning. It is traditionally read as a sign that a person’s instincts about a new direction are sound.', ask: 'What is my gut telling me about this choice?' }
   ];
   A.byN = {}; A.list.forEach(function (x) { A.byN[x.n] = x; });
 
@@ -45,28 +45,28 @@
     var red = sum; while (red > 9) red = String(red).split('').reduce(function (a, b) { return a + +b; }, 0);
     var parts = seen.map(function (d) { return '<b>' + d + '</b> ' + A.digits[+d]; });
     var meaning = seen.length === 1
-      ? 'A run of ' + n[0] + 's. On its own, ' + n[0] + ' is about ' + A.digits[+n[0]] + ', and repeating it turns the volume up.'
-      : 'This one isn’t a classic, so read it by its digits: ' + parts.join('; ') + '. Added together they make ' + sum + (sum !== red ? ', which reduces to ' + red : '') + ', so the overall theme is ' + A.digits[red] + '.';
+      ? 'A repeated ' + n[0] + '. On its own, ' + n[0] + ' is associated with ' + A.digits[+n[0]] + '. Repetition is traditionally read as making that theme stronger.'
+      : 'This number is not one of the traditional patterns, so it is read through its digits: ' + parts.join('; ') + '. Together they add up to ' + sum + (sum !== red ? ', which reduces to ' + red : '') + '. The overall theme is ' + A.digits[red] + '.';
     return { n: n, title: 'Theme: ' + A.digits[red], meaning: meaning, ask: 'Where in my life does ' + A.digits[red] + ' feel most relevant right now?', built: true };
   };
 
   /* ---------- the birth grid (Lo Shu) ---------- */
   A.grid = [[4, 9, 2], [3, 5, 7], [8, 1, 6]];
   A.gridDigit = {
-    1: { has: 'self-expression and communication', none: 'saying what you feel may take conscious effort' },
-    2: { has: 'intuition and sensitivity to others', none: 'you may read people better by asking than by sensing' },
-    3: { has: 'memory, imagination and quick thinking', none: 'writing things down may serve you better than trusting memory' },
-    4: { has: 'order, patience and practical sense', none: 'routines and structure may need deliberate building' },
-    5: { has: 'balance, willpower and a steady center', none: 'staying centered under pressure may take practice' },
-    6: { has: 'care, home and responsibility', none: 'looking after yourself may need as much attention as looking after others' },
-    7: { has: 'learning through experience', none: 'you may learn more from books and others than from hard knocks' },
+    1: { has: 'self-expression and communication', none: 'saying what one feels may need conscious effort' },
+    2: { has: 'intuition and sensitivity to others', none: 'understanding others may come more easily through asking than through sensing' },
+    3: { has: 'memory, imagination and quick thinking', none: 'writing things down may be more reliable than memory' },
+    4: { has: 'order, patience and practical sense', none: 'routines and structure may need to be built deliberately' },
+    5: { has: 'balance, willpower and a steady center', none: 'staying calm under pressure may need practice' },
+    6: { has: 'care, home and responsibility', none: 'caring for oneself may need as much attention as caring for others' },
+    7: { has: 'learning through experience', none: 'learning may come more from study and from other people than from personal experience' },
     8: { has: 'attention to detail and handling money', none: 'details and budgets may need a system rather than instinct' },
-    9: { has: 'ambition, idealism and a big-picture view', none: 'goals may come into focus over time rather than all at once' }
+    9: { has: 'ambition, idealism and a big-picture view', none: 'goals may become clear slowly rather than all at once' }
   };
   A.planes = [
-    { name: 'Thinking', row: 0, full: 'a strong mind for ideas and planning', empty: 'ideas may land best when you talk them through' },
+    { name: 'Thinking', row: 0, full: 'a strong mind for ideas and planning', empty: 'ideas may become clearer when they are discussed with others' },
     { name: 'Feeling', row: 1, full: 'emotional strength and willpower', empty: 'feelings may be easier to show through actions than words' },
-    { name: 'Doing', row: 2, full: 'practical, hands-on drive', empty: 'turning plans into action may need a push or a partner' }
+    { name: 'Doing', row: 2, full: 'practical, hands-on drive', empty: 'turning plans into action may need extra motivation or a partner' }
   ];
   // counts of each digit 1–9 in a birth date (YYYY-MM-DD); zeros have no square
   A.birthGrid = function (date) {

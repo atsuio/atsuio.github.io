@@ -37,29 +37,29 @@
 
   global.Spreads = [
     /* ---------- Quick pulls ---------- */
-    { id: 'daily', cat: 'quick', name: 'Card of the Day', blurb: 'One card for today’s energy.',
+    { id: 'daily', cat: 'quick', name: 'Card of the Day', blurb: 'One card as a theme for the day.',
       about: 'A single card as a theme for the day. Good for building a daily habit and learning the deck one card at a time.',
-      howTo: 'Read the card in the morning as a prompt, not a prediction: what does this energy ask of you today? Look back at it in the evening and notice where it showed up.',
-      positions: [{ label: 'Today', hint: 'The energy to work with today', x: 0, y: 0 }] },
+      howTo: 'Read the card in the morning as a theme for the day, not as a prediction. Many readers look back at it in the evening and note where the theme appeared.',
+      positions: [{ label: 'Today', hint: 'The theme of the day', x: 0, y: 0 }] },
     { id: 'yesno', cat: 'quick', name: 'Yes or No', blurb: 'Upright leans yes. Reversed leans no.', yesNo: true,
       about: 'A fast lean on a clear question. Best for small, everyday choices.',
       howTo: 'Upright leans yes, reversed leans no, but read the card itself too: a yes from the Tower is a very different yes from the Sun. Reversals must be on for this spread to give a no.',
       positions: [{ label: 'Answer', hint: 'How the question leans', x: 0, y: 0 }] },
     { id: 'focus', cat: 'quick', name: 'Focus · Release', blurb: 'What to hold on to, what to let go.',
       about: 'Two cards for a reset: one thing to put your energy into, one thing to put down.',
-      howTo: 'Read the Focus card as where your attention pays off right now. Read Release as a habit, worry or expectation that is costing you. The two often answer each other.',
+      howTo: 'Read the Focus card as the place where attention is most useful right now. Read Release as a habit, worry or expectation that is costing you. The two often answer each other.',
       positions: [
         { label: 'Focus', hint: 'Where to put your energy', x: 0, y: 0 },
         { label: 'Release', hint: 'What to let go of', x: 1, y: 0 }] },
     { id: 'two-card', cat: 'quick', name: 'Two Cards', blurb: 'Two sides of one question.',
       about: 'The classic two-card pull: put two things side by side, like you and them, pros and cons, or this choice and that one.',
-      howTo: 'Decide what the two positions mean before you draw: the labels say You and Them, but they can stand for any pair. Read each card, then read them as a conversation: do they pull the same way, or against each other?',
+      howTo: 'Decide what the two positions mean before you draw: the labels say You and Them, but they can stand for any pair. Read each card, then read them together to see whether they point the same way or in different directions.',
       positions: [
         { label: 'You', hint: 'Your side, or the first option', x: 0, y: 0 },
         { label: 'Them', hint: 'The other side, or the second option', x: 1, y: 0 }] },
     { id: 'ppf', cat: 'quick', name: 'Past · Present · Future', blurb: 'The classic three-card read.',
       about: 'The most famous spread: how a situation came to be, where it stands, and where it is heading if nothing changes.',
-      howTo: 'Read left to right as a story. The Future card is a direction, not a fixed fate: if you don’t like it, look at the Present card for what you can change.',
+      howTo: 'Read left to right as a story. The Future card is a direction, not a fixed fate. The Present card shows what can still be changed.',
       positions: [
         { label: 'Past', hint: 'What led here', x: 0, y: 0 },
         { label: 'Present', hint: 'Where things stand', x: 1, y: 0 },
@@ -73,7 +73,7 @@
         { label: 'Spirit', hint: 'Your inner self', x: 2, y: 0 }] },
     { id: 'morning', cat: 'quick', name: 'Morning Check-in', blurb: 'Energy, a warning and a gift.',
       about: 'Three cards to start the day with: the mood of the day, something to watch for, and something good to notice.',
-      howTo: 'Keep it light and practical. The Watch for card is a nudge, not a threat. Try to spot the Gift before the day ends.',
+      howTo: 'Keep it light and practical. The Watch for card is a caution, not a threat. Try to spot the Gift before the day ends.',
       positions: [
         { label: 'Energy', hint: 'The mood of the day', x: 0, y: 0 },
         { label: 'Watch for', hint: 'Something to be mindful of', x: 1, y: 0 },
@@ -90,7 +90,7 @@
         { label: 'How they see you', hint: 'Their view of you', x: 2, y: 1 },
         { label: 'Where it\u2019s heading', hint: 'The likely direction', x: 1, y: 0.5 },
         { label: 'What works', hint: 'Your strength together', x: 0.5, y: 2 },
-        { label: 'What clashes', hint: 'Where you rub', x: 1.5, y: 2 }] },
+        { label: 'What clashes', hint: 'Where you disagree', x: 1.5, y: 2 }] },
     { id: 'love', cat: 'love', name: 'Relationship', blurb: 'You, them, and what’s between you.',
       about: 'A five-card look at any close relationship: romantic, family or friendship.',
       howTo: 'Compare You and Them first: are the cards in the same suit or mood? Then read Connection as what holds you together, Challenge as what tests it, and Potential as where it can grow with care.',
@@ -109,7 +109,7 @@
         { label: 'Possibility', hint: 'What this could become', x: 2, y: 0 }] },
     { id: 'self-love', cat: 'love', name: 'Self-Love', blurb: 'Turning the care inward.',
       about: 'A gentle spread about your relationship with yourself.',
-      howTo: 'Start with what you already love about yourself, and don’t rush past it. The Block card is usually an old story, not a fact. End on How to give it: make it something you can do this week.',
+      howTo: 'Start with what you already love about yourself, and take time with it. The Block card often describes an old belief, not a fact. End on How to give it: make it something you can do this week.',
       positions: [
         { label: 'What I love in me', hint: 'A strength to honor', x: 0, y: 0 },
         { label: 'What I need', hint: 'What’s been missing', x: 1, y: 0 },
@@ -168,7 +168,7 @@
         { label: 'Going costs', hint: 'What leaving takes', x: 2, y: 1 }] },
     { id: 'obstacle', cat: 'decide', name: 'Getting Unstuck', blurb: 'What’s in the way, and the way through.',
       about: 'For when something keeps stalling.',
-      howTo: 'Read the Block and its Root together: the root is often surprising. Help is what you already have. Way through is a first step, not the whole road.',
+      howTo: 'Read the Block and its Root together: the root is often surprising. Help is what you already have. Way through is a first step, not a complete solution.',
       positions: [
         { label: 'Block', hint: 'What’s in the way', x: 0, y: 0 },
         { label: 'Root', hint: 'Where it comes from', x: 1, y: 0 },
@@ -181,7 +181,7 @@
       howTo: 'Read Hidden side first, then where it shows up in daily life. What it protects is often the key: shadows usually started as a way to stay safe. End on its Gift and how to work with it.',
       positions: [
         { label: 'Hidden side', hint: 'What you keep out of sight', x: 1, y: 0 },
-        { label: 'Where it shows', hint: 'How it slips out', x: 0, y: 1 },
+        { label: 'Where it shows', hint: 'How it shows in daily life', x: 0, y: 1 },
         { label: 'What it protects', hint: 'Why it formed', x: 2, y: 1 },
         { label: 'Its gift', hint: 'The strength inside it', x: 0.5, y: 2 },
         { label: 'Working with it', hint: 'A way to integrate it', x: 1.5, y: 2 }] },
@@ -198,7 +198,7 @@
         { label: 'Crown', hint: 'Meaning, connection', x: 2.5, y: 0 }] },
     { id: 'elements', cat: 'growth', name: 'Five Elements', blurb: 'Fire, water, air, earth and spirit.',
       about: 'A balance check using the four elements of the tarot suits, with spirit in the middle.',
-      howTo: 'Notice if a card matches its place (a Wands card in Fire is strong; a Cups card in Fire may feel steamy or conflicted). Spirit in the center ties the other four together.',
+      howTo: 'Notice if a card matches its place (a Wands card in Fire is strong; a Cups card in Fire may feel conflicted). Spirit in the center ties the other four together.',
       positions: [
         { label: 'Fire', hint: 'Drive and passion', x: 1, y: 0 },
         { label: 'Air', hint: 'Thoughts and words', x: 0, y: 1 },
@@ -210,7 +210,7 @@
       howTo: 'Read the cards against the dream itself: which images match? The Message card is the main one. Reflects is the waking-life situation the dream may be working on.',
       positions: [
         { label: 'Theme', hint: 'What the dream was about', x: 0, y: 0 },
-        { label: 'Message', hint: 'What it’s telling you', x: 1, y: 0 },
+        { label: 'Message', hint: 'The main message', x: 1, y: 0 },
         { label: 'Reflects', hint: 'What it mirrors in your life', x: 2, y: 0 },
         { label: 'Action', hint: 'What to do with it', x: 1, y: 1 }] },
 
@@ -226,7 +226,7 @@
         { label: 'Next step', hint: 'What to do', x: 1.5, y: 2 }] },
     { id: 'money', cat: 'work', name: 'Money Flow', blurb: 'Your relationship with money.',
       about: 'A reflective look at money: habits, beliefs and where things could improve. It isn’t financial advice.',
-      howTo: 'Pentacles cards speak loudest here. Read Habits and Beliefs together: they usually explain the Now card. Opportunity and Advice point at practical changes.',
+      howTo: 'Pentacles cards carry the most weight here. Read Habits and Beliefs together: they usually explain the Now card. Opportunity and Advice point at practical changes.',
       positions: [
         { label: 'Now', hint: 'How money feels right now', x: 0, y: 0 },
         { label: 'Habits', hint: 'What you do with it', x: 1, y: 0 },
@@ -245,7 +245,7 @@
 
     /* ---------- Timing & cycles ---------- */
     { id: 'week', cat: 'timing', name: 'Week Ahead', blurb: 'A card for each day.',
-      about: 'Seven cards, Monday to Sunday. Great for a weekly routine or a video series.',
+      about: 'Seven cards, Monday to Sunday. Useful for a weekly routine or a video series.',
       howTo: 'Read each day as a theme, then look at the whole week: which suit shows up most? Where are the Major Arcana? Check back each evening.',
       positions: [
         { label: 'Monday', hint: 'Monday’s theme', x: 0, y: 0 },
@@ -257,7 +257,7 @@
         { label: 'Sunday', hint: 'Sunday’s theme', x: 2.5, y: 1 }] },
     { id: 'month', cat: 'timing', name: 'Month Ahead', blurb: 'A theme, four weeks and advice.',
       about: 'An overview of the coming month.',
-      howTo: 'The Theme card on top colors everything below it. Read the four weeks in order, then the Advice card at the bottom as how to move through the month.',
+      howTo: 'The Theme card on top sets the theme for everything below it. Read the four weeks in order, then the Advice card at the bottom as how to move through the month.',
       positions: [
         { label: 'Theme', hint: 'The month’s main energy', x: 1.5, y: 0 },
         { label: 'Week 1', hint: 'The first week', x: 0, y: 1 },
@@ -276,7 +276,7 @@
         { label: 'Bloom', hint: 'What it can become', x: 1.5, y: 1 }] },
     { id: 'full-moon', cat: 'timing', name: 'Full Moon', blurb: 'Seeing clearly and letting go.',
       about: 'For the full moon, traditionally a time of things coming to light and letting go.',
-      howTo: 'Read Lit up as what’s now visible. Celebrate before you Release. The Lesson and Next cards carry you into the waning half of the cycle.',
+      howTo: 'Read Lit up as what’s now visible. Celebrate before you Release. The Lesson and Next cards lead into the waning half of the cycle.',
       positions: [
         { label: 'Lit up', hint: 'What’s come to light', x: 0, y: 0 },
         { label: 'Celebrate', hint: 'What’s gone well', x: 1, y: 0 },
@@ -285,7 +285,7 @@
         { label: 'Next', hint: 'What comes now', x: 1.5, y: 1 }] },
     { id: 'year', cat: 'timing', name: 'Year Ahead', blurb: 'Twelve months around a theme.',
       about: 'A big spread for a birthday or New Year: one card per month in a wheel, with the year’s theme in the center.',
-      howTo: 'Read the center first; it colors the whole year. Then go around from January at the top, clockwise. Note which months hold Major Arcana: those are the turning points. Save it to your journal and revisit it each month.',
+      howTo: 'Read the center first, because it sets the theme for the whole year. Then go around from January at the top, clockwise. Note which months hold Major Arcana: those are the turning points. Save it to your journal and revisit it each month.',
       positions: [{ label: 'Theme', hint: 'The year’s main energy', x: 1.5, y: 1.5 }].concat(squareRing([
         ['Jan', 'January'], ['Feb', 'February'], ['Mar', 'March'], ['Apr', 'April'], ['May', 'May'], ['Jun', 'June'],
         ['Jul', 'July'], ['Aug', 'August'], ['Sep', 'September'], ['Oct', 'October'], ['Nov', 'November'], ['Dec', 'December']
@@ -294,7 +294,7 @@
     /* ---------- Deep readings ---------- */
     { id: 'five-cross', cat: 'deep', name: 'Five-Card Cross', blurb: 'The heart of a matter, from every side.',
       about: 'A cross of five cards around one center: a step up from three cards, and a gentler start than the Celtic Cross.',
-      howTo: 'Start in the center: that is the heart of the matter. Read left (what led here) to right (where it can go), then above (the guidance or higher view) and below (what is hidden or underneath). The center card colors all the others.',
+      howTo: 'Start in the center: that is the heart of the matter. Read left (what led here) to right (where it can go), then above (the guidance or higher view) and below (what is hidden or underneath). The center card influences all the others.',
       positions: [
         { label: 'Heart of it', hint: 'The core of the matter', x: 1, y: 1 },
         { label: 'Past', hint: 'Influences that led here', x: 0, y: 1 },

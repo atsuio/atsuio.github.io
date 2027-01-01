@@ -154,7 +154,7 @@
         month: T.houses[house(sun)].month,
         love: T.venus[house(venus)] + ' (Venus in ' + venus.sign + ')',
         drive: T.mars[house(mars)] + ' (Mars in ' + mars.sign + ')',
-        mind: 'Mercury in ' + mercury.sign + ' colors your ' + T.houses[house(mercury)].topic + '.',
+        mind: 'Mercury in ' + mercury.sign + ' is associated with your ' + T.houses[house(mercury)].topic + '.',
         phase: phase,
         phaseText: T.phases[phase.name],
         retro: sky.filter(function (b) { return b.retrograde && T.retro[b.name]; }).map(function (b) { return T.retro[b.name]; })
@@ -171,18 +171,18 @@
     function good(n) { return VT.gocharGood[n].indexOf(house(n)) >= 0; }
     var mh = house('Moon'), sh = house('Saturn'), jh = house('Jupiter'), suh = house('Sun');
     var saturn = null;
-    if (sh === 12) saturn = 'Sade Sati, rising phase. Saturn is in the 12th from your Moon. Slow down, cut what drains you, and build patience.';
-    else if (sh === 1) saturn = 'Sade Sati, peak phase. Saturn is over your Moon sign. It’s a heavy but defining time, so stay disciplined and steady.';
-    else if (sh === 2) saturn = 'Sade Sati, setting phase. Saturn is in the 2nd from your Moon. Watch money and speech while the pressure eases.';
-    else if (sh === 8) saturn = 'Ashtama Shani. Saturn is in the 8th from your Moon. Avoid risks, take care of your health, and keep your head down.';
-    else if (sh === 4) saturn = 'Ardhashtama Shani. Saturn is in the 4th from your Moon. Home and peace of mind need care.';
-    else if (good('Saturn')) saturn = 'Saturn is in a supportive house (' + sh + ') from your Moon. Steady effort pays off.';
+    if (sh === 12) saturn = 'Sade Sati, rising phase. Saturn is in the 12th house from your Moon. Traditionally, this is a time for slowing down, reducing expenses and building patience.';
+    else if (sh === 1) saturn = 'Sade Sati, peak phase. Saturn is in your Moon sign. Traditionally, this is considered a heavy but important period that calls for discipline and steadiness.';
+    else if (sh === 2) saturn = 'Sade Sati, setting phase. Saturn is in the 2nd house from your Moon. Traditionally, care with money and speech is advised while the pressure decreases.';
+    else if (sh === 8) saturn = 'Ashtama Shani. Saturn is in the 8th house from your Moon. Traditionally, this period calls for caution with risks and attention to health.';
+    else if (sh === 4) saturn = 'Ardhashtama Shani. Saturn is in the 4th house from your Moon. Traditionally, home life and peace of mind need extra care.';
+    else if (good('Saturn')) saturn = 'Saturn is in a supportive house (' + sh + ') from your Moon. Traditionally, steady effort is rewarded.';
     return {
       rashi: VT.rashis[r], moonHouse: mh,
       today: AT.houses[mh - 1].moon, todayGood: good('Moon'),
       moonIn: VT.rashis[by('Moon').signIndex].name,
-      sun: 'Sun in your ' + suh + (suh === 1 ? 'st' : suh === 2 ? 'nd' : suh === 3 ? 'rd' : 'th') + ' house: ' + (good('Sun') ? 'a supportive month for effort and recognition.' : 'keep ego and conflicts in check this month.'),
-      jupiter: 'Guru in your ' + jh + (jh === 1 ? 'st' : jh === 2 ? 'nd' : jh === 3 ? 'rd' : 'th') + ' house: ' + (good('Jupiter') ? 'a blessed transit, with growth, support and good fortune.' : 'grace comes through patience and learning, not shortcuts.'),
+      sun: 'Sun in your ' + suh + (suh === 1 ? 'st' : suh === 2 ? 'nd' : suh === 3 ? 'rd' : 'th') + ' house: ' + (good('Sun') ? 'traditionally a supportive month for effort and recognition.' : 'traditionally a month to avoid pride and conflict.'),
+      jupiter: 'Guru in your ' + jh + (jh === 1 ? 'st' : jh === 2 ? 'nd' : jh === 3 ? 'rd' : 'th') + ' house: ' + (good('Jupiter') ? 'traditionally a favorable transit, associated with growth, support and good fortune.' : 'traditionally a transit where progress comes through patience and learning.'),
       saturn: saturn
     };
   };

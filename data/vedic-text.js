@@ -61,15 +61,15 @@
     yogas: ['Vishkambha', 'Priti', 'Ayushman', 'Saubhagya', 'Shobhana', 'Atiganda', 'Sukarma', 'Dhriti', 'Shula', 'Ganda', 'Vriddhi', 'Dhruva', 'Vyaghata', 'Harshana', 'Vajra', 'Siddhi', 'Vyatipata', 'Variyana', 'Parigha', 'Shiva', 'Siddha', 'Sadhya', 'Shubha', 'Shukla', 'Brahma', 'Indra', 'Vaidhriti'],
     varas: [['Ravivara', 'Sun'], ['Somavara', 'Moon'], ['Mangalavara', 'Mars'], ['Budhavara', 'Mercury'], ['Guruvara', 'Jupiter'], ['Shukravara', 'Venus'], ['Shanivara', 'Saturn']],
     dasha: {
-      Ketu: 'A period of detachment and inner work. Old things fall away, and spiritual insight grows.',
-      Venus: 'A long period of comfort, love, art and enjoyment. Relationships and beauty are in focus.',
-      Sun: 'A short, bright period of recognition, authority and finding your purpose.',
-      Moon: 'An emotional, nurturing period focused on home, mother, the public and peace of mind.',
-      Mars: 'An energetic period of action, courage, property and competition.',
-      Rahu: 'An intense, ambitious period that brings worldly hunger, unusual paths and big swings.',
-      Jupiter: 'An expansive period of wisdom, teachers, children, faith and good fortune.',
-      Saturn: 'A slow, serious period of hard work, responsibility and karmic lessons that build lasting results.',
-      Mercury: 'A clever, busy period of learning, business, writing and communication.'
+      Ketu: 'A period of seven years associated with detachment and inner work. Traditionally, old attachments fall away and spiritual insight grows.',
+      Venus: 'A period of twenty years associated with comfort, love, art and enjoyment. Relationships, marriage and beauty are traditionally in focus.',
+      Sun: 'A period of six years associated with recognition, authority and a clearer sense of purpose.',
+      Moon: 'A period of ten years associated with emotion, home, the mother, the public and peace of mind.',
+      Mars: 'A period of seven years associated with action, courage, property, siblings and competition.',
+      Rahu: 'A period of eighteen years associated with ambition, worldly desire, unusual paths and sudden changes.',
+      Jupiter: 'A period of sixteen years associated with wisdom, teachers, children, faith and good fortune.',
+      Saturn: 'A period of nineteen years associated with hard work, responsibility and karmic lessons. Results come slowly but traditionally last.',
+      Mercury: 'A period of seventeen years associated with learning, business, writing and communication.'
     },
     // Classical gochar (transit) results counted from the Moon sign
     gocharGood: { Sun: [3, 6, 10, 11], Moon: [1, 3, 6, 7, 10, 11], Mars: [3, 6, 11], Mercury: [2, 4, 6, 8, 10, 11], Jupiter: [2, 5, 7, 9, 11], Venus: [1, 2, 3, 4, 5, 8, 9, 11, 12], Saturn: [3, 6, 11] },
